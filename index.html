@@ -685,6 +685,7 @@ body.locked{overflow:hidden}
 #printArea{display:none}
 @media print{
   @page{size:A4 landscape;margin:8mm}
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
   html,body{background:#fff !important}
   body{padding:0 !important;margin:0 !important;font-size:8pt;color:#000}
   .appbar,.tabbar,#panel-map,#panel-out,#panel-sum,#sheetWrap,#toast,#restoreFile,.lock,.banner,.chipbar,.filters{display:none !important}
@@ -695,32 +696,39 @@ body.locked{overflow:hidden}
   .pr-t{font-size:15pt;font-weight:800;letter-spacing:-.02em}
   .pr-meta{font-size:7.6pt;color:#333;text-align:right;line-height:1.35}
   table.pr-map{width:100%;border-collapse:collapse;table-layout:fixed}
-  table.pr-map th,table.pr-map td{border:.5pt solid #666;vertical-align:top;padding:1mm}
-  table.pr-map thead th{background:#f1f5f9;font-size:7.6pt;font-weight:800;padding:.7mm 1mm;text-align:center}
-  table.pr-map td.pr-void{border:.5pt dashed #ccc;background:#fafafa}
+  table.pr-map th,table.pr-map td{border:.5pt solid #cbd5e1;vertical-align:top;padding:.8mm}
+  table.pr-map thead th{background:#f1f5f9 !important;font-size:7.6pt;font-weight:800;padding:.7mm 1mm;text-align:center}
+  table.pr-map td.pr-void{border:.5pt dashed #cbd5e1;background:#fafafa !important}
+  table.pr-map td.pr-doorcell{border:.6pt dashed #64748b;background:#f8fafc !important;text-align:center;font-size:6.8pt;font-weight:800;color:#334155;vertical-align:middle}
   table.pr-map tr.pr-band td{border:none;font-size:7pt;font-weight:800;color:#444;padding:.6mm 0}
-  table.pr-map th.pr-aside-h{background:#eef2f7}
-  table.pr-map td.pr-aside{border:.5pt solid #666;background:#fff;padding:.8mm;vertical-align:top}
-  .pa{display:flex;flex-direction:column;gap:.7mm}
-  .pa-h{font-size:6.8pt;font-weight:800;color:#222;border-bottom:.4pt solid #bbb;padding-bottom:.4mm}
-  .pa-l{font-size:5.9pt;font-weight:800;color:#555;margin-top:.3mm}
-  .pa-l small{font-weight:700;color:#888;font-size:5.3pt}
-  .pa-blk{background:#f1f5f9 !important;border-style:dashed !important;color:#666}
-  .pa-r{display:flex;gap:.5mm;align-items:stretch}
-  .pa-r > i{font-style:normal;font-size:5.2pt;font-weight:800;color:#888;flex:0 0 3.4mm;display:flex;align-items:center;justify-content:center}
-  .pa-r .pa-c{flex:1;min-width:0}
-  .pa-c{border:.4pt solid #999;border-radius:.6mm;padding:.5mm .6mm;font-size:5.1pt;line-height:1.18;min-height:6.2mm;overflow:hidden}
-  .pa-c b{display:block;font-size:4.9pt;color:#777;font-weight:700;letter-spacing:-.02em}
-  .pa-c span{display:block;color:#111;font-weight:700;word-break:break-all}
-  .pa-c.pa-e{background:#fafafa}
-  .pa-c.pa-e span{color:#aaa;font-weight:600}
-  .pc{display:flex;flex-wrap:wrap;gap:0 2px;line-height:1.2;min-height:10.5mm}
-  .pc b{font-size:6.3pt;color:#777;font-weight:700;width:100%;letter-spacing:-.02em}
-  .pc .pn{font-size:8.2pt;font-weight:800}
-  .pc .pu{font-size:6.4pt;font-weight:800;color:#b45309;margin-left:2px}
-  .pc .pl{width:100%;font-size:7pt;color:#111}
-  .pc.pe{background:#fafafa}
-  .pc.pice .pn{color:#0e7490}
+  table.pr-map th.pr-aside-h{background:#eef2f7 !important}
+  table.pr-map td.pr-aside{border:.5pt solid #cbd5e1;background:#f8fafc !important;padding:.8mm;vertical-align:top}
+  .pa{display:flex;flex-direction:column;gap:.8mm}
+  .pa-g2{display:grid;grid-template-columns:1fr 1fr;gap:.6mm}
+  .pa-lh{font-size:6pt;font-weight:800;text-align:center;color:#334155;background:#e2e8f0 !important;border-radius:.5mm;padding:.3mm 0}
+  .pa-l{font-size:5.8pt;font-weight:800;color:#475569;margin-top:.4mm}
+  .pa-blk{background:#f1f5f9 !important;border:.4pt dashed #94a3b8 !important;color:#64748b}
+  .pa-c{border:.4pt solid #94a3b8;border-radius:.6mm;padding:.5mm .6mm;font-size:5pt;line-height:1.18;min-height:6.4mm;overflow:hidden;background:#fff !important}
+  .pa-c b{display:flex;align-items:center;justify-content:space-between;font-size:4.9pt;color:#475569;font-weight:800;letter-spacing:-.02em}
+  .pa-c b i{font-style:normal;font-size:4.3pt;color:#1d4ed8;background:#dbeafe !important;padding:0 .5mm;border-radius:.4mm}
+  .pa-c span{display:block;color:#111;font-weight:700;word-break:break-all;margin-top:.2mm}
+  .pa-c.pa-has{background:#fefce8 !important;border-color:#eab308 !important}
+  .pa-c.pa-e{background:#f8fafc !important}
+  .pa-c.pa-e span{color:#94a3b8;font-weight:600}
+  .pc{display:flex;flex-wrap:wrap;gap:0 2px;line-height:1.2;min-height:10.5mm;padding:.4mm .6mm;border-radius:.6mm}
+  .pc b{font-size:6.3pt;color:#64748b;font-weight:700;width:100%;letter-spacing:-.02em}
+  .pc .pn{font-size:8pt;font-weight:800}
+  .pc .pu{font-size:6.2pt;font-weight:800;margin-left:2px;padding:0 .8mm;border-radius:.5mm}
+  .pc .pl{width:100%;font-size:6.8pt;color:#1e293b}
+  .pc.pe{background:#f8fafc !important}
+  .pc.p3p{background:#fff7ed !important;border:.4pt solid #fdba74}
+  .pc.p3p .pu{background:#ffedd5 !important;color:#c2410c !important}
+  .pc.pecom{background:#f5f3ff !important;border:.4pt solid #c4b5fd}
+  .pc.pecom .pu{background:#ede9fe !important;color:#6d28d9 !important}
+  .pc.pmix{background:#eef2ff !important;border:.4pt solid #a5b4fc}
+  .pc.pmix .pu{background:#e0e7ff !important;color:#4338ca !important}
+  .pc.pice{background:#ecfeff !important;border:.4pt solid #67e8f9}
+  .pc.pice .pn{color:#0e7490 !important}
   .pr-door{margin-top:1.5mm;border:.5pt dashed #999;text-align:center;font-size:7pt;font-weight:800;padding:.8mm}
   .pr-sum{display:flex;gap:3mm;margin-top:2mm;align-items:flex-start}
   .pr-sum .pr-tbl{flex:1;border-collapse:collapse;table-layout:fixed}
@@ -5170,9 +5178,11 @@ body.locked{overflow:hidden}
     if (slotHasIce(slot)) return '<div class="pc pice"><b>' + esc(slot.id) + '</b><span class="pn">얼음</span></div>';
     var lots = slotLots(slot).filter(function (l) { return !l.ice; }).sort(cmpLot);
     var items = uniq(lots.map(function (l) { return l.item; }));
-    var h = '<div class="pc"><b>' + esc(slot.id) + '</b>';
+    var pur = slotPurpose(slot);
+    var pCls = pur === 'ecom' ? ' pecom' : (pur === 'mix' ? ' pmix' : ' p3p');
+    var h = '<div class="pc' + pCls + '"><b>' + esc(slot.id) + '</b>';
     h += '<span class="pn">' + esc(items.map(shortItem).join('·')) + '</span>';
-    h += '<span class="pu">' + (slotPurpose(slot) === 'ecom' ? '이컴' : '3P') + '</span>';
+    h += '<span class="pu">' + (pur === 'ecom' ? '이컴' : (pur === 'mix' ? '혼합' : '3P')) + '</span>';
     lots.slice(0, 3).forEach(function (l) {
       h += '<span class="pl">' + (mmdd(l.date) || '-') + ' ' + fmtQtyBox(lotPieces(l), lotEa(l)) + '</span>';
     });
@@ -5180,8 +5190,11 @@ body.locked{overflow:hidden}
     return h + '</div>';
   }
 
-  /** 인쇄 — 7번옆 구역(1파레트 · 2단 렉 · 4단 선반) */
-  function printAsideCell(slot, label) {
+  /** 인쇄 — 7번옆 구역(8번라인 · 9번라인 + 4단 선반 2×2) */
+  function printAsideCell(slot, label, tag, isBlocked) {
+    if (isBlocked) {
+      return '<div class="pa-c pa-blk"><b>' + esc(label) + '</b><span>🚫 적재 불가</span></div>';
+    }
     var out = [];
     if (slot) {
       slotContents(slot).forEach(function (c) { out.push(esc(c.name) + ' ' + nf(c.qty) + esc(c.unit || '')); });
@@ -5190,27 +5203,34 @@ body.locked{overflow:hidden}
         out.push(esc(shortItem(l.item)) + ' ' + fmtQtyBox(lotPieces(l), lotEa(l)));
       });
     }
-    return '<div class="pa-c' + (out.length ? '' : ' pa-e') + '"><b>' + esc(label) + '</b>' +
+    var tagHtml = tag ? ' <i>' + esc(tag) + '</i>' : '';
+    return '<div class="pa-c' + (out.length ? ' pa-has' : ' pa-e') + '"><b>' + esc(label) + tagHtml + '</b>' +
       (out.length
-        ? '<span>' + out.slice(0, 3).join(' · ') + (out.length > 3 ? ' +' + (out.length - 3) : '') + '</span>'
+        ? '<span>' + out.slice(0, 2).join(' · ') + (out.length > 2 ? ' +' + (out.length - 2) : '') + '</span>'
         : '<span>빈 칸</span>') +
       '</div>';
   }
   function printAside(A) {
     A = A || asideLayout();
-    var pallet = state.slots[(A.pallet && A.pallet.id) || ASIDE.pallet.id];
+    var pId = (A.pallet && A.pallet.id) || ASIDE.pallet.id;
+    var r1Ids = (A.rack && A.rack.levels && A.rack.levels[1] && A.rack.levels[1].ids) || ASIDE.rack.levels[1].ids;
+    var r2Ids = (A.rack && A.rack.levels && A.rack.levels[0] && A.rack.levels[0].ids) || ASIDE.rack.levels[0].ids;
+    var standCells = ASIDE.stand.cells;
     var h = '<div class="pa">';
-    h += '<div class="pa-h">' + esc(A.label || ASIDE.label) + '</div>';
-    h += '<div class="pa-1">' + printAsideCell(pallet, (A.pallet && A.pallet.label) || '1파레트') + '</div>';
-    h += '<div class="pa-l">' + esc((A.rack && A.rack.label) || ASIDE.rack.label) + ' <small>1층 4칸 · 2층 4칸</small></div>';
-    (((A.rack && A.rack.levels) || ASIDE.rack.levels)).forEach(function (lv) {
-      h += '<div class="pa-r"><i>' + esc(lv.label) + '</i>' +
-        (lv.ids || []).map(function (id, i) { return printAsideCell(state.slots[id], String(i + 1)); }).join('') + '</div>';
-    });
+    h += '<div class="pa-g2"><div class="pa-lh">8번라인</div><div class="pa-lh">9번라인</div>';
+    h += printAsideCell(state.slots[pId], '8-1', '1파레트', false);
+    h += printAsideCell(null, '9-1', '막음', true);
+    for (var i = 0; i < 4; i++) {
+      h += printAsideCell(state.slots[r1Ids[i]], '8-' + (i + 2), '1층 렉', false);
+      h += printAsideCell(state.slots[r2Ids[i]], '9-' + (i + 2), '2층 렉', false);
+    }
+    h += '</div>';
     h += '<div class="pa-l">' + esc((A.stand && A.stand.label) || ASIDE.stand.label) + '</div>';
-    h += '<div class="pa-r">' + ((A.stand && A.stand.ids) || ASIDE.stand.cells.map(function (c) { return c.id; })).map(function (id, i) {
-      return printAsideCell(state.slots[id], ASIDE.stand.cells[i] ? ASIDE.stand.cells[i].name : String(i + 1));
-    }).join('') + '</div>';
+    h += '<div class="pa-g2">';
+    standCells.forEach(function (c) {
+      h += printAsideCell(state.slots[c.id], c.name, '', false);
+    });
+    h += '</div>';
     return h + '</div>';
   }
 
@@ -5232,7 +5252,9 @@ body.locked{overflow:hidden}
       ' · 태극당 광주공장 냉동실 · 총 ' + nf(totalPieces) + 'ea</div></div>';
 
     var asideA = (L.aside && L.aside.rack) ? L.aside : asideLayout();
-    var firstBandRows = Math.max(1, (((bands[0] && bands[0].rows) || L.rows || []).length));
+    var totalBandRows = bands.reduce(function (a, b) {
+      return a + (bands.length > 1 && b.label ? 1 : 0) + ((b.rows || []).length);
+    }, 0);
     var asideHTML = printAside(asideA);
     var colW = (72.6 / Math.max(1, lines.length)).toFixed(1);
     h += '<table class="pr-map"><colgroup>' +
@@ -5243,7 +5265,9 @@ body.locked{overflow:hidden}
     var asideDone = false;
     bands.forEach(function (b) {
       if (bands.length > 1 && b.label) {
-        h += '<tr class="pr-band"><td colspan="' + (lines.length + 1) + '">' + esc(b.label) + ' ' + (b.rows || []).length + '줄</td></tr>';
+        h += '<tr class="pr-band"><td colspan="' + lines.length + '">' + esc(b.label) + ' ' + (b.rows || []).length + '줄</td>' +
+          (!asideDone ? '<td class="pr-aside" rowspan="' + totalBandRows + '">' + asideHTML + '</td>' : '') + '</tr>';
+        asideDone = true;
       }
       (b.rows || []).forEach(function (row) {
         var isFront = (b.key === 'front' || Number(row) === 38);
@@ -5259,7 +5283,7 @@ body.locked{overflow:hidden}
             h += '<td class="pr-void"></td>';
           }
         });
-        if (!asideDone) { h += '<td class="pr-aside" rowspan="' + firstBandRows + '">' + asideHTML + '</td>'; asideDone = true; }
+        if (!asideDone) { h += '<td class="pr-aside" rowspan="' + totalBandRows + '">' + asideHTML + '</td>'; asideDone = true; }
         h += '</tr>';
       });
     });
@@ -6205,6 +6229,11 @@ body.locked{overflow:hidden}
     document.addEventListener('click', onClick);
     document.addEventListener('input', onInput);
     document.addEventListener('change', onChange);
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('beforeprint', function () {
+        if (state && can('print')) renderPrint();
+      });
+    }
     /* 자리 이동(끌어서 옮기기) */
     document.addEventListener('dragstart', onDragStart);
     document.addEventListener('dragover', onDragOver);
