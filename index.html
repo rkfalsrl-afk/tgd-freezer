@@ -5878,7 +5878,7 @@ body.locked{overflow:hidden}
 
       /* 렉 · 4단 선반 자유 물품 */
       case 'lotPickItem': {
-        readInForm();
+        syncInDraft();
         var li = ui.sheet.draft.lots[Number(d.i)];
         if (li) {
           if (d.v === '__other__') { li.itemOther = true; li.item = ''; }
@@ -5888,7 +5888,7 @@ body.locked{overflow:hidden}
         return;
       }
       case 'prodPickItem': {
-        readProdForm();
+        prodDraftRead();
         if (d.v === '__other__') { ui.sheet.draft.itemOther = true; ui.sheet.draft.item = ''; }
         else { ui.sheet.draft.itemOther = false; ui.sheet.draft.item = d.v || ''; }
         renderSheet();
@@ -6174,7 +6174,9 @@ body.locked{overflow:hidden}
       var r = s.draft.lots[i];
       if (!r) return;
       var fi = rowEl.querySelector('.f-item');
+      var fs = rowEl.querySelector('.f-item-sel');
       if (fi) r.item = fi.value;
+      else if (fs && fs.value !== '__other__') r.item = fs.value;
       r.date = rowEl.querySelector('.f-date').value;
       r.boxes = num(rowEl.querySelector('.f-box').value);
       r.ea = num(rowEl.querySelector('.f-ea').value);
@@ -6322,7 +6324,7 @@ body.locked{overflow:hidden}
     if (ui.sheet.type === 'slot' && tgt && tgt.classList && tgt.classList.contains('f-item-sel')) {
       var rowEl = tgt.closest('.lot');
       if (rowEl && ui.sheet.draft && ui.sheet.draft.lots) {
-        readInForm();
+        syncInDraft();
         var li = ui.sheet.draft.lots[+rowEl.dataset.lot];
         if (li) {
           if (tgt.value === '__other__') { li.itemOther = true; li.item = ''; }
