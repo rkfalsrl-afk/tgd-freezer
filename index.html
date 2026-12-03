@@ -4627,7 +4627,7 @@ body.locked{overflow:hidden}
       if (req.pallets && req.pallets.length) {
         initPallets = req.pallets.map(function (x) { return Object.assign({}, x); });
       } else if (mm0) {
-        mm0[1].split('/').forEach(function (part) {
+        mm0[1].split(' / ').forEach(function (part) {
           var t = part.trim();
           if (!t) return;
           var toks = t.split(/\s+/);
@@ -4638,14 +4638,24 @@ body.locked{overflow:hidden}
           var dm = rest.match(/(\d{1,2}\/\d{1,2})/);
           var bx = bm ? num(bm[1]) : 0;
           var ex = em ? num(em[1]) : 0;
-          if (!bx && !ex && sid && state.slots[sid]) {
+          var dt = dm ? dm[1] : '';
+          var pItem = req.item || '';
+          var pPurp = req.purpose || 'p3';
+          if (sid && state.slots[sid]) {
             var sl = state.slots[sid];
-            var q0 = piecesToBoxEa(slotPieces(sl), slotRefEa(sl));
-            bx = q0.boxes; ex = q0.ea;
+            var fl = slotLots(sl).filter(function (l) { return !l.ice && (!pItem || l.item === pItem); })[0];
+            if (fl) {
+              if (!dt) dt = fl.date || '';
+              pPurp = fl.purpose || pPurp;
+              if (!bx && !ex) {
+                var q0 = piecesToBoxEa(lotPieces(fl), lotEa(fl));
+                bx = q0.boxes; ex = q0.ea;
+              }
+            }
           }
           initPallets.push({
-            slotId: sid, date: dm ? dm[1] : '', item: req.item || '',
-            purpose: req.purpose || 'p3', boxes: bx, ea: ex
+            slotId: sid, date: dt, item: pItem,
+            purpose: pPurp, boxes: bx, ea: ex
           });
         });
       }
@@ -4697,10 +4707,11 @@ body.locked{overflow:hidden}
         var ep2 = P(p.purpose || d.purpose || 'p3').eaPerBox || 100;
         var pPcs = Math.round(num(p.boxes) * ep2 + Math.max(0, num(p.ea)));
         var cls = 'tcell ' + (p.purpose === 'ecom' ? 'ecom' : 'p3') + (isSel ? ' sel' : '');
+        var dtStr = p.date ? (mmdd(p.date) || p.date) : '';
         cellsHtml += '<button type="button" class="' + cls + '" draggable="true" data-act="crPickTruck" data-i="' + ti + '" data-tidx="' + ti + '">' +
-          '<div style="display:flex;justify-content:space-between;width:100%;font-weight:800;color:#475569"><span>' + (ti + 1) + '</span><span>' + esc(p.slotId || '자동') + '</span></div>' +
-          '<div style="font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(shortItem(p.item || d.item || '')) + '</div>' +
-          '<div style="color:#1d4ed8;font-weight:700">' + (p.date ? esc(mmdd(p.date) || p.date) + ' · ' : '') + fmtQty(pPcs, ep2) + '</div>' +
+          '<div style="display:flex;justify-content:space-between;width:100%;font-weight:800;color:#475569;font-size:10.5px"><span>' + (ti + 1) + '</span><span>' + esc(p.slotId || '자동') + '</span></div>' +
+          '<div style="font-weight:800;color:#0f172a;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(p.item || d.item || '') + '</div>' +
+          '<div style="color:#1d4ed8;font-weight:700;font-size:10.5px">' + (dtStr ? esc(dtStr) + ' · ' : '') + fmtQty(pPcs, ep2) + '</div>' +
           '</button>';
       } else {
         cellsHtml += '<button type="button" class="tcell empty' + (isSel ? ' sel' : '') + '" data-act="crPickTruck" data-i="' + ti + '" data-tidx="' + ti + '">' +
@@ -4738,7 +4749,7 @@ body.locked{overflow:hidden}
 
     var leftHtml = '<div class="card" style="padding:12px">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
-      '<span style="font-weight:800;font-size:13.5px;color:#1f3864">🚚 상차 16파렛트 (' + d.pallets.length + '칸)</span>' +
+      '<span style="font-weight:800;font-size:13.5px;color:#1f3864">🚚 상차 16파렛트</span>' +
       '<b style="font-size:13px;color:#1d4ed8">' + fmtQty(totPcs, totEapb) + '</b></div>' +
       '<div class="truck16">' + cellsHtml + '</div>' +
       editorHtml +
