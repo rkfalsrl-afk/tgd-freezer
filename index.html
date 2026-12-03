@@ -167,8 +167,8 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
 .mapbar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line2);background:#fbfcfe}
 .mapbar .t{font-size:12.5px;font-weight:800}
 .mapbar .sp{margin-left:auto}
-.dens{display:flex;background:var(--line2);border-radius:9px;padding:2px;gap:2px}
-.dens button{font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:7px;color:var(--muted)}
+.dens{display:flex;flex:0 0 auto;background:var(--line2);border-radius:9px;padding:2px;gap:2px}
+.dens button{font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:7px;color:var(--muted);white-space:nowrap}
 .dens button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.12)}
 .mapscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 10px 12px;background:#fbfcfe}
 .mapflex{display:flex;gap:8px;align-items:flex-start;min-width:max-content}
@@ -533,12 +533,14 @@ body.locked{overflow:hidden}
 .lock-remember input{width:18px;height:18px;min-height:0;accent-color:var(--accent)}
 .lock-hint{font-size:11px;color:#94a3b8;text-align:center;margin-top:10px;line-height:1.4}
 #loginPin,#loginName{font-size:17px}
-#loginPin{letter-spacing:.35em;text-align:center;font-weight:800}
+#loginPin{letter-spacing:.12em;text-align:center;font-weight:800}
 
-@media(max-width:430px){
-  .appbar .wrap{gap:7px}
+@media(max-width:520px){
+  .appbar{padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top))}
+  .appbar .wrap{flex-wrap:wrap;gap:6px}
+  .ab-title{flex:1 1 100%;min-width:0}
   .ab-title h1{font-size:15.5px}
-  .ab-actions{gap:5px}
+  .ab-actions{width:100%;margin-left:0;justify-content:flex-end;flex-wrap:wrap;gap:5px}
   .ab-actions .iconbtn[aria-label="사용 안내"]{display:none}
   .ab-actions .btn-primary{font-size:12.5px;padding:0 9px;min-height:36px}
   .who{max-width:66px;font-size:10px;padding:2px 6px}
@@ -629,11 +631,21 @@ body.locked{overflow:hidden}
 #reqChipN:empty{display:none}
 .sumcard{margin-top:10px}
 .sumact{display:flex;flex-direction:column;gap:5px;flex:0 0 auto}
+/* 사용자 카드 — 사람별 기능 권한 칩 */
+.pchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pchip{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:26px;padding:3px 8px;border-radius:8px;border:1px solid var(--line);
+  background:#fff;color:#94a3b8;font-size:11.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap
+}
+.pchip.on{background:#eef6ff;border-color:#93c5fd;color:#1d4ed8}
+.pchip.on.ro{background:#f1f5f9;border-color:#cbd5e1;color:#64748b}
+.pchip:active{transform:scale(.97)}
 .badge.okb{background:var(--ok-bg);color:var(--ok);border-color:#a7f3d0}
 .badge.dangerb{background:var(--danger-bg);color:var(--danger);border-color:#fecaca}
 .badge.adminb{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
 
-/* ---------- 로그인 탭 · 사용 권한 요청 · 승인 대기 ---------- */
+/* ---------- 로그인 탭 · 회원가입 · 승인 대기 ---------- */
 .lock-tabs{display:flex;gap:4px;background:#f1f5f9;border-radius:12px;padding:3px;margin-top:16px}
 .lock-tabs button{flex:1;min-height:38px;border-radius:9px;font-size:13px;font-weight:800;color:#64748b}
 .lock-tabs button.on{background:#fff;color:#1f3864;box-shadow:0 1px 3px rgba(15,23,42,.14)}
@@ -874,7 +886,7 @@ body.locked{overflow:hidden}
 
     <div class="lock-tabs" id="lockTabs">
       <button data-act="lockTab" data-v="login" class="on">로그인</button>
-      <button data-act="lockTab" data-v="join">사용 권한 요청</button>
+      <button data-act="lockTab" data-v="join">회원가입</button>
     </div>
 
     <div id="loginError" class="warn hidden" style="margin-top:10px"></div>
@@ -882,37 +894,31 @@ body.locked{overflow:hidden}
     <div class="lock-form" id="lockView-login">
       <div class="field">
         <label for="loginName">이름</label>
-        <input id="loginName" type="text" autocomplete="username" placeholder="예: 갈민기">
+        <input id="loginName" type="text" autocomplete="username" placeholder="이름을 입력하세요">
       </div>
       <div class="field" style="margin-top:10px">
-        <label for="loginPin">비밀번호 (4자리 PIN)</label>
-        <input id="loginPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+        <label for="loginPin">비밀번호</label>
+        <input id="loginPin" type="password" maxlength="20" autocomplete="current-password" placeholder="비밀번호 4~20자">
       </div>
       <label class="lock-remember"><input id="loginRemember" type="checkbox" checked> 이 기기에서 로그인 유지</label>
       <button class="btn btn-primary btn-block" id="loginBtn" style="margin-top:12px;min-height:48px">로그인</button>
-      <div class="lock-hint" id="lockHint">초기 PIN: 1234 (설정에서 변경 가능)</div>
+      <div class="lock-hint" id="lockHint">승인된 이름과 비밀번호(4~20자)로 로그인하세요</div>
     </div>
 
     <div class="lock-form hidden" id="lockView-join">
-      <div class="note" style="text-align:left">처음이면 여기서 요청하세요. <b>관리자(갈민기)가 승인하기 전에는 재고가 보이지 않습니다.</b></div>
+      <div class="note" style="text-align:left">처음이면 여기서 회원가입하세요. <b>관리자(갈민기)가 승인하기 전에는 재고가 보이지 않습니다.</b> 필요한 기능(입고·출고·출고요청 등)은 관리자가 승인할 때 정합니다.</div>
       <div class="field" style="margin-top:10px">
         <label for="joinName">이름</label>
-        <input id="joinName" type="text" autocomplete="off" placeholder="예: 김현수">
+        <input id="joinName" type="text" autocomplete="off" placeholder="이름을 입력하세요">
       </div>
       <div class="grid2" style="margin-top:10px">
-        <div class="field"><label for="joinPin">비밀번호 4자리</label>
-          <input id="joinPin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••"></div>
+        <div class="field"><label for="joinPin">비밀번호 (4~20자)</label>
+          <input id="joinPin" type="password" maxlength="20" autocomplete="new-password" placeholder="영문·숫자·특수문자"></div>
         <div class="field"><label for="joinPin2">한 번 더</label>
-          <input id="joinPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••"></div>
+          <input id="joinPin2" type="password" maxlength="20" autocomplete="new-password" placeholder="한 번 더"></div>
       </div>
-      <div class="field" style="margin-top:10px"><label>희망 역할</label>
-        <div class="seg" id="joinRole">
-          <button data-act="joinRole" data-v="worker" class="on">현장 작업자<small>입고·출고·승인</small></button>
-          <button data-act="joinRole" data-v="requester">출고 요청자<small>조회·출고 요청</small></button>
-        </div>
-      </div>
-      <button class="btn btn-primary btn-block" data-act="joinSend" style="margin-top:12px;min-height:46px">사용 권한 요청</button>
-      <div class="lock-hint">이름과 비밀번호는 본인만 아는 것으로 정해 주세요.</div>
+      <button class="btn btn-primary btn-block" data-act="joinSend" style="margin-top:12px;min-height:46px">회원가입 요청</button>
+      <div class="lock-hint">비밀번호는 공백 없이 4~20자(영문·숫자·특수문자)로, 본인만 알게 정해 주세요.</div>
     </div>
 
     <div class="lock-pending hidden" id="lockView-pending">
@@ -979,11 +985,17 @@ body.locked{overflow:hidden}
   /* 3단계 권한 — 관리자 / 현장 작업자 / 출고 요청자 */
   var ADMIN_NAME = '갈민기';
   var ROLE_LABEL = { admin: '관리자', worker: '현장 작업자', requester: '출고 요청자' };
-  var PERMS = {
-    admin:     ['view', 'print', 'in', 'out', 'move', 'cancelShip', 'undoReceipt', 'request', 'decide', 'users', 'reset', 'backup', 'restore', 'pin', 'sync'],
-    worker:    ['view', 'print', 'in', 'out', 'move', 'cancelShip', 'undoReceipt', 'request', 'decide', 'backup', 'pin', 'sync'],
-    requester: ['view', 'print', 'request', 'pin']
+  /* 기능별 권한 — 사람마다 따로 준다(관리자는 항상 전부). 화면에 보이는 체크박스는 6개이고
+     렉·선반(aside)은 따로 묻지 않고 입고/출고 권한을 따라간다. */
+  var PERM_KEYS = ['in', 'out', 'move', 'approve', 'request', 'print'];
+  var PERM_ALL = PERM_KEYS.concat(['aside', 'users']);
+  var PERM_LABEL = { in: '입고', out: '출고', move: '자리이동', approve: '출고승인', request: '출고요청', print: '인쇄', aside: '렉·선반', users: '권한관리' };
+  var ROLE_PERMS = {
+    admin:     { in: true, out: true, move: true, approve: true, request: true, print: true, aside: true, users: true },
+    worker:    { in: true, out: true, move: true, approve: true, request: true, print: true, aside: true, users: false },
+    requester: { in: false, out: false, move: false, approve: false, request: true, print: true, aside: false, users: false }
   };
+  var PERMS = ROLE_PERMS;   /* 역할 이름 검사(PERMS[r])용으로 그대로 둔다 */
 
   /* =========================================================
      2. 유틸
@@ -1353,10 +1365,13 @@ body.locked{overflow:hidden}
   function nextRequestId(state) {
     state.seq = state.seq || {};
     var max = num(state.seq.req) || 0;
-    ((state && state.shipRequests) || []).forEach(function (r) {
-      var m = /^Q(\d+)$/.exec(String((r && r.id) || ''));
+    function look(id) {
+      var m = /^Q(\d+)$/.exec(String(id || ''));
       if (m) max = Math.max(max, Number(m[1]));
-    });
+    }
+    ((state && state.shipRequests) || []).forEach(function (r) { look(r && r.id); });
+    /* 지운 요청 ID는 다시 쓰지 않는다 */
+    ((state && state.deletedRequests) || []).forEach(look);
     state.seq.req = max + 1;
     return 'Q' + String(state.seq.req).padStart(3, '0');
   }
@@ -1454,6 +1469,22 @@ body.locked{overflow:hidden}
     req.decidedBy = by || workerName();
     touch(state);
     return { ok: true, request: req };
+  }
+
+  /** 관리자: 출고요청 기록 자체를 지운다 — 재고·출고기록은 그대로 둔다(요청 기록만 정리).
+   *  지운 ID는 deletedRequests에 남겨, 낡은 기기가 다시 올려도 되살아나지 않게 한다. */
+  function deleteRequest(state, id) {
+    if (!can('users')) return { ok: false, error: '관리자만 출고요청 기록을 삭제할 수 있습니다.', code: 'forbidden' };
+    var want = String(id || '');
+    var list = (state && state.shipRequests) || [];
+    var hit = list.filter(function (r) { return r && String(r.id) === want; })[0];
+    if (!hit) return { ok: false, error: '출고 요청을 찾을 수 없습니다.' };
+    state.shipRequests = list.filter(function (r) { return !r || String(r.id) !== want; });
+    state.deletedRequests = (state.deletedRequests || []).filter(function (x) { return String(x) !== want; });
+    state.deletedRequests.push(want);
+    if (state.deletedRequests.length > 200) state.deletedRequests = state.deletedRequests.slice(-200);
+    touch(state);
+    return { ok: true, request: hit };
   }
 
   /* ---------- 자리 이동 · 맞바꾸기 (드래그) ---------- */
@@ -2006,8 +2037,18 @@ body.locked{overflow:hidden}
     incoming.shipments = sortRecords(mergeRecords(incoming.shipments, state.shipments));
     incoming.receipts = sortRecords(mergeRecords(incoming.receipts, state.receipts));
     incoming.shipRequests = (incoming.shipRequests || []).slice();
+    /* 지운 요청 ID는 이 기기·서버 어느 쪽이 기억해도 살아나지 않게 한다 */
+    var goneReq = {}, mergedGone = [];
+    ((incoming.deletedRequests || []).concat((state && state.deletedRequests) || [])).forEach(function (id) {
+      var k = String(id || '');
+      if (!k || goneReq[k]) return;
+      goneReq[k] = 1;
+      mergedGone.push(k);
+    });
+    incoming.deletedRequests = mergedGone.slice(-200);
+    incoming.shipRequests = incoming.shipRequests.filter(function (r) { return r && !goneReq[String(r.id)]; });
     (state.shipRequests || []).forEach(function (r) {
-      if (!r || !r.id) return;
+      if (!r || !r.id || goneReq[String(r.id)]) return;
       var hit = incoming.shipRequests.filter(function (x) { return x && x.id === r.id; })[0];
       if (!hit) { incoming.shipRequests.push(r); return; }
       if (r.status !== 'pending' && hit.status === 'pending') {
@@ -2884,13 +2925,50 @@ body.locked{overflow:hidden}
   var usersCache = [];      /* 관리자 화면의 사용자 목록 */
 
   function can(act) {
-    var list = PERMS[role] || PERMS.requester;
-    return list.indexOf(act) >= 0;
+    if (role === 'admin') return true;                 /* 관리자는 항상 전부 */
+    if (act === 'view' || act === 'pin') return true;
+    if (act === 'users' || act === 'reset' || act === 'restore') return false;   /* 관리자 전용 */
+    var p = myPerms();
+    if (act === 'decide') return !!p.approve;
+    if (act === 'cancelShip') return !!p.out;
+    if (act === 'undoReceipt') return !!p['in'];
+    if (act === 'aside') return !!(p['in'] || p.out);   /* 렉·선반은 입고/출고를 따른다 */
+    if (act === 'sync' || act === 'backup') return !!
+      (p['in'] || p.out);   /* 재고를 고칠 수 있는 사람만 서버에 올린다 */
+    return !!p[act];
+  }
+  /** 지금 로그인한 사람에게 실제로 적용되는 권한 */
+  function myPerms() {
+    var base = ROLE_PERMS[role] || ROLE_PERMS.requester;
+    var saved = (auth && auth.perms) || null;
+    var out = {};
+    PERM_ALL.forEach(function (k) {
+      out[k] = (saved && typeof saved[k] !== 'undefined') ? !!saved[k] : !!base[k];
+    });
+    return out;
+  }
+  /** 사용자 카드에 보여 줄 권한 — 저장된 값이 있으면 그것, 없으면 역할 기본값 */
+  function permMapOf(u) {
+    var base = ROLE_PERMS[(u && u.role) || 'worker'] || ROLE_PERMS.worker;
+    var out = {};
+    PERM_ALL.forEach(function (k) {
+      out[k] = (u && u.perms && typeof u.perms[k] !== 'undefined') ? !!u.perms[k] : !!base[k];
+    });
+    return out;
+  }
+  function roleForPerms(p) {
+    return (p['in'] || p.out || p.move || p.approve) ? 'worker' : 'requester';
   }
   function roleLabel(r) { return ROLE_LABEL[r || role] || '사용자'; }
   function workerName() { return worker || (auth && auth.name) || ''; }
 
   function hashHex(n) { return n.toString(36); }
+  /** 비밀번호 규칙 — 공백 없는 4~20자(영문·숫자·특수문자 모두 허용). 기존 숫자 4자리도 그대로 통과 */
+  function pinOk(p) {
+    var s = String(p == null ? '' : p);
+    return s.length >= 4 && s.length <= 20 && !/\s/.test(s);
+  }
+  var PIN_RULE = '비밀번호는 공백 없이 4~20자(영문·숫자·특수문자)로 정해 주세요.';
   function hashPin(p) {
     var h = 5381, s = String(p || '');
     for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
@@ -2904,7 +2982,7 @@ body.locked{overflow:hidden}
         if (a && a.pinHash) {
           return {
             name: a.name || ADMIN_NAME, pinHash: a.pinHash, role: a.role || 'admin',
-            remember: a.remember !== false, changed: !!a.changed, blocked: !!a.blocked
+            remember: a.remember !== false, changed: !!a.changed, blocked: !!a.blocked, perms: a.perms || null
           };
         }
       }
@@ -2915,7 +2993,7 @@ body.locked{overflow:hidden}
     try {
       localStorage.setItem(AUTH_KEY, JSON.stringify({
         name: auth.name, pinHash: auth.pinHash, role: auth.role || 'admin',
-        remember: auth.remember, changed: !!auth.changed, blocked: !!auth.blocked
+        remember: auth.remember, changed: !!auth.changed, blocked: !!auth.blocked, perms: auth.perms || null
       }));
     } catch (e) {}
   }
@@ -2937,12 +3015,14 @@ body.locked{overflow:hidden}
     } catch (e) {}
   }
 
-  function unlockApp(name, remember, r) {
+  function unlockApp(name, remember, r, perms) {
     if (!auth) auth = loadAuth();
     worker = String(name || auth.name || '사용자').trim() || '사용자';
     role = PERMS[r] ? r : (PERMS[auth.role] ? auth.role : 'admin');
     auth.name = worker;
     auth.role = role;
+    if (perms) auth.perms = perms;
+    else if (role === 'admin') auth.perms = null;    /* 관리자는 언제나 전부 */
     auth.remember = !!remember;
     auth.blocked = false;
     saveAuth();
@@ -3076,11 +3156,11 @@ body.locked{overflow:hidden}
     var hint = document.getElementById('lockHint');
     if (hint) {
       if (sync.url) {
-        hint.textContent = '관리자(' + ADMIN_NAME + ')가 승인한 이름만 들어올 수 있습니다 · 처음이면 [사용 권한 요청]';
+        hint.textContent = '관리자(' + ADMIN_NAME + ')가 승인한 이름만 들어올 수 있습니다 · 처음이면 [회원가입]';
       } else if (auth && auth.changed) {
-        hint.textContent = 'PIN을 바꿨습니다 · 잊으면 브라우저 데이터를 지우면 초기 PIN(1234)으로 돌아갑니다';
+        hint.textContent = '설정에서 비밀번호를 변경할 수 있습니다';
       } else {
-        hint.textContent = '초기 PIN: 1234 (설정에서 변경 가능)';
+        hint.textContent = '승인된 이름과 4자 이상 비밀번호로 로그인하세요';
       }
     }
     var chip = document.getElementById('reqChip');
@@ -3122,7 +3202,7 @@ body.locked{overflow:hidden}
     var name = String((nameEl && nameEl.value) || '').trim();
     var pin = String((pinEl && pinEl.value) || '').trim();
     if (!name) { showLoginError('이름을 입력해 주세요. (관리자: ' + ADMIN_NAME + ')'); return false; }
-    if (!/^\d{4}$/.test(pin)) { showLoginError('비밀번호 숫자 4자리를 입력해 주세요.'); return false; }
+    if (!pinOk(pin)) { showLoginError('비밀번호는 4~20자로 입력해 주세요.'); return false; }
     showLoginError('');
     if (pinEl) pinEl.value = '';
 
@@ -3132,7 +3212,7 @@ body.locked{overflow:hidden}
     }
     /* 이 기기에서만 쓰는 모드(구글 시트 연동 해제) — 예전과 같이 PIN 하나로 연다 */
     if (!auth) auth = loadAuth();
-    if (hashPin(pin) !== auth.pinHash) { showLoginError('비밀번호가 맞지 않습니다. (초기 1234)'); return false; }
+    if (hashPin(pin) !== auth.pinHash) { showLoginError('비밀번호가 맞지 않습니다.'); return false; }
     unlockApp(name, !!(remEl && remEl.checked), 'admin');
     toast(name + ' 님, 열었습니다');
     return true;
@@ -3152,9 +3232,9 @@ body.locked{overflow:hidden}
 
   function handleLoginResult(name, h, remember, res) {
     if (res && res.ok && res.user) {
-      auth = { name: name, pinHash: h, role: res.user.role, remember: !!remember, changed: !!(auth && auth.changed) };
+      auth = { name: name, pinHash: h, role: res.user.role, remember: !!remember, changed: !!(auth && auth.changed), perms: res.user.perms || null };
       saveAuth();
-      unlockApp(name, remember, res.user.role);
+      unlockApp(name, remember, res.user.role, res.user.perms || null);
       toast(name + ' 님(' + roleLabel(res.user.role) + ')으로 열었습니다');
       return { ok: true, role: res.user.role };
     }
@@ -3189,23 +3269,21 @@ body.locked{overflow:hidden}
     return { ok: false, error: 'offline' };
   }
 
-  /* ---------- 사용 권한 요청 / 승인 대기 ---------- */
-  function joinRole() { return ui && ui.joinRole ? ui.joinRole : 'worker'; }
-
+  /* ---------- 회원가입 / 승인 대기 ---------- */
   function submitJoin() {
     var name = String((document.getElementById('joinName') || {}).value || '').trim();
     var p1 = String((document.getElementById('joinPin') || {}).value || '').trim();
     var p2 = String((document.getElementById('joinPin2') || {}).value || '').trim();
-    var want = joinRole();
     if (!name) { showLoginError('이름을 입력해 주세요.'); return false; }
     if (name.length > 20) { showLoginError('이름은 20자 이내로 입력해 주세요.'); return false; }
-    if (!/^\d{4}$/.test(p1)) { showLoginError('비밀번호는 숫자 4자리로 정해 주세요.'); return false; }
+    if (!pinOk(p1)) { showLoginError(PIN_RULE); return false; }
     if (p1 !== p2) { showLoginError('비밀번호 확인이 서로 다릅니다.'); return false; }
     if (!sync.url) { showLoginError('관리자에게 웹앱 주소(구글 시트 연동)를 먼저 받아야 합니다.'); return false; }
     showLoginError('');
     setLoginBusy(true, '요청 보내는 중...');
     var h = hashPin(p1);
-    authPost({ action: 'join', name: name, pin: h, role: want }).then(function (res) {
+    /* 희망 역할은 받지 않는다 — 관리자가 승인하면서 역할을 정한다(기본 pending · 작업자) */
+    authPost({ action: 'join', name: name, pin: h }).then(function (res) {
       setLoginBusy(false);
       if (res && res.ok) {
         showPending(res.name || name, h, true, res.message || ('관리자(' + ADMIN_NAME + ') 승인 대기 중입니다'));
@@ -3244,9 +3322,9 @@ body.locked{overflow:hidden}
     return authPost({ action: 'login', u: pc.name, pin: pc.pinHash }).then(function (res) {
       if (btn) { btn.disabled = false; btn.textContent = '다시 확인'; }
       if (res && res.ok && res.user) {
-        auth = { name: pc.name, pinHash: pc.pinHash, role: res.user.role, remember: pc.remember, changed: false };
+        auth = { name: pc.name, pinHash: pc.pinHash, role: res.user.role, remember: pc.remember, changed: false, perms: res.user.perms || null };
         saveAuth();
-        unlockApp(pc.name, pc.remember, res.user.role);
+        unlockApp(pc.name, pc.remember, res.user.role, res.user.perms || null);
         toast('승인되었습니다 · ' + pc.name + ' 님 환영합니다');
         return { ok: true };
       }
@@ -3282,9 +3360,11 @@ body.locked{overflow:hidden}
     if (!sync.url || !sess.pinHash) return;
     authPost({ action: 'login', u: sess.name, pin: sess.pinHash }).then(function (res) {
       if (res && res.ok && res.user) {
-        if (PERMS[res.user.role] && res.user.role !== role) {
-          role = res.user.role;
+        var changedPerms = JSON.stringify(auth && auth.perms || null) !== JSON.stringify(res.user.perms || null);
+        if ((PERMS[res.user.role] && res.user.role !== role) || changedPerms) {
+          role = PERMS[res.user.role] ? res.user.role : role;
           auth.role = role;
+          auth.perms = res.user.perms || null;
           saveAuth();
           writeSession(true);
           renderAll();
@@ -3308,7 +3388,7 @@ body.locked{overflow:hidden}
   function changePin(cur, next) {
     if (!auth) auth = loadAuth();
     if (hashPin(cur) !== auth.pinHash) return { ok: false, error: '현재 PIN이 맞지 않습니다.' };
-    if (!/^\d{4}$/.test(String(next || ''))) return { ok: false, error: '새 PIN은 숫자 4자리로 정해 주세요.' };
+    if (!pinOk(next)) return { ok: false, error: '새 비밀번호는 공백 없이 4~20자로 정해 주세요.' };
     var old = auth.pinHash;
     auth.pinHash = hashPin(next);
     auth.isDefault = false;
@@ -3319,10 +3399,10 @@ body.locked{overflow:hidden}
     } catch (e) {}
     if (sync.url) {
       authPost({ action: 'setPin', u: workerName(), pin: old, newPin: auth.pinHash }).then(function (res) {
-        if (!res || res.ok === false) toast('서버 PIN 변경 실패 · ' + ((res && (res.message || res.error)) || '연결 확인'), true);
-        else toast('서버에 새 PIN을 저장했습니다');
+        if (!res || res.ok === false) toast('서버 비밀번호 변경 실패 · ' + ((res && (res.message || res.error)) || '연결 확인'), true);
+        else toast('서버에 새 비밀번호를 저장했습니다');
       }).catch(function () {
-        toast('서버에 연결하지 못했습니다 · 새 PIN은 연결되면 다시 저장해 주세요', true);
+        toast('서버에 연결하지 못했습니다 · 새 비밀번호는 연결되면 다시 저장해 주세요', true);
       });
     }
     return { ok: true };
@@ -3336,7 +3416,8 @@ body.locked{overflow:hidden}
     sheet: null, savedAt: null, savedFlash: 0, saveTimer: null,
     outFilter: 'today', outDate: todayStr(), showCanceled: false,
     outDest: '3P', outDestText: '3P', outMemo: '',
-    joinRole: 'worker', reqDest: '', reqMemo: '',
+    reqDest: '', reqMemo: '',
+    confirmDelReq: '', confirmDelUser: '', confirmUser: '', permDraft: {},
     cntName: '', cntOther: false, cntQty: '1', cntUnit: '박스', cntMemo: '',   /* 렉·선반 물품 입력 */
     storyDate: todayStr(), storyItem: '', storySnapOpen: true,
     toastTimer: null
@@ -3865,10 +3946,42 @@ body.locked{overflow:hidden}
           : '') +
         (r.status === 'pending' && !can('decide') && mine
           ? '<button class="btn btn-sm" data-act="reqCancel" data-id="' + r.id + '">취소</button>' : '') +
+        /* 처리된 요청(반려·취소·승인)은 관리자가 기록을 지울 수 있다 — 실수 방지로 한 번 더 확인 */
+        (r.status !== 'pending' && can('users')
+          ? (ui.confirmDelReq === r.id
+            ? '<div style="display:flex;flex-direction:column;gap:5px">' +
+              '<button class="btn btn-sm btn-danger" data-act="reqDeleteGo" data-id="' + r.id + '">정말 삭제</button>' +
+              '<button class="btn btn-sm" data-act="reqDeleteCancel">그만</button></div>'
+            : '<button class="btn btn-sm" data-act="reqDelete" data-id="' + r.id + '" title="이 요청 기록을 지웁니다(재고·출고기록은 그대로)">삭제</button>')
+          : '') +
         '</div>';
     });
     h += '</div></div>';
     return h;
+  }
+
+  /** 사용자 카드의 권한 칩 — 대기/승인된 사람은 눌러서 켜고 끌 수 있다 */
+  function permChips(u) {
+    var isAdmin = u.role === 'admin';
+    if (isAdmin) {
+      return '<div class="pchips">' + PERM_KEYS.map(function (k) {
+        return '<span class="pchip on ro">' + PERM_LABEL[k] + '</span>';
+      }).join('') + '</div>';
+    }
+    var p = ui.permDraft[u.name] || permMapOf(u);
+    return '<div class="pchips">' + PERM_KEYS.map(function (k) {
+      return '<button class="pchip' + (p[k] ? ' on' : '') + '" data-act="userPerm" data-name="' + esc(u.name) +
+        '" data-k="' + k + '">' + PERM_LABEL[k] + '</button>';
+    }).join('') + '</div>';
+  }
+  function permDirty(u) {
+    var a = ui.permDraft[u.name];
+    if (!a) return false;
+    var b = permMapOf(u);
+    for (var i = 0; i < PERM_KEYS.length; i++) {
+      if (!!a[PERM_KEYS[i]] !== !!b[PERM_KEYS[i]]) return true;
+    }
+    return false;
   }
 
   function usersCard() {
@@ -3876,7 +3989,7 @@ body.locked{overflow:hidden}
     var pendingN = users.filter(function (u) { return u.status === 'pending'; }).length;
     var h = '<div class="card sec" id="usersCard"><div class="card-h"><h2>👤 사용자 권한</h2><span class="sp">' +
       (sync.url ? (pendingN ? '승인 대기 ' + pendingN + '명' : '승인 대기 없음') : '시트 연동 필요') + '</span></div>' +
-      '<div class="card-b"><div class="note">관리자만 승인·거절·역할 변경·권한 회수를 할 수 있습니다. <b>승인 전에는 그 사람 화면에 재고가 전혀 보이지 않습니다.</b></div>' +
+      '<div class="card-b"><div class="note">관리자만 승인·삭제·권한 변경을 할 수 있습니다. 사람마다 <b>입고·출고·자리이동·출고승인·출고요청·인쇄</b>를 따로 켜고 끌 수 있고, <b>승인 전에는 그 사람 화면에 재고가 전혀 보이지 않습니다.</b></div>' +
       (sync.url ? '<div style="display:flex;gap:7px;margin-top:9px"><button class="btn" data-act="usersRefresh">사용자 목록 새로고침</button></div>' : '') +
       '</div><div class="list">';
     if (!users.length) {
@@ -3887,27 +4000,37 @@ body.locked{overflow:hidden}
       var isAdmin = u.role === 'admin';
       var btns = '';
       if (u.status === 'pending') {
-        btns = '<button class="btn btn-sm btn-ok" data-act="user" data-how="approve" data-role="worker" data-name="' + esc(u.name) + '">작업자 승인</button>' +
-          '<button class="btn btn-sm btn-primary" data-act="user" data-how="approve" data-role="requester" data-name="' + esc(u.name) + '">요청자 승인</button>' +
-          '<button class="btn btn-sm btn-danger" data-act="user" data-how="reject" data-name="' + esc(u.name) + '">거절</button>';
+        btns = '<button class="btn btn-sm btn-ok" data-act="userApprove" data-name="' + esc(u.name) + '">승인</button>' +
+          (ui.confirmUser === u.name + '|reject'
+            ? '<button class="btn btn-sm btn-danger" data-act="userSure" data-how="reject" data-name="' + esc(u.name) + '">정말 거절</button>' +
+              '<button class="btn btn-sm" data-act="userAskCancel">그만</button>'
+            : '<button class="btn btn-sm btn-danger" data-act="userAsk" data-how="reject" data-name="' + esc(u.name) + '">거절</button>');
       } else if (isAdmin) {
         btns = '<span class="badge gray">관리자</span>';
       } else if (u.status === 'approved') {
-        btns = (u.role === 'worker'
-          ? '<button class="btn btn-sm" data-act="user" data-how="role" data-role="requester" data-name="' + esc(u.name) + '">요청자로</button>'
-          : '<button class="btn btn-sm" data-act="user" data-how="role" data-role="worker" data-name="' + esc(u.name) + '">작업자로</button>') +
-          '<button class="btn btn-sm" data-act="userPinReset" data-name="' + esc(u.name) + '">PIN 초기화</button>' +
-          '<button class="btn btn-sm btn-danger" data-act="user" data-how="revoke" data-name="' + esc(u.name) + '">권한 회수</button>';
+        btns = (permDirty(u) ? '<button class="btn btn-sm btn-primary" data-act="userPermSave" data-name="' + esc(u.name) + '">권한 저장</button>' : '') +
+          '<button class="btn btn-sm" data-act="userPinReset" data-name="' + esc(u.name) + '">비밀번호 초기화</button>' +
+          (ui.confirmUser === u.name + '|revoke'
+            ? '<button class="btn btn-sm btn-danger" data-act="userSure" data-how="revoke" data-name="' + esc(u.name) + '">정말 회수</button>' +
+              '<button class="btn btn-sm" data-act="userAskCancel">그만</button>'
+            : '<button class="btn btn-sm btn-danger" data-act="userAsk" data-how="revoke" data-name="' + esc(u.name) + '">권한 회수</button>');
       } else {
-        btns = '<button class="btn btn-sm btn-ok" data-act="user" data-how="approve" data-role="worker" data-name="' + esc(u.name) + '">작업자로 다시 승인</button>' +
-          '<button class="btn btn-sm btn-primary" data-act="user" data-how="approve" data-role="requester" data-name="' + esc(u.name) + '">요청자로 다시 승인</button>';
+        btns = '<button class="btn btn-sm btn-ok" data-act="userApprove" data-name="' + esc(u.name) + '">다시 승인</button>';
+      }
+      /* 관리자 본인(갈민기)은 지울 수 없게 버튼을 두지 않는다 — 실수 방지로 한 번 더 확인 */
+      if (!isAdmin && u.name !== workerName()) {
+        btns += (ui.confirmDelUser === u.name
+          ? '<button class="btn btn-sm btn-danger" data-act="userDeleteGo" data-name="' + esc(u.name) + '">정말 삭제</button>' +
+            '<button class="btn btn-sm" data-act="userDeleteCancel">그만</button>'
+          : '<button class="btn btn-sm" data-act="userDelete" data-name="' + esc(u.name) + '" title="이 사용자를 목록에서 지웁니다">삭제</button>');
       }
       h += '<div class="li"><div class="grow"><div class="t1">' + esc(u.name) +
         ' <span class="badge ' + (isAdmin ? 'adminb' : 'gray') + '">' + (ROLE_LABEL[u.role] || u.role) + '</span> ' +
         statusBadge(u.status) + '</div>' +
         '<div class="t2">' + (u.status === 'pending'
           ? '요청 ' + (u.requestedAt ? String(u.requestedAt).replace('T', ' ').slice(5, 16) : '-')
-          : (u.approvedAt ? '승인 ' + String(u.approvedAt).replace('T', ' ').slice(5, 16) : '')) + '</div></div>' +
+          : (u.approvedAt ? '승인 ' + String(u.approvedAt).replace('T', ' ').slice(5, 16) : '')) + '</div>' +
+        permChips(u) + '</div>' +
         '<div style="display:flex;flex-direction:column;gap:4px;align-items:stretch">' + btns + '</div></div>';
     });
     h += '</div></div>';
@@ -4025,7 +4148,7 @@ body.locked{overflow:hidden}
     /* 작업자 · 보안 */
     h += '<div class="card sec"><div class="card-h"><h2>내 계정 · 잠금</h2><span class="sp">' + (worker ? esc(worker) + ' 님 · ' + roleLabel() : '로그인 전') + '</span></div>' +
       '<div class="card-b"><div style="display:flex;gap:7px;flex-wrap:wrap">' +
-      '<button class="btn" data-act="pinChange">PIN 변경</button>' +
+      '<button class="btn" data-act="pinChange">비밀번호 변경</button>' +
       '<button class="btn" data-act="lock">로그아웃(잠금)</button>' +
       '</div>' +
       '<div class="note" style="margin-top:10px">' + (role === 'requester'
@@ -4727,17 +4850,17 @@ body.locked{overflow:hidden}
     el.innerHTML = h;
   }
 
-  /* ---------- PIN 변경 ---------- */
+  /* ---------- 비밀번호 변경 ---------- */
   function sheetPin() {
-    var body = '<div class="note">PIN은 이 브라우저에만 저장됩니다. 초기 PIN은 <b>1234</b>이고, 여기서 바꿀 수 있습니다.</div>' +
-      '<div class="field" style="margin-top:12px"><label>현재 PIN</label>' +
-      '<input id="pinCur" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></div>' +
-      '<div class="field" style="margin-top:10px"><label>새 PIN (숫자 4자리)</label>' +
-      '<input id="pinNew" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></div>' +
-      '<div class="field" style="margin-top:10px"><label>새 PIN 확인</label>' +
-      '<input id="pinNew2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></div>';
+    var body = '<div class="note">비밀번호는 <b>4자 이상</b>(영문·숫자·특수문자 가능)으로 여기서 변경할 수 있습니다. 이 브라우저와 서버에 함께 저장됩니다.</div>' +
+      '<div class="field" style="margin-top:12px"><label>현재 비밀번호</label>' +
+      '<input id="pinCur" type="password" maxlength="20" autocomplete="current-password" placeholder="••••"></div>' +
+      '<div class="field" style="margin-top:10px"><label>새 비밀번호 (4~20자)</label>' +
+      '<input id="pinNew" type="password" maxlength="20" autocomplete="new-password" placeholder="••••"></div>' +
+      '<div class="field" style="margin-top:10px"><label>새 비밀번호 확인</label>' +
+      '<input id="pinNew2" type="password" maxlength="20" autocomplete="new-password" placeholder="••••"></div>';
     return {
-      title: 'PIN 변경', sub: '작업자 ' + esc(worker || '-'), body: body,
+      title: '비밀번호 변경', sub: '작업자 ' + esc(worker || '-'), body: body,
       foot: '<button class="btn" data-act="closeSheet">취소</button>' +
         '<button class="btn btn-primary" data-act="savePin" style="flex:2">변경</button>'
     };
@@ -4747,11 +4870,11 @@ body.locked{overflow:hidden}
     var cur = String((document.getElementById('pinCur') || {}).value || '').trim();
     var nw = String((document.getElementById('pinNew') || {}).value || '').trim();
     var nw2 = String((document.getElementById('pinNew2') || {}).value || '').trim();
-    if (nw !== nw2) { toast('새 PIN 확인이 서로 다릅니다', true); return; }
+    if (nw !== nw2) { toast('새 비밀번호 확인이 서로 다릅니다', true); return; }
     var r = changePin(cur, nw);
     if (!r.ok) { toast(r.error, true); return; }
     closeSheet();
-    toast('PIN을 바꿨습니다');
+    toast('비밀번호를 바꿨습니다');
   }
 
   /* ---------- 도움말 ---------- */
@@ -5112,7 +5235,112 @@ body.locked{overflow:hidden}
     toast('출고 요청을 취소했습니다');
   }
 
+  /** 관리자: 처리된 출고요청 기록 삭제 — 재고·출고기록은 그대로 남는다 */
+  function deleteReqRecord(id) {
+    if (!id) { ui.confirmDelReq = ''; renderSum(); return; }
+    if (!can('users')) { ui.confirmDelReq = ''; renderSum(); toast('관리자만 삭제할 수 있습니다', true); return; }
+    ui.confirmDelReq = '';
+    if (!sync.url) {
+      var lr = deleteRequest(state, id);
+      if (!lr.ok) { toast(lr.error, true); renderSum(); return; }
+      rerender();
+      toast('출고 요청 기록 ' + id + '을 삭제했습니다');
+      closeSummaryIfDone();
+      return;
+    }
+    /* 이 기기에서 먼저 지우고(되살아나지 않게), 서버가 돌려준 상태로 맞춘다 */
+    var local = deleteRequest(state, id);
+    if (!local.ok) { toast(local.error, true); renderSum(); return; }
+    renderSum();
+    toast('출고 요청 기록을 지우는 중...');
+    authPost({ action: 'deleteRequest', u: workerName(), pin: (auth && auth.pinHash) || '', id: id })
+      .then(function (res) {
+        if (res && res.ok) {
+          if (res.state) applyServerState(res.state, res.version, res.updatedAt, 'reqdelete');
+          else if (res.version) sync.lastVersion = Math.max(num(sync.lastVersion), num(res.version));
+          rerender();
+          toast('출고 요청 기록 ' + id + '을 삭제했습니다');
+        } else {
+          /* 서버가 거절하면 다음 동기화에서 서버 상태로 되돌아간다 */
+          toast((res && (res.message || res.error)) || '삭제하지 못했습니다', true);
+          syncNow(true);
+        }
+      }).catch(function () {
+        toast('서버에 연결할 수 없어 기기에만 지웠습니다 · 연결되면 다시 확인해 주세요', true);
+      });
+  }
+
   /* ---------- 사용자 권한 (관리자) ---------- */
+  function userByName(name) {
+    return (usersCache || []).filter(function (x) { return x.name === name; })[0] || null;
+  }
+  /** 체크박스 초안 — 서버에 저장하기 전까지는 이 기기에서만 바꾼다 */
+  function permDraftOf(u) {
+    if (!ui.permDraft[u.name]) ui.permDraft[u.name] = permMapOf(u);
+    return ui.permDraft[u.name];
+  }
+  function toggleUserPerm(name, key) {
+    if (!can('users')) { toast('관리자만 할 수 있습니다', true); return; }
+    var u = userByName(name);
+    if (!u) return;
+    if (u.role === 'admin') { toast('관리자는 언제나 전부 허용됩니다', true); return; }
+    if (PERM_KEYS.indexOf(key) < 0) return;
+    var d = permDraftOf(u);
+    d[key] = !d[key];
+    renderSum();
+  }
+  /** 승인된 사용자의 권한 저장 */
+  function saveUserPerms(name) {
+    if (!can('users')) { toast('관리자만 할 수 있습니다', true); return; }
+    if (!sync.url) { toast('구글 시트 연동 후 사용할 수 있습니다', true); return; }
+    var u = userByName(name);
+    if (!u) return;
+    var d = permDraftOf(u), out = {};
+    PERM_KEYS.forEach(function (k) { out[k] = !!d[k]; });
+    out.aside = !!(out['in'] || out.out);
+    toast(name + ' 님 권한을 저장하는 중...');
+    authPost({
+      action: 'adminUser', u: workerName(), pin: (auth && auth.pinHash) || '',
+      target: name, how: 'setPerms', perms: out
+    }).then(function (res) {
+      if (res && res.ok) {
+        if (res.users) usersCache = res.users;
+        delete ui.permDraft[name];
+        rerender();
+        toast(name + ' 님 권한을 저장했습니다');
+      } else {
+        toast((res && (res.message || res.error)) || '권한을 저장하지 못했습니다', true);
+        renderSum();
+      }
+    }).catch(function () { toast('서버에 연결할 수 없습니다', true); renderSum(); });
+  }
+  /** 체크한 권한으로 승인 (대기·거절·회수된 사람) */
+  function approveUser(name) {
+    if (!can('users')) { toast('관리자만 할 수 있습니다', true); return; }
+    if (!sync.url) { toast('구글 시트 연동 후 사용할 수 있습니다', true); return; }
+    var u = userByName(name);
+    if (!u) return;
+    var d = permDraftOf(u), out = {};
+    PERM_KEYS.forEach(function (k) { out[k] = !!d[k]; });
+    out.aside = !!(out['in'] || out.out);
+    toast(name + ' 님을 승인하는 중...');
+    authPost({
+      action: 'adminUser', u: workerName(), pin: (auth && auth.pinHash) || '',
+      target: name, how: 'approve', role: roleForPerms(out), perms: out
+    }).then(function (res) {
+      if (res && res.ok) {
+        if (res.users) usersCache = res.users;
+        delete ui.permDraft[name];
+        rerender();
+        toast(name + ' 님을 승인했습니다');
+        closeSummaryIfDone();
+      } else {
+        toast((res && (res.message || res.error)) || '승인하지 못했습니다', true);
+        renderSum();
+      }
+    }).catch(function () { toast('서버에 연결할 수 없습니다', true); renderSum(); });
+  }
+
   function usersRefresh(silent) {
     if (!can('users') || !sync.url) return Promise.resolve(usersCache);
     var url = sync.url + (sync.url.indexOf('?') < 0 ? '?' : '&') +
@@ -5134,30 +5362,54 @@ body.locked{overflow:hidden}
     });
   }
 
-  /** 관리자: 직원 PIN 재설정 (직원이 PIN을 잊었을 때) */
+  /** 관리자: 직원 비밀번호 재설정 (직원이 비밀번호를 잊었을 때) */
   function resetUserPin(name) {
     if (!can('users')) { toast('관리자만 할 수 있습니다', true); return; }
     if (!sync.url) { toast('구글 시트 연동 후 사용할 수 있습니다', true); return; }
     var pin = '';
-    try { pin = (typeof prompt === 'function') ? String(prompt(name + ' 님의 새 PIN(숫자 4자리)', '') || '') : ''; } catch (e) { pin = ''; }
+    try { pin = (typeof prompt === 'function') ? String(prompt(name + ' 님의 새 비밀번호(4~20자)', '') || '') : ''; } catch (e) { pin = ''; }
     if (!pin) return;
-    if (!/^\d{4}$/.test(pin.trim())) { toast('숫자 4자리를 입력해 주세요', true); return; }
+    if (!pinOk(pin.trim())) { toast('공백 없이 4~20자로 입력해 주세요', true); return; }
     authPost({ action: 'adminUser', u: workerName(), pin: (auth && auth.pinHash) || '', target: name, how: 'resetPin', newPin: hashPin(pin.trim()) })
       .then(function (res) {
         if (res && res.ok) {
           if (res.users) usersCache = res.users;
           rerender();
-          toast(name + ' 님의 PIN을 바꿨습니다 · 본인에게 새 PIN을 알려 주세요');
+          toast(name + ' 님의 비밀번호를 바꿨습니다 · 본인에게 새 비밀번호를 알려 주세요');
         } else {
-          toast((res && (res.message || res.error)) || 'PIN을 바꾸지 못했습니다', true);
+          toast((res && (res.message || res.error)) || '비밀번호를 바꾸지 못했습니다', true);
         }
       }).catch(function () { toast('서버에 연결할 수 없습니다', true); });
   }
 
+  /** 관리자: 사용자 삭제 — 본인·마지막 관리자는 서버가 막는다 */
+  function deleteUser(name) {
+    ui.confirmDelUser = '';
+    if (!name) { renderSum(); return; }
+    if (!can('users')) { toast('관리자만 할 수 있습니다', true); renderSum(); return; }
+    if (name === workerName()) { toast('관리자 본인은 삭제할 수 없습니다', true); renderSum(); return; }
+    if (!sync.url) { toast('구글 시트 연동 후 사용할 수 있습니다', true); renderSum(); return; }
+    renderSum();
+    toast(name + ' 님을 삭제하는 중...');
+    authPost({ action: 'adminUser', u: workerName(), pin: (auth && auth.pinHash) || '', target: name, how: 'delete' })
+      .then(function (res) {
+        if (res && res.ok) {
+          if (res.users) usersCache = res.users;
+          rerender();
+          toast(name + ' 님을 삭제했습니다');
+          closeSummaryIfDone();
+        } else {
+          toast((res && (res.message || res.error)) || '삭제하지 못했습니다', true);
+          renderSum();
+        }
+      }).catch(function () { toast('서버에 연결할 수 없습니다', true); renderSum(); });
+  }
+
+  /** 관리자: 승인·거절·권한 회수 (확인은 화면에서 한 번 더 — window.confirm 은 쓰지 않는다) */
   function userAction(name, how, r) {
     if (!can('users')) { toast('관리자만 할 수 있습니다', true); return; }
+    ui.confirmUser = '';
     var label = how === 'approve' ? ((ROLE_LABEL[r] || '') + ' 승인') : how === 'reject' ? '거절' : how === 'revoke' ? '권한 회수' : '역할 변경';
-    if (!confirm(name + ' 님을 ' + label + '할까요?')) return;
     if (!sync.url) { toast('구글 시트 연동 후 사용할 수 있습니다', true); return; }
     authPost({ action: 'adminUser', u: workerName(), pin: (auth && auth.pinHash) || '', target: name, how: how, role: r || '' })
       .then(function (res) {
@@ -5484,7 +5736,7 @@ body.locked{overflow:hidden}
     var d = el.dataset;
 
     /* 잠금 화면에서는 로그인·요청 관련 동작만 허용한다 */
-    if (locked && ['lockTab', 'joinRole', 'joinSend', 'pendingCheck', 'pendingBack'].indexOf(act) < 0) return;
+    if (locked && ['lockTab', 'joinSend', 'pendingCheck', 'pendingBack'].indexOf(act) < 0) return;
 
     switch (act) {
       case 'print': doPrint(); return;
@@ -5492,11 +5744,6 @@ body.locked{overflow:hidden}
       case 'lockTab':
         showLoginError('');
         setLockView(d.v === 'join' ? 'join' : 'login');
-        return;
-
-      case 'joinRole':
-        ui.joinRole = d.v === 'requester' ? 'requester' : 'worker';
-        $$('#joinRole button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === ui.joinRole); });
         return;
 
       case 'joinSend': submitJoin(); return;
@@ -5564,9 +5811,21 @@ body.locked{overflow:hidden}
       case 'reqApprove': decideRequest(d.id, true); return;
       case 'reqReject': decideRequest(d.id, false); return;
       case 'reqCancel': cancelMyRequest(d.id); return;
+      case 'reqDelete': ui.confirmDelReq = d.id || ''; renderSum(); return;
+      case 'reqDeleteCancel': ui.confirmDelReq = ''; renderSum(); return;
+      case 'reqDeleteGo': deleteReqRecord(d.id); return;
 
       case 'user': userAction(d.name, d.how, d.role); return;
+      case 'userAsk': ui.confirmUser = (d.name || '') + '|' + (d.how || ''); renderSum(); return;
+      case 'userAskCancel': ui.confirmUser = ''; renderSum(); return;
+      case 'userSure': userAction(d.name, d.how, d.role); return;
       case 'userPinReset': resetUserPin(d.name); return;
+      case 'userPerm': toggleUserPerm(d.name, d.k); return;
+      case 'userPermSave': saveUserPerms(d.name); return;
+      case 'userApprove': approveUser(d.name); return;
+      case 'userDelete': ui.confirmDelUser = d.name || ''; renderSum(); return;
+      case 'userDeleteCancel': ui.confirmDelUser = ''; renderSum(); return;
+      case 'userDeleteGo': deleteUser(d.name); return;
       case 'usersRefresh': usersRefresh(false); return;
 
       case 'filter':
@@ -6317,6 +6576,9 @@ body.locked{overflow:hidden}
       can: can, role: function () { return role; }, setRole: function (r) { if (PERMS[r]) role = r; return role; },
       label: roleLabel, isLocked: function () { return locked; }, worker: workerName,
       loginView: function () { return loginView; }, users: function () { return usersCache; },
+      permKeys: function () { return PERM_KEYS.slice(); }, permOf: permMapOf,
+      perms: myPerms, setPerms: function (p) { if (!auth) auth = loadAuth(); auth.perms = p || null; saveAuth(); return myPerms(); },
+      setUsers: function (list) { usersCache = list || []; },
       tryLogin: tryLogin, changePin: changePin, submitJoin: submitJoin, serverLogin: serverLogin,
       showPending: showPending, checkPending: checkPending, lock: lockApp, unlock: unlockApp,
       clearPanels: clearPanels, setLockView: setLockView, resume: resumeSession,
@@ -6324,7 +6586,7 @@ body.locked{overflow:hidden}
     },
     requests: {
       pending: pendingRequests, make: requestShip, approve: approveShipRequest, reject: rejectShipRequest,
-      cancel: cancelRequest, qty: reqQtyText, pieces: reqPieces, findSlot: findSlotForItem
+      cancel: cancelRequest, del: deleteRequest, qty: reqQtyText, pieces: reqPieces, findSlot: findSlotForItem
     },
     /* 대기 요청 알림 바 · 요약 팝업 */
     summary: {
