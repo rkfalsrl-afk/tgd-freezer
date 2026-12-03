@@ -407,12 +407,16 @@ input[type=number]{font-variant-numeric:tabular-nums}
 .tcell.ecom{border-color:#d8b4fe;background:#faf5ff}
 .tcell.sel{box-shadow:0 0 0 2px var(--accent)}
 .tcell.drop-on{box-shadow:0 0 0 2px #16a34a;background:#dcfce7 !important}
+.tile.ship-out{border:2.5px solid #ef4444 !important;box-shadow:0 0 0 2px rgba(239,68,68,.26),inset 0 0 0 1px rgba(239,68,68,.18)}
+.ship-tag{display:inline-flex;align-items:center;gap:2px;background:#dc2626;color:#fff;font-size:9.5px;font-weight:900;padding:1px 5px;border-radius:999px;line-height:1.2;margin-left:auto}
+.s-ship-out{display:block;margin-top:2px;font-size:10.5px;font-weight:900;color:#fca5a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tempbadges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:2px;padding-bottom:8px}
 .tempbadges:empty{display:none;padding:0}
 .tbadge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;font-size:clamp(15px,4.1vw,22px);font-weight:900;white-space:nowrap;line-height:1.2}
 .tbadge.ok{background:#dbeafe;color:#1e40af}
 .tbadge.cool{background:#dcfce7;color:#166534}
 .tbadge.warn{background:#fee2e2;color:#b91c1c}
+@media print{.pc.pship{border:2px solid #dc2626 !important;background:#fef2f2 !important}.pc .pship-tag{display:inline-block;background:#dc2626;color:#fff;font-size:5.5pt;font-weight:800;padding:0 3px;border-radius:3px;margin-left:2px}}
 @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .sheet-h{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line2)}
@@ -3887,6 +3891,24 @@ body.locked{overflow:hidden}
     return h;
   }
 
+  function confirmedShipSlotMap() {
+    var map = {};
+    ((state && state.shipRequests) || []).forEach(function (r) {
+      if (!r || r.status !== 'confirmed') return;
+      var info = { dest: String(r.dest || '출고'), by: String(r.by || '') };
+      if (r.pallets && r.pallets.length) {
+        r.pallets.forEach(function (p) { if (p && p.slotId) map[p.slotId] = info; });
+      }
+      if (r.slotId) {
+        String(r.slotId).split(/\s*[,\/]\s*/).forEach(function (sid) {
+          sid = sid.trim();
+          if (sid) map[sid] = info;
+        });
+      }
+    });
+    return map;
+  }
+
   function tileHTML(slot) {
     var id = slot.id;
     var cs = slotContents(slot);
@@ -3920,11 +3942,13 @@ body.locked{overflow:hidden}
     var item = names.length ? names.map(shortItem).join('·') : '얼음';
     var dim = matchFilter(slot) ? '' : ' dim';
     var hit = (ui.filter !== 'all' && ui.filter !== 'empty' && matchFilter(slot)) ? ' hit' : '';
-    return '<button class="tile ' + cls + dim + hit + '" data-act="slot" data-id="' + id + '"' +
+    var shipOut = confirmedShipSlotMap()[id];
+    return '<button class="tile ' + cls + dim + hit + (shipOut ? ' ship-out' : '') + '" data-act="slot" data-id="' + id + '"' +
       ' data-zone="pallet" draggable="' + (can('move') ? 'true' : 'false') + '">' +
-      '<span class="t-top"><span class="t-id">' + id + '</span>' + badge(purpose) + '</span>' +
+      '<span class="t-top"><span class="t-id">' + id + '</span>' + badge(purpose) + (shipOut ? '<span class="ship-tag">🚚 출고예정</span>' : '') + '</span>' +
       '<span class="t-item">' + esc(item) + '</span>' +
       '<span class="t-lots">' + tileLotLines(slot) + '</span>' +
+      (shipOut ? '<span class="s-ship-out">🚚 ' + esc(shipOut.dest) + '</span>' : '') +
       '<span class="t-bar"><i style="width:' + fill.toFixed(1) + '%"></i></span>' +
       '</button>';
   }
@@ -4216,8 +4240,12 @@ body.locked{overflow:hidden}
         '<div class="t3">' + [r.dest ? '출고처 ' + esc(r.dest) : '', r.memo ? esc(r.memo) : '',
           r.confirmedBy ? '확인 ' + esc(r.confirmedBy) + ' ' + hhmm(r.confirmedAt) : '',
           r.decidedBy ? '처리 ' + esc(r.decidedBy) + ' ' + hhmm(r.decidedAt) : ''].filter(Boolean).join(' · ') + '</div>' +
-        ((r.dispatchText || (r.memo && r.memo.indexOf('배차:') >= 0))
-          ? '<div style="margin-top:4px"><button type="button" class="btn btn-sm" data-act="copyReqDispatch" data-id="' + esc(r.id) + '">📋 배차 문구 복사</button></div>'
+        ((r.dispatchText || (r.memo && r.memo.indexOf('배차:') >= 0) || r.status === 'confirmed')
+          ? '<div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap">' +
+            (r.status === 'confirmed' ? '<button type="button" class="btn btn-sm" data-act="shareReqOut" data-id="' + esc(r.id) + '">💬 웍스·문자 공유</button>' : '') +
+            ((r.dispatchText || (r.memo && r.memo.indexOf('배차:') >= 0))
+              ? '<button type="button" class="btn btn-sm" data-act="copyReqDispatch" data-id="' + esc(r.id) + '">📋 배차 복사</button>' : '') +
+            '</div>'
           : '') +
         '</div>' +
         ((r.status === 'pending' || r.status === 'confirmed') && can('decide')
@@ -6049,7 +6077,8 @@ body.locked{overflow:hidden}
     var items = uniq(lots.map(function (l) { return l.item; }));
     var pur = slotPurpose(slot);
     var pCls = pur === 'ecom' ? ' pecom' : (pur === 'mix' ? ' pmix' : ' p3p');
-    var h = '<div class="pc' + pCls + '"><b>' + esc(slot.id) + '</b>';
+    var shipOut = confirmedShipSlotMap()[slot.id];
+    var h = '<div class="pc' + pCls + (shipOut ? ' pship' : '') + '"><b>' + esc(slot.id) + (shipOut ? '<span class="pship-tag">출고예정</span>' : '') + '</b>';
     h += '<span class="pn">' + esc(items.map(shortItem).join('·')) + '</span>';
     h += '<span class="pu">' + (pur === 'ecom' ? '이컴' : (pur === 'mix' ? '혼합' : '3P')) + '</span>';
     lots.slice(0, 3).forEach(function (l) {
@@ -6453,6 +6482,29 @@ body.locked{overflow:hidden}
           navigator.clipboard.writeText(msgC).then(function () { toast('배차 문구를 복사했습니다'); }).catch(function () { toast(msgC); });
         } else {
           toast(msgC);
+        }
+        return;
+      }
+      case 'shareReqOut': {
+        var rS = (state.shipRequests || []).filter(function (x) { return x && x.id === d.id; })[0];
+        if (!rS) return;
+        var lines = ['[출고 예정] ' + (rS.dest || '출고') + (rS.by ? ' (요청: ' + rS.by + ')' : '')];
+        if (rS.pallets && rS.pallets.length) {
+          rS.pallets.forEach(function (p) {
+            var q = p.eaPerBox ? fmtQtyBox(p.pieces || (num(p.boxes) * p.eaPerBox + num(p.ea)), p.eaPerBox) : ((p.boxes ? p.boxes + '박스' : '') + (p.ea ? ' ' + p.ea + 'ea' : ''));
+            lines.push('• ' + (p.slotId || '-') + ': ' + (p.item || rS.item) + (p.date ? ' (' + p.date + ')' : '') + (q ? ' ' + q : ''));
+          });
+        } else {
+          lines.push('• ' + (rS.slotId || '-') + ': ' + (rS.item || '') + (rS.date ? ' (' + rS.date + ')' : ''));
+        }
+        if (rS.dispatchText) lines.push(rS.dispatchText);
+        var txtS = lines.join('\n');
+        if (navigator.share) {
+          navigator.share({ title: '출고 예정 안내', text: txtS }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txtS).then(function () { toast('출고 지시서를 복사했습니다! 웍스·문자에 붙여넣기 하세요'); }).catch(function () { toast(txtS); });
+        } else {
+          toast(txtS);
         }
         return;
       }
