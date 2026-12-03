@@ -519,11 +519,11 @@ body.locked{overflow:hidden}
 .iconbtn-sm{width:34px;height:34px;border-radius:10px;font-size:15px}
 .lock{
   position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px;
-  background:radial-gradient(1100px 560px at 50% 0%, #24406e 0%, #1a2f52 55%, #101f38 100%);
+  background:radial-gradient(1100px 560px at 50% 0%, #fff7ed 0%, #ffedd5 55%, #fed7aa 100%);
 }
 .lock-card{
   width:100%;max-width:380px;max-height:94vh;overflow:auto;background:#fff;border-radius:20px;
-  padding:26px 22px 20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);text-align:center;
+  padding:26px 22px 20px;box-shadow:0 24px 50px -16px rgba(154,52,18,.18);border:1px solid #fed7aa;text-align:center;
 }
 .lock-logo{width:96px;height:auto;display:block;margin:0 auto 10px}
 .lock-brand{font-size:19px;font-weight:800;letter-spacing:-.02em;color:#1f3864}
@@ -924,7 +924,7 @@ body.locked{overflow:hidden}
     <div class="lock-pending hidden" id="lockView-pending">
       <div class="pend-icon">⏳</div>
       <div class="pend-t"><b id="pendingName"></b> 님</div>
-      <div class="pend-m" id="pendingMsg">관리자(갈민기) 승인 대기 중입니다</div>
+      <div class="pend-m" id="pendingMsg">관리자 승인 대기 중입니다</div>
       <div class="lock-hint" id="pendingHint"></div>
       <button class="btn btn-primary btn-block" id="pendingBtn" data-act="pendingCheck" style="margin-top:10px;min-height:46px">다시 확인</button>
       <button class="btn btn-block" data-act="pendingBack" style="margin-top:8px">다른 이름으로 로그인</button>
@@ -1366,7 +1366,7 @@ body.locked{overflow:hidden}
   function reqPieces(req) { return Math.max(0, Math.round(num(req && req.pieces))); }
   function reqQtyText(req) { return fmtQty(reqPieces(req), num(req.eaPerBox) || 100); }
   function pendingRequests(state) {
-    return ((state && state.shipRequests) || []).filter(function (r) { return r && r.status === 'pending'; });
+    return ((state && state.shipRequests) || []).filter(function (r) { return r && (r.status === 'pending' || r.status === 'confirmed'); });
   }
   function nextRequestId(state) {
     state.seq = state.seq || {};
@@ -1428,7 +1428,7 @@ body.locked{overflow:hidden}
     opt = opt || {};
     var req = (state.shipRequests || []).filter(function (r) { return r.id === id; })[0];
     if (!req) return { ok: false, error: '출고 요청을 찾을 수 없습니다.' };
-    if (req.status !== 'pending') return { ok: false, error: '이미 처리된 요청입니다.' };
+    if (req.status !== 'pending' && req.status !== 'confirmed') return { ok: false, error: '이미 처리된 요청입니다.' };
     var pieces = reqPieces(req);
     if (pieces <= 0) return { ok: false, error: '요청 수량이 없습니다.' };
 
@@ -1508,12 +1508,25 @@ body.locked{overflow:hidden}
     return { ok: true, request: req, record: records[0], records: records };
   }
 
+  function confirmShipRequest(state, id, opt) {
+    if (!can('decide')) return { ok: false, error: '출고 확인 권한이 없습니다.', code: 'forbidden' };
+    opt = opt || {};
+    var req = (state.shipRequests || []).filter(function (r) { return r.id === id; })[0];
+    if (!req) return { ok: false, error: '출고 요청을 찾을 수 없습니다.' };
+    if (req.status !== 'pending') return { ok: false, error: '대기 중인 요청만 확인할 수 있습니다.' };
+    req.status = 'confirmed';
+    req.confirmedAt = opt.at || isoNow();
+    req.confirmedBy = opt.by || workerName();
+    touch(state);
+    return { ok: true, request: req };
+  }
+
   function rejectShipRequest(state, id, opt) {
     if (!can('decide')) return { ok: false, error: '출고 승인 권한이 없습니다.', code: 'forbidden' };
     opt = opt || {};
     var req = (state.shipRequests || []).filter(function (r) { return r.id === id; })[0];
     if (!req) return { ok: false, error: '출고 요청을 찾을 수 없습니다.' };
-    if (req.status !== 'pending') return { ok: false, error: '이미 처리된 요청입니다.' };
+    if (req.status !== 'pending' && req.status !== 'confirmed') return { ok: false, error: '이미 처리된 요청입니다.' };
     req.status = 'rejected';
     req.decidedAt = opt.at || isoNow();
     req.decidedBy = opt.by || workerName();
@@ -3213,13 +3226,13 @@ body.locked{overflow:hidden}
       rtag.className = 'roletag ' + (locked ? '' : role);
     }
     var nameEl = document.getElementById('loginName');
-    if (nameEl && locked && !nameEl.value) nameEl.value = auth ? (auth.name || '') : '';
+    if (nameEl && locked && !nameEl.value) nameEl.value = (auth && !auth.isDefault) ? (auth.name || '') : '';
     var remEl = document.getElementById('loginRemember');
     if (remEl) remEl.checked = !auth || auth.remember !== false;
     var hint = document.getElementById('lockHint');
     if (hint) {
       if (sync.url) {
-        hint.textContent = '관리자(' + ADMIN_NAME + ')가 승인한 이름만 들어올 수 있습니다 · 처음이면 [회원가입]';
+        hint.textContent = '승인된 이름만 들어올 수 있습니다 · 처음이면 [회원가입]';
       } else if (auth && auth.changed) {
         hint.textContent = '설정에서 비밀번호를 변경할 수 있습니다';
       } else {
@@ -3264,7 +3277,7 @@ body.locked{overflow:hidden}
     var remEl = document.getElementById('loginRemember');
     var name = String((nameEl && nameEl.value) || '').trim();
     var pin = String((pinEl && pinEl.value) || '').trim();
-    if (!name) { showLoginError('이름을 입력해 주세요. (관리자: ' + ADMIN_NAME + ')'); return false; }
+    if (!name) { showLoginError('이름을 입력해 주세요.'); return false; }
     if (!pinOk(pin)) { showLoginError('비밀번호는 4~20자로 입력해 주세요.'); return false; }
     showLoginError('');
     if (pinEl) pinEl.value = '';
@@ -3349,7 +3362,7 @@ body.locked{overflow:hidden}
     authPost({ action: 'join', name: name, pin: h }).then(function (res) {
       setLoginBusy(false);
       if (res && res.ok) {
-        showPending(res.name || name, h, true, res.message || ('관리자(' + ADMIN_NAME + ') 승인 대기 중입니다'));
+        showPending(res.name || name, h, true, res.message || '관리자 승인 대기 중입니다');
         return;
       }
       showLoginError((res && (res.message || res.error)) || '요청을 보내지 못했습니다');
@@ -3366,7 +3379,7 @@ body.locked{overflow:hidden}
     var nm = document.getElementById('pendingName');
     if (nm) nm.textContent = name;
     var msg = document.getElementById('pendingMsg');
-    if (msg) msg.textContent = message || ('관리자(' + ADMIN_NAME + ') 승인 대기 중입니다');
+    if (msg) msg.textContent = message || '관리자 승인 대기 중입니다';
     var hint = document.getElementById('pendingHint');
     if (hint) hint.textContent = '관리자가 승인하면 자동으로 열립니다. 이 화면에서 [다시 확인]을 눌러도 됩니다.';
     stopPendingTimer();
@@ -3976,7 +3989,7 @@ body.locked{overflow:hidden}
      ========================================================= */
   function statusBadge(status) {
     var map = {
-      pending: ['대기', 'warnb'], approved: ['승인', 'okb'], rejected: ['반려', 'dangerb'],
+      pending: ['대기', 'warnb'], confirmed: ['확인됨', 'p3'], approved: ['출고완료', 'okb'], rejected: ['반려', 'dangerb'],
       canceled: ['취소', 'gray'], revoked: ['회수', 'dangerb']
     };
     var x = map[status] || ['-', 'gray'];
@@ -3987,8 +4000,8 @@ body.locked{overflow:hidden}
     var list = ((state && state.shipRequests) || []).slice().sort(function (a, b) {
       return String((b && b.at) || '').localeCompare(String((a && a.at) || ''));
     });
-    var pending = list.filter(function (r) { return r.status === 'pending'; });
-    var done = list.filter(function (r) { return r.status !== 'pending'; }).slice(0, 8);
+    var pending = list.filter(function (r) { return r.status === 'pending' || r.status === 'confirmed'; });
+    var done = list.filter(function (r) { return r.status !== 'pending' && r.status !== 'confirmed'; }).slice(0, 8);
     var h = '<div class="card"><div class="card-h"><h2>📤 출고 요청</h2><span class="sp">' +
       (pending.length ? '대기 ' + pending.length + '건' : '대기 없음') + '</span></div>';
     if (can('request')) {
@@ -4004,13 +4017,15 @@ body.locked{overflow:hidden}
         '<div class="grow"><div class="t1">' + statusBadge(r.status) + ' ' + esc(r.item || '품목 미지정') + ' ' + badge(r.purpose || 'p3') + '</div>' +
         '<div class="t2"><b>' + reqQtyText(r) + '</b> · ' + esc(r.slotLabel || r.slotId || '자리 미지정') + ' · ' + hhmm(r.at) + ' · 요청자 ' + esc(r.by || '') + '</div>' +
         '<div class="t3">' + [r.dest ? '출고처 ' + esc(r.dest) : '', r.memo ? esc(r.memo) : '',
+          r.confirmedBy ? '확인 ' + esc(r.confirmedBy) + ' ' + hhmm(r.confirmedAt) : '',
           r.decidedBy ? '처리 ' + esc(r.decidedBy) + ' ' + hhmm(r.decidedAt) : ''].filter(Boolean).join(' · ') + '</div></div>' +
-        (r.status === 'pending' && can('decide')
+        ((r.status === 'pending' || r.status === 'confirmed') && can('decide')
           ? '<div style="display:flex;flex-direction:column;gap:5px">' +
-            '<button class="btn btn-sm btn-ok" data-act="reqApprove" data-id="' + r.id + '">승인 · 출고</button>' +
+            (r.status === 'pending' ? '<button class="btn btn-sm btn-primary" data-act="reqConfirm" data-id="' + r.id + '">확인(접수)</button>' : '') +
+            '<button class="btn btn-sm btn-ok" data-act="reqApprove" data-id="' + r.id + '">출고 완료</button>' +
             '<button class="btn btn-sm btn-danger" data-act="reqReject" data-id="' + r.id + '">반려</button></div>'
           : '') +
-        (r.status === 'pending' && !can('decide') && mine
+        ((r.status === 'pending' || r.status === 'confirmed') && !can('decide') && mine
           ? '<button class="btn btn-sm" data-act="reqCancel" data-id="' + r.id + '">취소</button>' : '') +
         /* 승인된 요청은 출고 승인 취소(재고 복원) 가능 */
         (r.status === 'approved' && r.shipId && can('decide') && can('cancelShip') && !ui.confirmDelReq
@@ -4260,9 +4275,11 @@ body.locked{overflow:hidden}
       if (me) {
         myDecided = (state.shipRequests || []).filter(function (r) {
           if (!r || r.by !== me) return false;
-          if (r.status !== 'approved' && r.status !== 'rejected') return false;
-          if (r.decidedBy && r.decidedBy === me) return false;
-          var dk = 'd:' + r.id + '@' + (r.decidedAt || r.status);
+          if (r.status !== 'confirmed' && r.status !== 'approved' && r.status !== 'rejected') return false;
+          if (r.status === 'confirmed' && r.confirmedBy && r.confirmedBy === me) return false;
+          if (r.status !== 'confirmed' && r.decidedBy && r.decidedBy === me) return false;
+          var stamp = r.status === 'confirmed' ? (r.confirmedAt || 'confirmed') : (r.decidedAt || r.status);
+          var dk = 'd:' + r.id + '@' + stamp;
           return !seenDec[dk];
         }).sort(byAtDesc);
       }
@@ -4287,10 +4304,12 @@ body.locked{overflow:hidden}
     if (d.reqCount) bits.push('출고 요청 ' + d.reqCount + '건');
     if (d.userCount) bits.push('권한 승인 대기 ' + d.userCount + '명');
     if (d.decCount) {
+      var cnfN = d.myDecided.filter(function (r) { return r.status === 'confirmed'; }).length;
       var appN = d.myDecided.filter(function (r) { return r.status === 'approved'; }).length;
       var rejN = d.myDecided.filter(function (r) { return r.status === 'rejected'; }).length;
-      if (appN && !rejN) bits.push('✅ 출고 요청 승인됨 ' + appN + '건');
-      else if (rejN && !appN) bits.push('❌ 출고 요청 반려됨 ' + rejN + '건');
+      if (cnfN && !appN && !rejN) bits.push('👀 출고 요청 확인됨 ' + cnfN + '건');
+      else if (appN && !cnfN && !rejN) bits.push('✅ 출고 완료됨 ' + appN + '건');
+      else if (rejN && !cnfN && !appN) bits.push('❌ 출고 요청 반려됨 ' + rejN + '건');
       else bits.push('📬 내 출고 요청 처리 ' + d.decCount + '건');
     }
     return bits.join(' · ');
@@ -4310,7 +4329,10 @@ body.locked{overflow:hidden}
   function summaryItemKeys(d) {
     return d.requests.map(function (r) { return 'q:' + r.id; })
       .concat(d.users.map(function (u) { return 'u:' + u.name + '@' + (u.requestedAt || ''); }))
-      .concat((d.myDecided || []).map(function (r) { return 'd:' + r.id + '@' + (r.decidedAt || r.status); }));
+      .concat((d.myDecided || []).map(function (r) {
+        var stamp = r.status === 'confirmed' ? (r.confirmedAt || 'confirmed') : (r.decidedAt || r.status);
+        return 'd:' + r.id + '@' + stamp;
+      }));
   }
   function refreshSummaryNotice() {
     var d = summaryData();
@@ -4361,16 +4383,20 @@ body.locked{overflow:hidden}
       body += '<div class="card sumcard"><div class="card-h"><h2>📬 내 출고 요청 처리 결과</h2>' +
         '<span class="sp">' + d.decCount + '건</span></div><div class="list">';
       d.myDecided.forEach(function (r) {
-        var ok = r.status === 'approved';
+        var ok = r.status === 'approved', cnf = r.status === 'confirmed';
+        var bdg = cnf ? '<span class="badge" style="background:#dbeafe;color:#1d4ed8">👀 확인됨 · 출고준비</span>'
+          : (ok ? '<span class="badge ok">✅ 출고 완료</span>' : '<span class="badge danger">❌ 반려됨</span>');
+        var who = cnf ? ('확인 ' + esc(r.confirmedBy || '관리자') + ' · ' + esc(mdhm(r.confirmedAt || r.at)))
+          : ('확인 ' + esc(r.decidedBy || '관리자') + ' · ' + esc(mdhm(r.decidedAt || r.at)));
         body += '<div class="li"><div class="grow">' +
-          '<div class="t1">' + (ok ? '<span class="badge ok">✅ 승인·출고됨</span>' : '<span class="badge danger">❌ 반려됨</span>') +
+          '<div class="t1">' + bdg +
           ' ' + esc(r.item || '품목 미지정') + ' ' + badge(r.purpose || 'p3') + '</div>' +
           '<div class="t2"><b>' + reqQtyText(r) + '</b> (' + nf(reqPieces(r)) + 'ea) · ' +
           esc(r.approvedSlot || r.slotLabel || r.slotId || '') + '</div>' +
           '<div class="t3">' + [
             r.dest ? '출고처 ' + esc(r.dest) : '',
-            '확인 ' + esc(r.decidedBy || '관리자') + ' · ' + esc(mdhm(r.decidedAt || r.at)),
-            (!ok && r.rejectReason) ? '사유: ' + esc(r.rejectReason) : ''
+            who,
+            (!ok && !cnf && r.rejectReason) ? '사유: ' + esc(r.rejectReason) : ''
           ].filter(Boolean).join(' · ') + '</div></div></div>';
       });
       body += '</div></div>';
@@ -4388,7 +4414,8 @@ body.locked{overflow:hidden}
             '<div class="t3">요청자 ' + esc(r.by || '-') + (etc ? ' · ' + etc : '') + '</div>' +
           '</div>' +
           '<div class="sumact">' +
-            '<button class="btn btn-sm btn-ok" data-act="reqApprove" data-id="' + esc(r.id) + '">승인 · 출고</button>' +
+            (r.status === 'pending' ? '<button class="btn btn-sm btn-primary" data-act="reqConfirm" data-id="' + esc(r.id) + '">확인(접수)</button>' : '') +
+            '<button class="btn btn-sm btn-ok" data-act="reqApprove" data-id="' + esc(r.id) + '">출고 완료</button>' +
             '<button class="btn btn-sm btn-danger" data-act="reqReject" data-id="' + esc(r.id) + '">반려</button>' +
           '</div></div>';
       });
@@ -5960,6 +5987,12 @@ body.locked{overflow:hidden}
         return;
       }
       case 'sendReq': confirmRequest(); return;
+      case 'reqConfirm': {
+        var rc = confirmShipRequest(state, d.id);
+        if (!rc.ok) { toast(rc.error, true); return; }
+        rerender(); toast('요청을 확인했습니다 (실제 출고 후 [출고 완료]를 누르세요)');
+        return;
+      }
       case 'reqApprove': decideRequest(d.id, true); return;
       case 'reqReject': decideRequest(d.id, false); return;
       case 'reqCancel': cancelMyRequest(d.id); return;
