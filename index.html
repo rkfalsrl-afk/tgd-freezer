@@ -1431,24 +1431,81 @@ body.locked{overflow:hidden}
     if (req.status !== 'pending') return { ok: false, error: '이미 처리된 요청입니다.' };
     var pieces = reqPieces(req);
     if (pieces <= 0) return { ok: false, error: '요청 수량이 없습니다.' };
-    var slot = req.slotId ? state.slots[req.slotId] : null;
-    if (!slot) slot = findSlotForItem(state, req.item, req.purpose, pieces);
-    if (!slot) return { ok: false, error: '요청한 품목의 재고를 찾지 못했습니다.' };
-    var pool = slotLots(slot).filter(function (l) { return !l.ice && (!req.item || l.item === req.item); }).sort(cmpLot);
-    var lotId = pool.length ? pool[0].id : null;
-    var res = shipFromSlot(state, {
-      slotId: slot.id, mode: 'auto', lotId: lotId, pieces: pieces,
-      dest: req.dest || '', memo: req.memo || ('출고요청 ' + req.id + ' · ' + req.by),
-      by: opt.by || workerName(), system: true
-    });
-    if (!res.ok) return res;
+
+    /* 후보 파렛트 모으기: 지정 자리(req.slotId) → 메모에 적힌 자리([slotId ...]) → 품목 일치 오래된 순 */
+    function matchingLots(s, usePurpose) {
+      return slotLots(s).filter(function (l) {
+        return !l.ice && (!req.item || l.item === req.item) && (!usePurpose || !req.purpose || l.purpose === req.purpose);
+      }).sort(cmpLot);
+    }
+    var hintIds = [];
+    if (req.slotId) hintIds.push(req.slotId);
+    if (req.memo) {
+      var mm = String(req.memo).match(/\[([^\]]+)\]/);
+      if (mm) mm[1].split('/').forEach(function (part) {
+        var tok = part.trim().split(/\s+/)[0];
+        if (tok && state.slots[tok] && hintIds.indexOf(tok) < 0) hintIds.push(tok);
+      });
+    }
+    function buildCandidates(usePurpose) {
+      var list = [], seen = {};
+      hintIds.forEach(function (sid) {
+        var s = state.slots[sid];
+        if (!s || seen[sid]) return;
+        var ls = matchingLots(s, usePurpose);
+        if (ls.length) { seen[sid] = 1; list.push({ slot: s, lots: ls, total: ls.reduce(function (a, l) { return a + lotPieces(l); }, 0) }); }
+      });
+      var others = [];
+      listSlots(state, 'pallet').forEach(function (s) {
+        if (seen[s.id]) return;
+        var ls = matchingLots(s, usePurpose);
+        if (!ls.length) return;
+        var oldest = ls.map(function (l) { return l.date; }).filter(Boolean).sort()[0] || '9999';
+        others.push({ slot: s, lots: ls, total: ls.reduce(function (a, l) { return a + lotPieces(l); }, 0), oldest: oldest });
+      });
+      others.sort(function (a, b) { return a.oldest < b.oldest ? -1 : (a.oldest > b.oldest ? 1 : 0); });
+      return list.concat(others);
+    }
+    var cands = buildCandidates(true);
+    var totalAvail = cands.reduce(function (a, c) { return a + c.total; }, 0);
+    if (totalAvail < pieces) {
+      var candsAnyPurpose = buildCandidates(false);
+      var totalAny = candsAnyPurpose.reduce(function (a, c) { return a + c.total; }, 0);
+      if (totalAny >= pieces || totalAvail === 0) { cands = candsAnyPurpose; totalAvail = totalAny; }
+    }
+    if (!cands.length || totalAvail <= 0) return { ok: false, error: '요청한 품목의 재고를 찾지 못했습니다.' };
+    if (totalAvail < pieces) return { ok: false, error: '재고가 부족합니다. (현재 ' + nf(totalAvail) + 'ea)' };
+
+    /* 한 자리에서 충분하면 1건, 여러 파렛트면 나눠서 출고 */
+    var single = cands.filter(function (c) { return c.total >= pieces; })[0];
+    var picks = single ? [{ slot: single.slot, lots: single.lots, take: pieces }] : [];
+    if (!picks.length) {
+      var rem = pieces;
+      cands.forEach(function (c) {
+        if (rem <= 0) return;
+        var take = Math.min(rem, c.total);
+        if (take > 0) { picks.push({ slot: c.slot, lots: c.lots, take: take }); rem -= take; }
+      });
+    }
+    var records = [];
+    for (var pi = 0; pi < picks.length; pi++) {
+      var pk = picks[pi];
+      var res = shipFromSlot(state, {
+        slotId: pk.slot.id, mode: 'auto', lotId: pk.lots[0].id, pieces: pk.take,
+        dest: req.dest || '', memo: req.memo || ('출고요청 ' + req.id + ' · ' + req.by),
+        by: opt.by || workerName(), system: true
+      });
+      if (!res.ok) return res;
+      records.push(res.record);
+    }
     req.status = 'approved';
     req.decidedAt = opt.at || isoNow();
     req.decidedBy = opt.by || workerName();
-    req.shipId = res.record.id;
-    req.approvedSlot = slot.id;
+    req.shipId = records[0].id;
+    req.shipIds = records.map(function (r) { return r.id; });
+    req.approvedSlot = picks.map(function (p) { return p.slot.id; }).join(', ');
     touch(state);
-    return { ok: true, request: req, record: res.record };
+    return { ok: true, request: req, record: records[0], records: records };
   }
 
   function rejectShipRequest(state, id, opt) {
@@ -3899,7 +3956,7 @@ body.locked{overflow:hidden}
           (canceled ? '' : (!can('cancelShip') ? '' :
             (ui.confirmCancelShip === r.id
               ? '<div style="display:flex;gap:4px"><button class="btn btn-sm btn-danger" data-act="cancelShipDo" data-id="' + r.id + '">정말 취소</button><button class="btn btn-sm" data-act="cancelShipNo">아니오</button></div>'
-              : '<button class="btn btn-sm btn-danger" data-act="cancelShip" data-id="' + r.id + '">취소</button>'))) +
+              : '<div style="display:flex;gap:4px"><button class="btn btn-sm" data-act="editShip" data-id="' + r.id + '">수정</button><button class="btn btn-sm btn-danger" data-act="cancelShip" data-id="' + r.id + '">취소</button></div>'))) +
           '</div>';
       });
     }
@@ -4178,30 +4235,64 @@ body.locked{overflow:hidden}
     return String((a && a.requestedAt) || '').localeCompare(String((b && b.requestedAt) || ''));
   }
 
+  function seenDecStoreKey() {
+    return 'tgd_seen_req_dec_v1:' + (workerName() || '');
+  }
+  function loadSeenDecisions() {
+    try { return JSON.parse(localStorage.getItem(seenDecStoreKey()) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveSeenDecision(k) {
+    var m = loadSeenDecisions();
+    m[k] = 1;
+    var ks = Object.keys(m);
+    if (ks.length > 100) { delete m[ks[0]]; }
+    try { localStorage.setItem(seenDecStoreKey(), JSON.stringify(m)); } catch (e) {}
+  }
+
   /** 지금 이 사람에게 알림을 보여 줘야 하는지 · 무엇을 보여 줄지 */
   function summaryData() {
-    var reqs = [], users = [];
+    var reqs = [], users = [], myDecided = [];
+    var me = workerName();
+    var seenDec = loadSeenDecisions();
     if (state && !locked) {
       if (can('decide')) reqs = pendingRequests(state).slice().sort(byAtDesc);
       if (can('users')) users = pendingUsers().slice().sort(byRequestedAt);
+      if (me) {
+        myDecided = (state.shipRequests || []).filter(function (r) {
+          if (!r || r.by !== me) return false;
+          if (r.status !== 'approved' && r.status !== 'rejected') return false;
+          if (r.decidedBy && r.decidedBy === me) return false;
+          var dk = 'd:' + r.id + '@' + (r.decidedAt || r.status);
+          return !seenDec[dk];
+        }).sort(byAtDesc);
+      }
     }
-    /* 출고 요청자(requester)는 본인이 올린 요청만 보이므로 알림을 띄우지 않는다 */
-    var show = role === 'admin' ? (reqs.length > 0 || users.length > 0)
-      : role === 'worker' ? (reqs.length > 0) : false;
+    var show = (reqs.length > 0 || users.length > 0 || myDecided.length > 0);
     var key = reqs.map(function (r) { return r.id; }).sort().join(',') + '|' +
-      users.map(function (u) { return u.name; }).sort().join(',');
-    return { show: show, requests: reqs, users: users, key: key, reqCount: reqs.length, userCount: users.length };
+      users.map(function (u) { return u.name; }).sort().join(',') + '|' +
+      myDecided.map(function (r) { return r.id + ':' + r.status; }).sort().join(',');
+    return {
+      show: show, requests: reqs, users: users, myDecided: myDecided, key: key,
+      reqCount: reqs.length, userCount: users.length, decCount: myDecided.length
+    };
   }
 
   function openSummarySheet() {
     openSheet({ type: 'summary' });
   }
 
-  /** 상단 알림 바 문구: '출고 요청 2건 · 권한 승인 대기 1명' */
+  /** 상단 알림 바 문구: '출고 요청 2건 · 권한 승인 대기 1명 · 내 요청 승인됨 1건' */
   function summaryNoticeText(d) {
     var bits = [];
     if (d.reqCount) bits.push('출고 요청 ' + d.reqCount + '건');
     if (d.userCount) bits.push('권한 승인 대기 ' + d.userCount + '명');
+    if (d.decCount) {
+      var appN = d.myDecided.filter(function (r) { return r.status === 'approved'; }).length;
+      var rejN = d.myDecided.filter(function (r) { return r.status === 'rejected'; }).length;
+      if (appN && !rejN) bits.push('✅ 출고 요청 승인됨 ' + appN + '건');
+      else if (rejN && !appN) bits.push('❌ 출고 요청 반려됨 ' + rejN + '건');
+      else bits.push('📬 내 출고 요청 처리 ' + d.decCount + '건');
+    }
     return bits.join(' · ');
   }
 
@@ -4218,7 +4309,8 @@ body.locked{overflow:hidden}
   /** 알림 바에서 닫힌 항목을 구분하는 키 — 같은 사람이 다시 신청하면(시각 변경) 새 항목으로 본다 */
   function summaryItemKeys(d) {
     return d.requests.map(function (r) { return 'q:' + r.id; })
-      .concat(d.users.map(function (u) { return 'u:' + u.name + '@' + (u.requestedAt || ''); }));
+      .concat(d.users.map(function (u) { return 'u:' + u.name + '@' + (u.requestedAt || ''); }))
+      .concat((d.myDecided || []).map(function (r) { return 'd:' + r.id + '@' + (r.decidedAt || r.status); }));
   }
   function refreshSummaryNotice() {
     var d = summaryData();
@@ -4235,7 +4327,11 @@ body.locked{overflow:hidden}
 
   /** 알림 바를 닫는다 — 지금 목록의 항목들은 세션 동안 다시 알리지 않는다(새 요청은 다시 알림) */
   function dismissSummaryNotice() {
-    summaryItemKeys(summaryData()).forEach(function (k) { SUMMARY.dismissedIds[k] = 1; });
+    var d = summaryData();
+    summaryItemKeys(d).forEach(function (k) {
+      SUMMARY.dismissedIds[k] = 1;
+      if (k.indexOf('d:') === 0) saveSeenDecision(k);
+    });
     refreshSummaryNotice();
   }
 
@@ -4250,13 +4346,34 @@ body.locked{overflow:hidden}
 
   function sheetSummary() {
     var d = summaryData();
-    var sub = '대기 출고요청 ' + d.reqCount + '건' +
-      (can('users') ? ' · 승인 대기 ' + d.userCount + '명' : '');
+    var sub = [
+      d.reqCount ? '대기 출고요청 ' + d.reqCount + '건' : '',
+      (can('users') && d.userCount) ? '승인 대기 ' + d.userCount + '명' : '',
+      d.decCount ? '내 요청 처리 ' + d.decCount + '건' : ''
+    ].filter(Boolean).join(' · ') || '확인할 알림';
     var body = '';
-    if (!d.reqCount && !d.userCount) {
+    if (!d.reqCount && !d.userCount && !d.decCount) {
       body += '<div class="empty-note">지금 처리할 요청이 없습니다.</div>';
     } else {
       body += '<div class="note">닫아도 화면 위 <b>🔔 알림 줄</b>이나 상단 <b>📋</b> 버튼으로 언제든 다시 열 수 있습니다.</div>';
+    }
+    if (d.decCount) {
+      body += '<div class="card sumcard"><div class="card-h"><h2>📬 내 출고 요청 처리 결과</h2>' +
+        '<span class="sp">' + d.decCount + '건</span></div><div class="list">';
+      d.myDecided.forEach(function (r) {
+        var ok = r.status === 'approved';
+        body += '<div class="li"><div class="grow">' +
+          '<div class="t1">' + (ok ? '<span class="badge ok">✅ 승인·출고됨</span>' : '<span class="badge danger">❌ 반려됨</span>') +
+          ' ' + esc(r.item || '품목 미지정') + ' ' + badge(r.purpose || 'p3') + '</div>' +
+          '<div class="t2"><b>' + reqQtyText(r) + '</b> (' + nf(reqPieces(r)) + 'ea) · ' +
+          esc(r.approvedSlot || r.slotLabel || r.slotId || '') + '</div>' +
+          '<div class="t3">' + [
+            r.dest ? '출고처 ' + esc(r.dest) : '',
+            '확인 ' + esc(r.decidedBy || '관리자') + ' · ' + esc(mdhm(r.decidedAt || r.at)),
+            (!ok && r.rejectReason) ? '사유: ' + esc(r.rejectReason) : ''
+          ].filter(Boolean).join(' · ') + '</div></div></div>';
+      });
+      body += '</div></div>';
     }
     if (d.reqCount) {
       body += '<div class="card sumcard"><div class="card-h"><h2>📤 출고 요청</h2>' +
@@ -4305,6 +4422,51 @@ body.locked{overflow:hidden}
     };
   }
 
+  function sheetEditShip(id) {
+    var rec = (state.shipments || []).filter(function (r) { return r && r.id === id; })[0];
+    if (!rec) return { title: '출고 수정', body: '<div class="warn">출고 기록을 찾을 수 없습니다.</div>', foot: '<button class="btn btn-block" data-act="closeSheet">닫기</button>' };
+    var firstP = rec.parts && rec.parts[0] ? rec.parts[0] : {};
+    var eapb = num(firstP.eaPerBox) || 100;
+    var curQty = piecesToBoxEa(recPieces(rec), eapb);
+    var opts = '<option value="__keep__">현재 그대로 (' + esc(rec.slotId) + ' · ' + (mmdd(firstP.date) || '날짜없음') + ' · ' + esc(recItems(rec)) + ')</option>';
+    var allLots = [];
+    Object.keys(state.slots || {}).forEach(function (sid) {
+      var s = state.slots[sid];
+      if (!s || s.blocked) return;
+      slotLots(s).forEach(function (l) {
+        if (l.ice || lotPieces(l) <= 0) return;
+        allLots.push({ slot: s, lot: l });
+      });
+    });
+    allLots.sort(function (a, b) {
+      var c1 = String(a.lot.item || '').localeCompare(String(b.lot.item || ''));
+      if (c1 !== 0) return c1;
+      return String(a.lot.date || '9999').localeCompare(String(b.lot.date || '9999'));
+    });
+    allLots.forEach(function (x) {
+      var l = x.lot, s = x.slot;
+      opts += '<option value="' + esc(s.id + '|' + l.id) + '">' +
+        esc(s.id) + ' · ' + (mmdd(l.date) || '날짜없음') + ' · ' + esc(l.item) + ' (' + P(l.purpose).label + ', ' + fmtQty(lotPieces(l), lotEa(l)) + ')</option>';
+    });
+    var body = '<div class="note">기존 출고분(<b>' + esc(rec.slotId) + ' · ' + recQtyText(rec) + '</b>)을 원래 자리로 되돌린 뒤, 아래에서 고른 자리·날짜·수량으로 다시 출고 처리합니다.</div>' +
+      '<div class="field" style="margin-top:10px"><label>출고 자리 · 품목 · 생산일</label><select id="esLot">' + opts + '</select></div>' +
+      '<div class="grid2" style="margin-top:10px">' +
+      '<div class="field"><label>박스</label><input id="esBox" type="number" inputmode="numeric" min="0" value="' + curQty.boxes + '"></div>' +
+      '<div class="field"><label>낱개(ea)</label><input id="esEa" type="number" inputmode="numeric" min="0" value="' + curQty.ea + '"></div>' +
+      '</div>' +
+      '<div class="grid2" style="margin-top:10px">' +
+      '<div class="field"><label>출고처</label><input id="esDest" type="text" value="' + esc(rec.dest || '') + '" placeholder="예: 삼성물류"></div>' +
+      '<div class="field"><label>메모</label><input id="esMemo" type="text" value="' + esc(rec.memo || '') + '" placeholder="메모"></div>' +
+      '</div>';
+    return {
+      title: '✏️ 출고 기록 수정',
+      sub: esc(recItems(rec)) + ' · ' + esc(mdhm(rec.at)),
+      body: body,
+      foot: '<button class="btn" data-act="closeSheet">취소</button>' +
+        '<button class="btn btn-primary" data-act="saveEditShip" data-id="' + esc(rec.id) + '" style="flex:2">수정 저장</button>'
+    };
+  }
+
   /* =========================================================
      10. 시트(모달) 렌더
      ========================================================= */
@@ -4348,6 +4510,7 @@ body.locked{overflow:hidden}
     else if (ui.sheet.type === 'pin') p = sheetPin();
     else if (ui.sheet.type === 'req') p = sheetRequestForm();
     else if (ui.sheet.type === 'summary') p = sheetSummary();
+    else if (ui.sheet.type === 'editShip') p = sheetEditShip(ui.sheet.id);
     else p = sheetSlot();
     wrap.innerHTML = '<div class="ov" data-act="closeSheet"></div>' +
       '<div class="sheet" role="dialog" aria-modal="true">' +
@@ -5148,8 +5311,9 @@ body.locked{overflow:hidden}
         }).join(' / ') + ']'
       : '';
     var finalMemo = [lotNote, String(d.memo || '').trim()].filter(Boolean).join(' ');
+    var reqSlotId = d.slotId || (pickedLots.length === 1 ? pickedLots[0].slotId : '');
     var payload = {
-      slotId: d.slotId || '', item: String(d.item).trim(), purpose: d.purpose,
+      slotId: reqSlotId, item: String(d.item).trim(), purpose: d.purpose,
       boxes: num(d.boxes), ea: num(d.ea), eaPerBox: eapb, pieces: pieces,
       dest: String(d.dest || '').trim(), memo: finalMemo
     };
@@ -5805,9 +5969,12 @@ body.locked{overflow:hidden}
         ui.confirmUndoReq = '';
         if (!can('decide') || !can('cancelShip')) { toast('승인 취소 권한이 없습니다', true); return; }
         var q = (state.shipRequests || []).filter(function (x) { return x && x.id === d.id; })[0];
-        if (!q || !q.shipId) { toast('연결된 출고 기록이 없습니다', true); renderSum(); return; }
-        var ur = cancelShipment(state, q.shipId);
-        if (!ur.ok) { toast(ur.error, true); renderSum(); return; }
+        var sids = (q && q.shipIds && q.shipIds.length) ? q.shipIds.slice() : (q && q.shipId ? [q.shipId] : []);
+        if (!sids.length) { toast('연결된 출고 기록이 없습니다', true); renderSum(); return; }
+        for (var si = 0; si < sids.length; si++) {
+          var ur = cancelShipment(state, sids[si]);
+          if (!ur.ok) { toast(ur.error, true); renderSum(); return; }
+        }
         rerender(); toast('승인을 취소하고 재고를 복원했습니다');
         return;
       }
@@ -6050,6 +6217,88 @@ body.locked{overflow:hidden}
       case 'cancelShipNo': {
         ui.confirmCancelShip = '';
         renderOut();
+        return;
+      }
+
+      case 'editShip': {
+        if (!can('out')) { toast('출고 수정 권한이 없습니다', true); return; }
+        openSheet({ type: 'editShip', id: d.id });
+        return;
+      }
+
+      case 'saveEditShip': {
+        if (!can('out')) { toast('출고 수정 권한이 없습니다', true); return; }
+        var rec = (state.shipments || []).filter(function (r) { return r && r.id === d.id; })[0];
+        if (!rec || rec.canceledAt) { toast('수정할 수 없는 출고 기록입니다', true); closeSheet(); return; }
+        var selVal = (document.getElementById('esLot') || {}).value || '__keep__';
+        var newBox = num((document.getElementById('esBox') || {}).value);
+        var newEa = num((document.getElementById('esEa') || {}).value);
+        var newDest = String((document.getElementById('esDest') || {}).value || '').trim();
+        var newMemo = String((document.getElementById('esMemo') || {}).value || '').trim();
+        var targetSlotId = rec.slotId, targetLotId = (rec.parts[0] && rec.parts[0].lotId) || null, targetEaPerBox = (rec.parts[0] && num(rec.parts[0].eaPerBox)) || 100;
+        if (selVal !== '__keep__') {
+          var sp = selVal.split('|');
+          targetSlotId = sp[0]; targetLotId = sp[1];
+          var ts = state.slots[targetSlotId];
+          var tl = ts ? slotLots(ts).filter(function (l) { return l.id === targetLotId; })[0] : null;
+          if (!ts || !tl) { toast('선택한 자리·로트를 찾을 수 없습니다', true); return; }
+          targetEaPerBox = lotEa(tl);
+        }
+        var newPieces = Math.round(newBox * targetEaPerBox + Math.max(0, newEa));
+        if (newPieces <= 0) { toast('수량을 1 이상 입력하세요', true); return; }
+
+        /* 1) 기존 출고분 재고 임시 복원 */
+        var restored = [];
+        rec.parts.forEach(function (p) {
+          var s = state.slots[rec.slotId];
+          var l = s ? s.lots.filter(function (x) { return x.id === p.lotId; })[0] : null;
+          if (!l) {
+            var hit = findLotAnywhere(state, p.lotId);
+            if (hit) { s = hit.slot; l = hit.lot; }
+          }
+          var created = false;
+          if (!l && s) {
+            l = makeLot({ id: p.lotId, item: p.item, purpose: p.purpose, date: p.date, eaPerBox: p.eaPerBox, pieces: 0 });
+            s.lots.push(l);
+            created = true;
+          }
+          if (l && s) {
+            setPieces(l, lotPieces(l) + p.pieces);
+            s.lots.sort(cmpLot);
+            restored.push({ slot: s, lot: l, pieces: p.pieces, created: created });
+          }
+        });
+
+        /* 2) 새 자리·로트·수량으로 출고 실행 */
+        var nres = shipFromSlot(state, {
+          slotId: targetSlotId, mode: selVal === '__keep__' ? 'auto' : 'lot', lotId: targetLotId,
+          pieces: newPieces, dest: newDest, memo: newMemo, by: rec.by || workerName(), system: true
+        });
+        if (!nres.ok) {
+          /* 실패 시 복원분 롤백 */
+          restored.forEach(function (x) {
+            setPieces(x.lot, Math.max(0, lotPieces(x.lot) - x.pieces));
+            if (x.created && lotPieces(x.lot) <= 0) {
+              x.slot.lots = x.slot.lots.filter(function (l) { return l.id !== x.lot.id; });
+            }
+          });
+          toast(nres.error || '수정에 실패했습니다', true);
+          return;
+        }
+        /* shipFromSlot이 만든 새 기록을 기존 rec에 덮어쓰고 중복 제거 */
+        var newRec = nres.record;
+        state.shipments = state.shipments.filter(function (r) { return r && r.id !== newRec.id; });
+        rec.slotId = newRec.slotId;
+        rec.slotLabel = newRec.slotLabel;
+        rec.parts = newRec.parts;
+        rec.dest = newDest;
+        rec.memo = newMemo;
+        rec.editedAt = isoNow();
+        rec.editedBy = workerName();
+        touch(state);
+        closeSheet();
+        rerender();
+        toast('출고 기록을 수정했습니다');
         return;
       }
 
