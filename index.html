@@ -2137,7 +2137,13 @@ body.locked{overflow:hidden}
     }
   }
 
+  var TEMPS_KEY = 'tgd_freezer_temps_v1';
   var liveTemps = [];
+  try { liveTemps = JSON.parse(localStorage.getItem(TEMPS_KEY) || '[]') || []; } catch (e) { liveTemps = []; }
+  function saveLiveTemps(arr) {
+    liveTemps = arr || [];
+    try { localStorage.setItem(TEMPS_KEY, JSON.stringify(liveTemps)); } catch (e) {}
+  }
   function updateTempBadges() {
     var el = document.getElementById('tempBadges');
     if (!el) return;
@@ -2154,6 +2160,7 @@ body.locked{overflow:hidden}
   }
 
   function updateSyncBadge() {
+    updateTempBadges();
     var el = document.getElementById('syncState');
     if (!el) return;
     var stamp = (sync.status === 'ok' && sync.lastAt) ? mdhm(sync.lastAt) : '';
@@ -2439,7 +2446,7 @@ body.locked{overflow:hidden}
         if (!res || res.ok === false) throw new Error((res && (res.message || res.error)) || '서버 오류');
         var v = num(res.version);
         sync.error = '';
-        if (res.temps && res.temps.length) { liveTemps = res.temps; updateTempBadges(); }
+        if (res.temps && res.temps.length) { saveLiveTemps(res.temps); updateTempBadges(); }
         var changed = false;
         if (res.state && v > num(sync.lastVersion) && !syncPendingRows() && !sync.pushing && !typingNow()) {
           changed = applyServerState(res.state, v, res.updatedAt, opts.reason || 'pull');
