@@ -407,8 +407,9 @@ input[type=number]{font-variant-numeric:tabular-nums}
 .tcell.ecom{border-color:#d8b4fe;background:#faf5ff}
 .tcell.sel{box-shadow:0 0 0 2px var(--accent)}
 .tcell.drop-on{box-shadow:0 0 0 2px #16a34a;background:#dcfce7 !important}
-.tempbadges{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
-.tbadge{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
+.tempbadges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:2px;padding-bottom:8px}
+.tempbadges:empty{display:none;padding:0}
+.tbadge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;font-size:clamp(15px,4.1vw,22px);font-weight:900;white-space:nowrap;line-height:1.2}
 .tbadge.ok{background:#dbeafe;color:#1e40af}
 .tbadge.cool{background:#dcfce7;color:#166534}
 .tbadge.warn{background:#fee2e2;color:#b91c1c}
@@ -797,7 +798,7 @@ body.locked{overflow:hidden}
   <div class="wrap">
     <div class="ab-title">
       <h1>🧊 냉동실 재고</h1>
-      <div class="sub"><span class="synctag local" id="syncState">기기 저장</span><span class="savetag" id="saveState">자동저장됨</span><span id="srcLine">—</span><span id="tempBadges" class="tempbadges"></span></div>
+      <div class="sub"><span class="synctag local" id="syncState">기기 저장</span><span class="savetag" id="saveState">자동저장됨</span><span id="srcLine">—</span></div>
     </div>
     <div class="ab-actions">
       <span class="who" id="workerTag"></span>
@@ -809,6 +810,7 @@ body.locked{overflow:hidden}
       <button class="btn btn-primary" id="btnProd" data-act="openProd" style="min-height:40px;padding:0 12px;font-size:13.5px;white-space:nowrap">＋ 생산 입고</button>
     </div>
   </div>
+  <div id="tempBadges" class="tempbadges wrap"></div>
   <!-- 대기 요청 알림 바 (배치도를 가리지 않는다 · [확인하기]를 누를 때만 요약 창이 열린다) -->
   <div id="reqBanner" class="reqbanner hidden">
     <div class="wrap">
@@ -6340,6 +6342,7 @@ body.locked{overflow:hidden}
 
   function rerender() {
     renderAll();
+    updateTempBadges();
     if (ui.sheet) renderSheet();
   }
 
