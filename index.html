@@ -390,7 +390,15 @@ input[type=number]{font-variant-numeric:tabular-nums}
 @media(min-width:700px){
   .sheetwrap{align-items:center}
   .sheet{border-radius:20px;max-height:88vh}
+  .sheet.wide{max-width:880px}
 }
+.split2{display:flex;flex-direction:column;gap:12px}
+@media(min-width:760px){
+  .split2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+}
+.cr-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:#fff;cursor:pointer;text-align:left;width:100%}
+.cr-row:hover{border-color:var(--accent);background:#f8fafc}
+.cr-row.on{border-color:var(--accent);background:#eff6ff}
 @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .sheet-h{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line2)}
@@ -1356,6 +1364,41 @@ body.locked{overflow:hidden}
       if (q && q.shipId === rec.id && q.status === 'approved') {
         q.status = 'canceled';
         q.decidedAt = rec.canceledAt;
+      }
+    });
+    touch(state);
+    return { ok: true, record: rec };
+  }
+
+  function uncancelShipment(state, id) {
+    if (!can('cancelShip')) return { ok: false, error: '출고 권한이 없습니다.', code: 'forbidden' };
+    var rec = state.shipments.filter(function (r) { return r.id === id; })[0];
+    if (!rec) return { ok: false, error: '출고 기록을 찾을 수 없습니다.' };
+    if (!rec.canceledAt) return { ok: false, error: '취소된 기록이 아닙니다.' };
+    /* 1) 재고가 충분한지 먼저 검증 */
+    var targets = [];
+    for (var i = 0; i < rec.parts.length; i++) {
+      var p = rec.parts[i];
+      var slot = state.slots[rec.slotId];
+      var lot = slot ? slot.lots.filter(function (l) { return l.id === p.lotId; })[0] : null;
+      if (!lot) {
+        var hit = findLotAnywhere(state, p.lotId);
+        if (hit) { slot = hit.slot; lot = hit.lot; }
+      }
+      if (!lot || lotPieces(lot) < p.pieces) {
+        return { ok: false, error: (p.item || '해당 품목') + ' 재고가 부족해 되돌릴 수 없습니다.' };
+      }
+      targets.push({ slot: slot, lot: lot, pieces: p.pieces });
+    }
+    /* 2) 재고 차감 & 취소 해제 */
+    targets.forEach(function (t) {
+      setPieces(t.lot, lotPieces(t.lot) - t.pieces);
+      if (lotPieces(t.lot) <= 0) t.slot.lots = t.slot.lots.filter(function (l) { return l.id !== t.lot.id; });
+    });
+    rec.canceledAt = '';
+    (state.shipRequests || []).forEach(function (q) {
+      if (q && (q.shipId === rec.id || (q.shipIds && q.shipIds.indexOf(rec.id) >= 0)) && q.status === 'canceled') {
+        q.status = 'approved';
       }
     });
     touch(state);
@@ -3966,7 +4009,12 @@ body.locked{overflow:hidden}
           '<div class="t2"><b>' + recQtyText(r) + '</b> (' + nf(recPieces(r)) + 'ea) · ' + hhmm(r.at) + ' · ' + esc(r.slotLabel) + '</div>' +
           '<div class="t3">' + [r.dest ? '출고처 ' + esc(r.dest) : '', r.memo ? esc(r.memo) : '', r.parts.length > 1 ? r.parts.length + '개 로트' : '', r.by ? '작업자 ' + esc(r.by) : ''].filter(Boolean).join(' · ') + '</div>' +
           '</div>' +
-          (canceled ? '' : (!can('cancelShip') ? '' :
+          (canceled
+            ? (!can('cancelShip') ? '' :
+              (ui.confirmUncancelShip === r.id
+                ? '<div style="display:flex;gap:4px"><button class="btn btn-sm btn-primary" data-act="uncancelShipDo" data-id="' + r.id + '">다시 출고</button><button class="btn btn-sm" data-act="uncancelShipNo">아니오</button></div>'
+                : '<button class="btn btn-sm" data-act="uncancelShip" data-id="' + r.id + '">취소 되돌리기</button>'))
+            : (!can('cancelShip') ? '' :
             (ui.confirmCancelShip === r.id
               ? '<div style="display:flex;gap:4px"><button class="btn btn-sm btn-danger" data-act="cancelShipDo" data-id="' + r.id + '">정말 취소</button><button class="btn btn-sm" data-act="cancelShipNo">아니오</button></div>'
               : '<div style="display:flex;gap:4px"><button class="btn btn-sm" data-act="editShip" data-id="' + r.id + '">수정</button><button class="btn btn-sm btn-danger" data-act="cancelShip" data-id="' + r.id + '">취소</button></div>'))) +
@@ -4021,7 +4069,9 @@ body.locked{overflow:hidden}
           r.decidedBy ? '처리 ' + esc(r.decidedBy) + ' ' + hhmm(r.decidedAt) : ''].filter(Boolean).join(' · ') + '</div></div>' +
         ((r.status === 'pending' || r.status === 'confirmed') && can('decide')
           ? '<div style="display:flex;flex-direction:column;gap:5px">' +
-            (r.status === 'pending' ? '<button class="btn btn-sm btn-primary" data-act="reqConfirm" data-id="' + r.id + '">확인(접수)</button>' : '') +
+            (r.status === 'pending'
+              ? '<button class="btn btn-sm btn-primary" data-act="reqConfirm" data-id="' + r.id + '">확인(접수)</button>'
+              : '<button class="btn btn-sm" data-act="reqConfirm" data-id="' + r.id + '">내용 확인·수정</button>') +
             '<button class="btn btn-sm btn-ok" data-act="reqApprove" data-id="' + r.id + '">출고 완료</button>' +
             '<button class="btn btn-sm btn-danger" data-act="reqReject" data-id="' + r.id + '">반려</button></div>'
           : '') +
@@ -4449,6 +4499,92 @@ body.locked{overflow:hidden}
     };
   }
 
+  function sheetConfirmReq(id) {
+    var req = (state.shipRequests || []).filter(function (r) { return r && r.id === id; })[0];
+    if (!req) return { title: '출고 요청 확인', body: '<div class="warn">요청을 찾을 수 없습니다.</div>', foot: '<button class="btn btn-block" data-act="closeSheet">닫기</button>' };
+    var d = ui.sheet.draft || {
+      item: req.item || '',
+      purpose: req.purpose || 'p3',
+      slotId: req.slotId || '',
+      boxes: req.boxes != null ? req.boxes : Math.floor(reqPieces(req) / (num(req.eaPerBox) || 100)),
+      ea: req.ea != null ? req.ea : (reqPieces(req) % (num(req.eaPerBox) || 100)),
+      dest: req.dest || '',
+      memo: req.memo || ''
+    };
+    ui.sheet.draft = d;
+
+    /* 현재 냉동실 내 해당 품목 로트 목록 (선입선출 순) */
+    var stockLots = [];
+    Object.keys(state.slots || {}).forEach(function (sid) {
+      var s = state.slots[sid];
+      if (!s || s.blocked) return;
+      slotLots(s).forEach(function (l) {
+        if (l.ice || lotPieces(l) <= 0) return;
+        if (d.item && l.item !== d.item) return;
+        stockLots.push({ slot: s, lot: l });
+      });
+    });
+    stockLots.sort(function (a, b) {
+      return String(a.lot.date || '9999').localeCompare(String(b.lot.date || '9999'));
+    });
+
+    var itemsList = allItems();
+    var lotOpts = '<option value="">자동 배정 (선입선출 순)</option>' +
+      stockLots.map(function (x) {
+        var val = x.slot.id;
+        return '<option value="' + esc(val) + '"' + (d.slotId === val ? ' selected' : '') + '>' +
+          esc(x.slot.id) + ' · ' + (mmdd(x.lot.date) || '날짜없음') + ' · ' + P(x.lot.purpose).label + ' (' + fmtQty(lotPieces(x.lot), lotEa(x.lot)) + ')</option>';
+      }).join('');
+
+    var leftHtml = '<div class="card" style="padding:12px">' +
+      '<div style="font-weight:800;font-size:13.5px;margin-bottom:8px;color:#1f3864">📝 요청 내용 확인 · 수정</div>' +
+      '<div class="field"><label>품목</label><select id="crItem">' +
+      itemsList.map(function (it) {
+        return '<option value="' + esc(it) + '"' + (d.item === it ? ' selected' : '') + '>' + esc(it) + '</option>';
+      }).join('') +
+      '</select></div>' +
+      '<div class="field" style="margin-top:8px"><label>출고 자리 · 생산일(로트)</label><select id="crLot">' + lotOpts + '</select></div>' +
+      '<div class="grid2" style="margin-top:8px">' +
+      '<div class="field"><label>박스</label><input id="crBox" type="number" inputmode="numeric" min="0" value="' + num(d.boxes) + '"></div>' +
+      '<div class="field"><label>낱개(ea)</label><input id="crEa" type="number" inputmode="numeric" min="0" value="' + num(d.ea) + '"></div>' +
+      '</div>' +
+      '<div class="grid2" style="margin-top:8px">' +
+      '<div class="field"><label>출고처</label><input id="crDest" type="text" value="' + esc(d.dest || '') + '"></div>' +
+      '<div class="field"><label>메모</label><input id="crMemo" type="text" value="' + esc(d.memo || '') + '"></div>' +
+      '</div>' +
+      '<div style="margin-top:10px;display:flex;justify-content:flex-end">' +
+      '<button class="btn btn-sm btn-danger" data-act="reqRejectFromConfirm" data-id="' + esc(req.id) + '">요청 반려(취소)</button>' +
+      '</div></div>';
+
+    var totalStockPieces = stockLots.reduce(function (a, x) { return a + lotPieces(x.lot); }, 0);
+    var rightHtml = '<div class="card" style="padding:12px">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
+      '<span style="font-weight:800;font-size:13.5px;color:#1f3864">🧊 현재 냉동실 현황 비교</span>' +
+      '<span class="badge gray">총 ' + nf(totalStockPieces) + 'ea</span></div>' +
+      (stockLots.length
+        ? '<div style="display:flex;flex-direction:column;gap:6px;max-height:310px;overflow:auto">' +
+          stockLots.map(function (x, idx) {
+            var isSel = d.slotId === x.slot.id;
+            return '<button type="button" class="cr-row' + (isSel ? ' on' : '') + '" data-act="crPickSlot" data-slot="' + esc(x.slot.id) + '" data-purpose="' + esc(x.lot.purpose) + '">' +
+              '<div style="flex:1;min-width:0">' +
+              '<div style="font-weight:800;font-size:13px">' + esc(x.slot.id) + ' · ' + (mmdd(x.lot.date) || '날짜없음') + ' ' + badge(x.lot.purpose) +
+              (idx === 0 ? ' <span class="badge okb">선입선출 1순위</span>' : '') + '</div>' +
+              '<div style="font-size:12px;color:#475569;margin-top:2px">' + esc(x.lot.item) + ' · <b>' + fmtQty(lotPieces(x.lot), lotEa(x.lot)) + '</b> (' + nf(lotPieces(x.lot)) + 'ea)</div>' +
+              '</div></button>';
+          }).join('') + '</div>'
+        : '<div class="empty-note" style="padding:16px 8px">현재 냉동실에 이 품목 재고가 없습니다.</div>') +
+      '<div class="note" style="margin-top:8px">오른쪽 자리를 누르면 왼쪽 출고 자리로 바로 선택됩니다.</div></div>';
+
+    return {
+      title: '👀 출고 요청 확인 · 재고 비교',
+      sub: '요청자 ' + esc(req.by || '-') + ' · ' + esc(mdhm(req.at)) + (req.confirmedBy ? ' · 확인됨(' + esc(req.confirmedBy) + ')' : ''),
+      body: '<div class="split2">' + leftHtml + rightHtml + '</div>',
+      foot: '<button class="btn" data-act="closeSheet">닫기</button>' +
+        '<button class="btn btn-primary" data-act="reqConfirmSave" data-id="' + esc(req.id) + '" style="flex:1.2">확인(접수) 저장</button>' +
+        '<button class="btn btn-ok" data-act="reqConfirmAndShip" data-id="' + esc(req.id) + '" style="flex:1.2">바로 출고 완료</button>'
+    };
+  }
+
   function sheetEditShip(id) {
     var rec = (state.shipments || []).filter(function (r) { return r && r.id === id; })[0];
     if (!rec) return { title: '출고 수정', body: '<div class="warn">출고 기록을 찾을 수 없습니다.</div>', foot: '<button class="btn btn-block" data-act="closeSheet">닫기</button>' };
@@ -4538,6 +4674,9 @@ body.locked{overflow:hidden}
     else if (ui.sheet.type === 'req') p = sheetRequestForm();
     else if (ui.sheet.type === 'summary') p = sheetSummary();
     else if (ui.sheet.type === 'editShip') p = sheetEditShip(ui.sheet.id);
+    else if (ui.sheet.type === 'confirmReq') p = sheetConfirmReq(ui.sheet.id);
+    var sheetBox = document.querySelector('#sheetWrap .sheet');
+    if (sheetBox) sheetBox.classList.toggle('wide', ui.sheet.type === 'confirmReq');
     else p = sheetSlot();
     wrap.innerHTML = '<div class="ov" data-act="closeSheet"></div>' +
       '<div class="sheet" role="dialog" aria-modal="true">' +
@@ -5988,9 +6127,69 @@ body.locked{overflow:hidden}
       }
       case 'sendReq': confirmRequest(); return;
       case 'reqConfirm': {
-        var rc = confirmShipRequest(state, d.id);
-        if (!rc.ok) { toast(rc.error, true); return; }
-        rerender(); toast('요청을 확인했습니다 (실제 출고 후 [출고 완료]를 누르세요)');
+        if (!can('decide')) { toast('출고 확인 권한이 없습니다', true); return; }
+        openSheet({ type: 'confirmReq', id: d.id });
+        return;
+      }
+      case 'crPickSlot': {
+        var crd = ui.sheet && ui.sheet.draft;
+        if (!crd) return;
+        var bEl = document.getElementById('crBox'), eEl = document.getElementById('crEa'), dEl = document.getElementById('crDest'), mEl = document.getElementById('crMemo');
+        if (bEl) crd.boxes = num(bEl.value);
+        if (eEl) crd.ea = num(eEl.value);
+        if (dEl) crd.dest = dEl.value;
+        if (mEl) crd.memo = mEl.value;
+        crd.slotId = d.slot || '';
+        if (d.purpose) crd.purpose = d.purpose;
+        renderSheet();
+        return;
+      }
+      case 'reqConfirmSave':
+      case 'reqConfirmAndShip': {
+        if (!can('decide')) { toast('출고 확인 권한이 없습니다', true); return; }
+        var reqObj = (state.shipRequests || []).filter(function (r) { return r && r.id === d.id; })[0];
+        if (!reqObj) { toast('요청을 찾을 수 없습니다', true); closeSheet(); return; }
+        var nItem = (document.getElementById('crItem') || {}).value || reqObj.item;
+        var nSlot = (document.getElementById('crLot') || {}).value || '';
+        var nBox = num((document.getElementById('crBox') || {}).value);
+        var nEa = num((document.getElementById('crEa') || {}).value);
+        var nDest = String((document.getElementById('crDest') || {}).value || '').trim();
+        var nMemo = String((document.getElementById('crMemo') || {}).value || '').trim();
+        var eapb2 = P(reqObj.purpose || 'p3').eaPerBox || 100;
+        if (nSlot && state.slots[nSlot]) {
+          var firstL = slotLots(state.slots[nSlot]).filter(function (l) { return !l.ice && l.item === nItem; })[0];
+          if (firstL) { reqObj.purpose = firstL.purpose; eapb2 = lotEa(firstL); }
+          reqObj.slotId = nSlot;
+          reqObj.slotLabel = slotLabel(state.slots[nSlot]);
+        } else {
+          reqObj.slotId = '';
+          reqObj.slotLabel = '';
+        }
+        reqObj.item = nItem;
+        reqObj.boxes = nBox;
+        reqObj.ea = nEa;
+        reqObj.eaPerBox = eapb2;
+        reqObj.pieces = Math.round(nBox * eapb2 + Math.max(0, nEa));
+        reqObj.dest = nDest;
+        reqObj.memo = nMemo;
+        if (act === 'reqConfirmSave') {
+          if (reqObj.status === 'pending') {
+            var rc = confirmShipRequest(state, d.id);
+            if (!rc.ok) { toast(rc.error, true); return; }
+          } else {
+            touch(state);
+          }
+          closeSheet(); rerender(); toast('확인(접수) 저장했습니다 · 실제 출고 후 [출고 완료]를 누르세요');
+          return;
+        }
+        var ar = approveShipRequest(state, d.id);
+        if (!ar.ok) { toast(ar.error, true); return; }
+        closeSheet(); rerender(); toast('출고 완료 처리했습니다');
+        return;
+      }
+      case 'reqRejectFromConfirm': {
+        closeSheet();
+        decideRequest(d.id, false);
         return;
       }
       case 'reqApprove': decideRequest(d.id, true); return;
@@ -6239,6 +6438,28 @@ body.locked{overflow:hidden}
       }
 
       case 'confirmOut': { confirmOut(); return; }
+
+      case 'uncancelShip': {
+        if (!can('cancelShip')) { toast('출고 권한이 없습니다', true); return; }
+        ui.confirmUncancelShip = d.id || '';
+        renderOut();
+        return;
+      }
+
+      case 'uncancelShipNo': {
+        ui.confirmUncancelShip = '';
+        renderOut();
+        return;
+      }
+
+      case 'uncancelShipDo': {
+        ui.confirmUncancelShip = '';
+        if (!can('cancelShip')) { toast('출고 권한이 없습니다', true); return; }
+        var ur2 = uncancelShipment(state, d.id);
+        if (!ur2.ok) { toast(ur2.error, true); renderOut(); return; }
+        rerender(); toast('취소를 되돌리고 다시 출고 처리했습니다');
+        return;
+      }
 
       case 'cancelShip': {
         if (!can('cancelShip')) { toast('출고 취소 권한이 없습니다', true); return; }
@@ -6649,6 +6870,15 @@ body.locked{overflow:hidden}
         ui.sheet.draft.choices[+sel.dataset.i] = sel.value;
         renderProdPreview();
       }
+    }
+    if (ui.sheet.type === 'confirmReq' && tgt && tgt.id === 'crItem') {
+      var crd2 = ui.sheet.draft;
+      if (crd2) {
+        crd2.item = tgt.value || '';
+        crd2.slotId = '';
+        renderSheet();
+      }
+      return;
     }
     if (ui.sheet.type === 'slot' && ui.sheet.view === 'out' && e.target.id === 'outLot') {
       prefillOutQty();
