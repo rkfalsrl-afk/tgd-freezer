@@ -38,7 +38,7 @@ body{
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3,p{margin:0}
-.wrap{max-width:1060px;margin:0 auto}
+.wrap{max-width:none;margin:0 auto}
 .hidden{display:none !important}
 
 /* ---------- 상단 바 ---------- */
@@ -4801,7 +4801,7 @@ body.locked{overflow:hidden}
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
         '<b style="font-size:12.5px">' + (d.editIdx + 1) + '번 칸 ' + (d.pallets[d.editIdx] ? '수정' : '추가') + '</b>' +
         '<div style="display:flex;gap:4px">' +
-        (d.pallets[d.editIdx] ? '<button type="button" class="btn btn-sm btn-danger" data-act="crDelTruck" data-i="' + d.editIdx + '">칸 비우기</button>' : '') +
+        (d.pallets[d.editIdx] ? '<button type="button" class="btn btn-sm" data-act="crStartMove" data-i="' + d.editIdx + '">⇄ 칸 이동</button><button type="button" class="btn btn-sm btn-danger" data-act="crDelTruck" data-i="' + d.editIdx + '">칸 비우기</button>' : '') +
         '<button type="button" class="btn btn-sm" data-act="crCloseTruck">닫기</button></div></div>' +
         '<div class="grid2">' +
         '<div class="field"><label>품목</label><select id="crItem">' +
@@ -4817,7 +4817,7 @@ body.locked{overflow:hidden}
         '</div>';
     }
 
-    var frozenCnt = d.pallets.length;
+    var frozenCnt = d.pallets.filter(Boolean).length;
     var ambCnt = Math.max(0, Math.round(num(d.ambientPallets || 0)));
     var totDispatch = frozenCnt + ambCnt;
     var truckLabel = totDispatch <= 0 ? '-' :
@@ -6474,7 +6474,7 @@ body.locked{overflow:hidden}
         if (!crdC) return;
         var aC = Math.max(0, Math.round(num((document.getElementById('crAmbient') || {}).value || crdC.ambientPallets || 0)));
         var dC = String((document.getElementById('crDest') || {}).value || crdC.dest || '').trim();
-        var fC = (crdC.pallets || []).length;
+        var fC = (crdC.pallets || []).filter(Boolean).length;
         var tC = fC + aC;
         var trC = tC <= 0 ? '-' : tC <= 2 ? '1톤(1~2P)' : tC <= 4 ? '2.5톤(3~4P)' : tC <= 6 ? '3.5톤(5~6P)' : tC <= 10 ? '5톤(7~10P)' : tC <= 14 ? '5톤축·8톤(11~14P)' : tC <= 16 ? '11톤·25톤(16P)' : '16P 초과(분할배차)';
         var msgC = '[배차 안내] ' + (dC || '출고지') + ' · 냉동 ' + fC + 'P + 실온·상온 ' + aC + 'P = 총 ' + tC + '파렛트 (' + trC + ')';
@@ -6523,6 +6523,15 @@ body.locked{overflow:hidden}
         if (ui.sheet && ui.sheet.draft) { ui.sheet.draft.showAll = !ui.sheet.draft.showAll; renderSheet(); }
         return;
       }
+      case 'crStartMove': {
+        var crdM = ui.sheet && ui.sheet.draft;
+        if (!crdM) return;
+        crdM.moveIdx = +d.i;
+        crdM.editIdx = -1;
+        toast('옮길 목표 칸(1~16)을 누르세요');
+        renderSheet();
+        return;
+      }
       case 'crPickTruck': {
         var crd0 = ui.sheet && ui.sheet.draft;
         if (!crd0) return;
@@ -6530,6 +6539,19 @@ body.locked{overflow:hidden}
         if (dEl0) crd0.dest = dEl0.value;
         if (mEl0) crd0.memo = mEl0.value;
         var idx0 = +d.i;
+        if (crd0.moveIdx >= 0 && crd0.moveIdx < 16) {
+          var fromI = crd0.moveIdx;
+          crd0.moveIdx = -1;
+          if (fromI !== idx0) {
+            var tmpM = crd0.pallets[idx0];
+            crd0.pallets[idx0] = crd0.pallets[fromI];
+            if (tmpM) crd0.pallets[fromI] = tmpM;
+            else crd0.pallets.splice(fromI, 1);
+            crd0.pallets = crd0.pallets.filter(Boolean);
+          }
+          renderSheet();
+          return;
+        }
         crd0.editIdx = (crd0.editIdx === idx0) ? -1 : idx0;
         renderSheet();
         return;
@@ -6560,6 +6582,7 @@ body.locked{overflow:hidden}
           if (fl0) { pp0 = fl0.purpose; dt0 = fl0.date || ''; }
         }
         crdS0.pallets[ti0] = { slotId: sl0, date: dt0, item: it0, purpose: pp0, boxes: bx0, ea: ea0 };
+        crdS0.pallets = crdS0.pallets.filter(Boolean);
         crdS0.editIdx = -1;
         renderSheet();
         return;
@@ -6585,11 +6608,13 @@ body.locked{overflow:hidden}
           boxes: qObj.boxes,
           ea: qObj.ea
         };
-        if (crd.editIdx >= 0 && crd.editIdx < 16) {
+        if (crd.editIdx >= 0 && crd.editIdx < crd.pallets.length) {
           crd.pallets[crd.editIdx] = newEntry;
           crd.editIdx = -1;
-        } else if (crd.pallets.length < 16) {
+        } else if (crd.pallets.filter(Boolean).length < 16) {
+          crd.pallets = crd.pallets.filter(Boolean);
           crd.pallets.push(newEntry);
+          crd.editIdx = -1;
         } else {
           toast('16칸이 모두 찼습니다', true);
           return;
