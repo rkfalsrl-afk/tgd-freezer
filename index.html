@@ -4582,9 +4582,11 @@ body.locked{overflow:hidden}
             '<div class="t3">요청자 ' + esc(r.by || '-') + (etc ? ' · ' + etc : '') + '</div>' +
           '</div>' +
           '<div class="sumact">' +
-            (r.status === 'pending' ? '<button class="btn btn-sm btn-primary" data-act="reqConfirm" data-id="' + esc(r.id) + '">확인(접수)</button>' : '') +
-            '<button class="btn btn-sm btn-ok" data-act="reqApprove" data-id="' + esc(r.id) + '">출고 완료</button>' +
-            '<button class="btn btn-sm btn-danger" data-act="reqReject" data-id="' + esc(r.id) + '">반려</button>' +
+            (can('decide')
+              ? (r.status === 'pending' ? '<button class="btn btn-sm btn-primary" data-act="reqConfirm" data-id="' + esc(r.id) + '">확인(접수)</button>' : '') +
+                '<button class="btn btn-sm btn-ok" data-act="reqApprove" data-id="' + esc(r.id) + '">출고 완료</button>' +
+                '<button class="btn btn-sm btn-danger" data-act="reqReject" data-id="' + esc(r.id) + '">반려</button>'
+              : '') +
           '</div></div>';
       });
       body += '</div></div>';
@@ -4641,6 +4643,10 @@ body.locked{overflow:hidden}
           var dt = dm ? dm[1] : '';
           var pItem = req.item || '';
           var pPurp = req.purpose || 'p3';
+          if (toks[1] && allItems().indexOf(toks[1]) >= 0) {
+            pItem = toks[1];
+            rest = toks.slice(2).join(' ');
+          }
           if (sid && state.slots[sid]) {
             var sl = state.slots[sid];
             var fl = slotLots(sl).filter(function (l) { return !l.ice && (!pItem || l.item === pItem); })[0];
@@ -4672,7 +4678,7 @@ body.locked{overflow:hidden}
         memo: mm0 ? (mm0[2] || '') : memoRaw,
         pallets: initPallets.slice(0, 16),
         editIdx: -1,
-        showAll: false
+        showAll: true
       };
     }
     var d = ui.sheet.draft;
@@ -5508,11 +5514,24 @@ body.locked{overflow:hidden}
     }
     var savedDest = ui.reqDest || '삼성물류';
     var isPreset = REQ_DEST_LIST.slice(0, 3).indexOf(savedDest) >= 0;
+    var pickedMap = {};
+    if (picked.length && item) {
+      reqItemPallets(item).all.forEach(function (x) {
+        if (picked.indexOf(x.key) >= 0) {
+          pickedMap[item + '::' + x.key] = {
+            mapKey: item + '::' + x.key, key: x.key, item: item,
+            slotId: x.slotId, purpose: x.purpose || 'p3', eaPerBox: x.eaPerBox || 100,
+            pieces: x.pieces, date: (x.lotDetails && x.lotDetails[0] ? x.lotDetails[0].split(/\s+/)[0] : ''),
+            lotDetails: x.lotDetails || []
+          };
+        }
+      });
+    }
     openSheet({
       type: 'req',
       draft: {
         slotId: slot ? slot.id : '', item: item, purpose: purpose,
-        pickedKeys: picked, showFront: !!(slot && (slot.band === 'front' || Number(slot.row) === 38)),
+        pickedKeys: picked, pickedMap: pickedMap, showFront: !!(slot && (slot.band === 'front' || Number(slot.row) === 38)),
         boxes: boxes, ea: ea,
         destType: isPreset ? savedDest : '기타',
         destCustom: isPreset ? '' : savedDest,
@@ -5522,8 +5541,13 @@ body.locked{overflow:hidden}
     });
   }
 
+  function pickedMapList(d) {
+    var m = (d && d.pickedMap) || {};
+    return Object.keys(m).map(function (k) { return m[k]; }).filter(Boolean);
+  }
+
   function applyReqPickedLots(d) {
-    var lots = reqItemPallets(d.item).all.filter(function (x) { return (d.pickedKeys || []).indexOf(x.key) >= 0; });
+    var lots = pickedMapList(d);
     if (!lots.length) { d.boxes = 0; d.ea = 0; d.slotId = ''; return; }
     d.purpose = lots[0].purpose || 'p3';
     var eapb = P(d.purpose).eaPerBox || 100;
@@ -5551,8 +5575,11 @@ body.locked{overflow:hidden}
     var items = reqInStockItems();
     var pGroups = reqItemPallets(d.item);
     var pickedSet = {};
-    (d.pickedKeys || []).forEach(function (k) { pickedSet[k] = true; });
-    var pickedLots = pGroups.all.filter(function (x) { return pickedSet[x.key]; });
+    var allPicked = pickedMapList(d);
+    allPicked.forEach(function (x) {
+      if (x.item === d.item) pickedSet[x.key] = true;
+    });
+    var pickedLots = allPicked;
 
     var itemChips = items.length
       ? items.map(function (it) {
@@ -5586,9 +5613,12 @@ body.locked{overflow:hidden}
         dateChips += '</div>';
       }
       if (pickedLots.length) {
-        dateChips += '<div class="note" style="margin-top:6px"><b>선택됨:</b> ' +
+        var multiIt = {};
+        pickedLots.forEach(function (l) { multiIt[l.item] = 1; });
+        var hasMultiIt = Object.keys(multiIt).length > 1;
+        dateChips += '<div class="note" style="margin-top:6px"><b>선택됨 (' + pickedLots.length + '파렛트):</b> ' +
           pickedLots.map(function (l) {
-            return esc(l.slotId) + ' [' + esc(l.lotDetails.join(' + ')) + ']';
+            return esc(l.slotId) + (hasMultiIt ? ' ' + esc(l.item) : '') + ' [' + esc(l.lotDetails.join(' + ')) + ']';
           }).join(' · ') + '</div>';
       }
     }
@@ -5672,22 +5702,32 @@ body.locked{overflow:hidden}
     if (!d) return;
     var eapb = P(d.purpose).eaPerBox || 100;
     var pieces = Math.round(num(d.boxes) * eapb + Math.max(0, num(d.ea)));
-    if (!String(d.item || '').trim()) { toast('품목을 선택해 주세요', true); return; }
+    var pickedLots = pickedMapList(d);
+    var distinctItems = [];
+    pickedLots.forEach(function (l) { if (l.item && distinctItems.indexOf(l.item) < 0) distinctItems.push(l.item); });
+    var isMixedReq = distinctItems.length > 1;
+    var reqItemName = isMixedReq ? (distinctItems[0] + ' 외 ' + (distinctItems.length - 1) + '종') : (distinctItems[0] || String(d.item || '').trim());
+    if (!reqItemName) { toast('품목을 선택해 주세요', true); return; }
     if (pieces <= 0) { toast('날짜를 선택하거나 요청 수량을 입력해 주세요', true); return; }
     if (d.destType === '기타' && !String(d.dest || '').trim()) { toast('기타 출고지를 입력해 주세요', true); return; }
     ui.reqDest = d.dest || '';
-    var pickedLots = reqItemPallets(d.item).all.filter(function (x) { return (d.pickedKeys || []).indexOf(x.key) >= 0; });
     var lotNote = pickedLots.length
       ? '[' + pickedLots.map(function (l) {
-          return l.slotId + ' ' + l.lotDetails.join(' + ');
+          return l.slotId + (isMixedReq ? ' ' + l.item : '') + ' ' + l.lotDetails.join(' + ');
         }).join(' / ') + ']'
       : '';
     var finalMemo = [lotNote, String(d.memo || '').trim()].filter(Boolean).join(' ');
     var reqSlotId = d.slotId || (pickedLots.length === 1 ? pickedLots[0].slotId : '');
     var reqSlotLabel = pickedLots.length ? pickedLots.map(function (l) { return l.slotId; }).join(', ') : (reqSlotId ? slotLabel(state.slots[reqSlotId]) : '');
+    var palList = pickedLots.map(function (l) {
+      var ep = l.eaPerBox || P(l.purpose).eaPerBox || 100;
+      var q = piecesToBoxEa(l.pieces, ep);
+      return { slotId: l.slotId, date: l.date || '', item: l.item, purpose: l.purpose, boxes: q.boxes, ea: q.ea };
+    });
     var payload = {
-      slotId: reqSlotId, slotLabel: reqSlotLabel, item: String(d.item).trim(), purpose: d.purpose,
+      slotId: reqSlotId, slotLabel: reqSlotLabel, item: reqItemName, purpose: d.purpose,
       boxes: num(d.boxes), ea: num(d.ea), eaPerBox: eapb, pieces: pieces,
+      pallets: palList.length ? palList : undefined,
       dest: String(d.dest || '').trim(), memo: finalMemo
     };
     if (sync.url) {
@@ -6287,9 +6327,7 @@ body.locked{overflow:hidden}
         if (rd) {
           readReqForm();
           rd.item = d.v || '';
-          rd.pickedKeys = [];
           rd.showFront = false;
-          rd.boxes = 0; rd.ea = 0; rd.slotId = '';
           renderSheet();
         }
         return;
@@ -6307,10 +6345,21 @@ body.locked{overflow:hidden}
         var rd = ui.sheet && ui.sheet.draft;
         if (rd) {
           readReqForm();
-          var arr = rd.pickedKeys || [];
-          var ix = arr.indexOf(d.k);
-          if (ix >= 0) arr.splice(ix, 1); else arr.push(d.k);
-          rd.pickedKeys = arr;
+          rd.pickedMap = rd.pickedMap || {};
+          var mk = (rd.item || '') + '::' + (d.k || '');
+          if (rd.pickedMap[mk]) {
+            delete rd.pickedMap[mk];
+          } else {
+            var found = reqItemPallets(rd.item).all.filter(function (x) { return x.key === d.k; })[0];
+            if (found) {
+              rd.pickedMap[mk] = {
+                mapKey: mk, key: found.key, item: rd.item,
+                slotId: found.slotId, purpose: found.purpose || 'p3', eaPerBox: found.eaPerBox || 100,
+                pieces: found.pieces, date: (found.lotDetails && found.lotDetails[0] ? found.lotDetails[0].split(/\s+/)[0] : ''),
+                lotDetails: found.lotDetails || []
+              };
+            }
+          }
           applyReqPickedLots(rd);
           renderSheet();
         }
