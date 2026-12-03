@@ -906,7 +906,7 @@ body.locked{overflow:hidden}
     </div>
 
     <div class="lock-form hidden" id="lockView-join">
-      <div class="note" style="text-align:left">처음이면 여기서 회원가입하세요. <b>관리자(갈민기)가 승인하기 전에는 재고가 보이지 않습니다.</b> 필요한 기능(입고·출고·출고요청 등)은 관리자가 승인할 때 정합니다.</div>
+      <div class="note" style="text-align:left">처음이면 회원가입하세요.</div>
       <div class="field" style="margin-top:10px">
         <label for="joinName">이름</label>
         <input id="joinName" type="text" autocomplete="off" placeholder="이름을 입력하세요">
@@ -1352,6 +1352,12 @@ body.locked{overflow:hidden}
       slot.lots.sort(cmpLot);
     });
     rec.canceledAt = at || isoNow();
+    (state.shipRequests || []).forEach(function (q) {
+      if (q && q.shipId === rec.id && q.status === 'approved') {
+        q.status = 'canceled';
+        q.decidedAt = rec.canceledAt;
+      }
+    });
     touch(state);
     return { ok: true, record: rec };
   }
@@ -3890,7 +3896,10 @@ body.locked{overflow:hidden}
           '<div class="t2"><b>' + recQtyText(r) + '</b> (' + nf(recPieces(r)) + 'ea) · ' + hhmm(r.at) + ' · ' + esc(r.slotLabel) + '</div>' +
           '<div class="t3">' + [r.dest ? '출고처 ' + esc(r.dest) : '', r.memo ? esc(r.memo) : '', r.parts.length > 1 ? r.parts.length + '개 로트' : '', r.by ? '작업자 ' + esc(r.by) : ''].filter(Boolean).join(' · ') + '</div>' +
           '</div>' +
-          (canceled ? '' : (!can('cancelShip') ? '' : '<button class="btn btn-sm btn-danger" data-act="cancelShip" data-id="' + r.id + '">취소</button>')) +
+          (canceled ? '' : (!can('cancelShip') ? '' :
+            (ui.confirmCancelShip === r.id
+              ? '<div style="display:flex;gap:4px"><button class="btn btn-sm btn-danger" data-act="cancelShipDo" data-id="' + r.id + '">정말 취소</button><button class="btn btn-sm" data-act="cancelShipNo">아니오</button></div>'
+              : '<button class="btn btn-sm btn-danger" data-act="cancelShip" data-id="' + r.id + '">취소</button>'))) +
           '</div>';
       });
     }
@@ -3946,6 +3955,14 @@ body.locked{overflow:hidden}
           : '') +
         (r.status === 'pending' && !can('decide') && mine
           ? '<button class="btn btn-sm" data-act="reqCancel" data-id="' + r.id + '">취소</button>' : '') +
+        /* 승인된 요청은 출고 승인 취소(재고 복원) 가능 */
+        (r.status === 'approved' && r.shipId && can('decide') && can('cancelShip') && !ui.confirmDelReq
+          ? (ui.confirmUndoReq === r.id
+            ? '<div style="display:flex;flex-direction:column;gap:5px">' +
+              '<button class="btn btn-sm btn-danger" data-act="reqUndoGo" data-id="' + r.id + '">재고 복원</button>' +
+              '<button class="btn btn-sm" data-act="reqUndoNo">그만</button></div>'
+            : '<button class="btn btn-sm btn-danger" data-act="reqUndo" data-id="' + r.id + '">승인 취소</button>')
+          : '') +
         /* 처리된 요청(반려·취소·승인)은 관리자가 기록을 지울 수 있다 — 실수 방지로 한 번 더 확인 */
         (r.status !== 'pending' && can('users')
           ? (ui.confirmDelReq === r.id
@@ -4066,40 +4083,6 @@ body.locked{overflow:hidden}
       '· 3p용 1박스 = <b>100ea</b> · 이커머스 1박스 = <b>80ea</b> (5개입 × 16케이스)' +
       (t.iceCount ? '<br>· 얼음 자리 ' + t.iceCount + '개 (수량 미기록)' : '') +
       '</div></div>';
-
-    /* 선반 */
-    var shelves = listSlots(state, 'shelf');
-    h += '<div class="card sec"><div class="card-h"><h2>선반 · 2층선반</h2><span class="sp">자유 보관 구역</span></div><div class="list">';
-    shelves.forEach(function (s) {
-      var lots = slotLots(s);
-      h += '<div class="li"><div class="grow"><div class="t1">' + esc(s.name) + ' <span class="badge gray">' + (s.ref || '') + '</span></div>' +
-        (lots.length ? lots.map(function (l) {
-          return '<div class="t2">' + (mmdd(l.date) || '-') + ' · ' + esc(l.item) + ' ' + badge(l.purpose) + ' <b>' + fmtQty(lotPieces(l), lotEa(l)) + '</b></div>';
-        }).join('') : '<div class="t2" style="color:#94a3b8">재고 없음</div>') +
-        '</div><div style="display:flex;flex-direction:column;gap:5px">' +
-        (can('in') ? '<button class="btn btn-sm" data-act="slot" data-id="' + s.id + '">관리</button>' : '') + '</div></div>';
-    });
-    h += '</div></div>';
-
-    /* 7번옆 구역 · 렉 · 4단 선반 물품 (아이스크림 합계와 분리) */
-    var freeCells = listSlots(state, 'rack').concat(listSlots(state, 'stand'));
-    h += '<div class="card sec"><div class="card-h"><h2>렉 · 4단 선반</h2><span class="sp">P박스 · 냉동버터 · 폐기</span></div><div class="list">';
-    freeCells.forEach(function (s) {
-      var cs = slotContents(s), lots = slotLots(s);
-      var desc = [];
-      cs.forEach(function (c) { desc.push(esc(c.name) + ' ' + contentQtyText(c)); });
-      lots.forEach(function (l) { desc.push(esc(shortItem(l.item)) + ' ' + fmtQty(lotPieces(l), lotEa(l))); });
-      h += '<div class="li"><div class="grow"><div class="t1">' + esc(s.name || s.id) +
-        ' <span class="badge gray">' + esc(zoneLabel(s.zone)) + '</span></div>' +
-        '<div class="t2" style="color:' + (desc.length ? '' : '#94a3b8') + '">' + (desc.join(' · ') || '빈 칸') + '</div></div>' +
-        (can('in') ? '<button class="btn btn-sm" data-act="slot" data-id="' + esc(s.id) + '">관리</button>' : '') + '</div>';
-    });
-    var cRows = contentTotals(state);
-    h += '</div>' + (cRows.length
-      ? '<div class="card-b" style="border-top:1px solid var(--line2);font-size:11.5px;color:#64748b;line-height:1.6">합계 · ' +
-        cRows.map(function (r) { return esc(r.name) + ' <b>' + nf(r.qty) + esc(r.unit) + '</b>'; }).join(' · ') +
-        '<br>렉·선반 물품은 아이스크림 파렛트 합계에 들어가지 않습니다.'
-      : '') + '</div>';
 
     /* 사용자 권한 (관리자) */
     if (can('users')) h += usersCard();
@@ -5811,6 +5794,18 @@ body.locked{overflow:hidden}
       case 'reqApprove': decideRequest(d.id, true); return;
       case 'reqReject': decideRequest(d.id, false); return;
       case 'reqCancel': cancelMyRequest(d.id); return;
+      case 'reqUndo': ui.confirmUndoReq = d.id || ''; renderSum(); return;
+      case 'reqUndoNo': ui.confirmUndoReq = ''; renderSum(); return;
+      case 'reqUndoGo': {
+        ui.confirmUndoReq = '';
+        if (!can('decide') || !can('cancelShip')) { toast('승인 취소 권한이 없습니다', true); return; }
+        var q = (state.shipRequests || []).filter(function (x) { return x && x.id === d.id; })[0];
+        if (!q || !q.shipId) { toast('연결된 출고 기록이 없습니다', true); renderSum(); return; }
+        var ur = cancelShipment(state, q.shipId);
+        if (!ur.ok) { toast(ur.error, true); renderSum(); return; }
+        rerender(); toast('승인을 취소하고 재고를 복원했습니다');
+        return;
+      }
       case 'reqDelete': ui.confirmDelReq = d.id || ''; renderSum(); return;
       case 'reqDeleteCancel': ui.confirmDelReq = ''; renderSum(); return;
       case 'reqDeleteGo': deleteReqRecord(d.id); return;
@@ -6028,9 +6023,22 @@ body.locked{overflow:hidden}
 
       case 'cancelShip': {
         if (!can('cancelShip')) { toast('출고 취소 권한이 없습니다', true); return; }
-        if (!confirm('이 출고를 취소하고 재고를 되돌릴까요?')) return;
+        ui.confirmCancelShip = d.id || '';
+        renderOut();
+        return;
+      }
+
+      case 'cancelShipNo': {
+        ui.confirmCancelShip = '';
+        renderOut();
+        return;
+      }
+
+      case 'cancelShipDo': {
+        ui.confirmCancelShip = '';
+        if (!can('cancelShip')) { toast('출고 취소 권한이 없습니다', true); return; }
         var r = cancelShipment(state, d.id);
-        if (!r.ok) { toast(r.error, true); return; }
+        if (!r.ok) { toast(r.error, true); renderOut(); return; }
         rerender(); toast('출고를 취소하고 재고를 복원했습니다');
         return;
       }
