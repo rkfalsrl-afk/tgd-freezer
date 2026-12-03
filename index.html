@@ -1455,7 +1455,7 @@ body.locked{overflow:hidden}
     var eaPerBox = num(opt.eaPerBox) > 0 ? num(opt.eaPerBox) : (P(purpose).eaPerBox || 100);
     var req = {
       id: nextRequestId(state), at: opt.at || isoNow(), by: opt.by || workerName(), role: role,
-      slotId: slot ? slot.id : '', slotLabel: slot ? slotLabel(slot) : '',
+      slotId: slot ? slot.id : '', slotLabel: opt.slotLabel || (slot ? slotLabel(slot) : ''),
       item: item, purpose: purpose, date: opt.date || '',
       boxes: Math.floor(pieces / eaPerBox), ea: pieces % eaPerBox, eaPerBox: eaPerBox, pieces: pieces,
       dest: opt.dest || '', memo: opt.memo || '',
@@ -4035,6 +4035,21 @@ body.locked{overflow:hidden}
   /* =========================================================
      9. 렌더 — 탭3 요약·관리
      ========================================================= */
+  function reqSlotText(r) {
+    if (!r) return '선입선출 자동';
+    if (r.approvedSlot) return r.approvedSlot;
+    if (r.slotLabel) return r.slotLabel;
+    if (r.slotId) return r.slotId;
+    if (r.memo) {
+      var mm = String(r.memo).match(/\[([^\]]+)\]/);
+      if (mm) {
+        var ids = mm[1].split('/').map(function (p) { return p.trim().split(/\s+/)[0]; }).filter(Boolean);
+        if (ids.length) return ids.join(', ');
+      }
+    }
+    return '선입선출 자동';
+  }
+
   function statusBadge(status) {
     var map = {
       pending: ['대기', 'warnb'], confirmed: ['확인됨', 'p3'], approved: ['출고완료', 'okb'], rejected: ['반려', 'dangerb'],
@@ -4063,7 +4078,7 @@ body.locked{overflow:hidden}
       var mine = r.by === workerName();
       h += '<div class="li">' +
         '<div class="grow"><div class="t1">' + statusBadge(r.status) + ' ' + esc(r.item || '품목 미지정') + ' ' + badge(r.purpose || 'p3') + '</div>' +
-        '<div class="t2"><b>' + reqQtyText(r) + '</b> · ' + esc(r.slotLabel || r.slotId || '자리 미지정') + ' · ' + hhmm(r.at) + ' · 요청자 ' + esc(r.by || '') + '</div>' +
+        '<div class="t2"><b>' + reqQtyText(r) + '</b> · ' + esc(reqSlotText(r)) + ' · ' + hhmm(r.at) + ' · 요청자 ' + esc(r.by || '') + '</div>' +
         '<div class="t3">' + [r.dest ? '출고처 ' + esc(r.dest) : '', r.memo ? esc(r.memo) : '',
           r.confirmedBy ? '확인 ' + esc(r.confirmedBy) + ' ' + hhmm(r.confirmedAt) : '',
           r.decidedBy ? '처리 ' + esc(r.decidedBy) + ' ' + hhmm(r.decidedAt) : ''].filter(Boolean).join(' · ') + '</div></div>' +
@@ -4442,7 +4457,7 @@ body.locked{overflow:hidden}
           '<div class="t1">' + bdg +
           ' ' + esc(r.item || '품목 미지정') + ' ' + badge(r.purpose || 'p3') + '</div>' +
           '<div class="t2"><b>' + reqQtyText(r) + '</b> (' + nf(reqPieces(r)) + 'ea) · ' +
-          esc(r.approvedSlot || r.slotLabel || r.slotId || '') + '</div>' +
+          esc(reqSlotText(r)) + '</div>' +
           '<div class="t3">' + [
             r.dest ? '출고처 ' + esc(r.dest) : '',
             who,
@@ -4460,7 +4475,7 @@ body.locked{overflow:hidden}
           '<div class="grow">' +
             '<div class="t1">' + badge(r.purpose || 'p3') + ' ' + esc(r.item || '품목 미지정') + '</div>' +
             '<div class="t2"><b>' + reqQtyText(r) + '</b> (' + nf(reqPieces(r)) + 'ea) · ' +
-              esc(r.slotLabel || r.slotId || '자리 미지정') + ' · ' + esc(mdhm(r.at)) + '</div>' +
+              esc(reqSlotText(r)) + ' · ' + esc(mdhm(r.at)) + '</div>' +
             '<div class="t3">요청자 ' + esc(r.by || '-') + (etc ? ' · ' + etc : '') + '</div>' +
           '</div>' +
           '<div class="sumact">' +
@@ -4675,11 +4690,9 @@ body.locked{overflow:hidden}
     else if (ui.sheet.type === 'summary') p = sheetSummary();
     else if (ui.sheet.type === 'editShip') p = sheetEditShip(ui.sheet.id);
     else if (ui.sheet.type === 'confirmReq') p = sheetConfirmReq(ui.sheet.id);
-    var sheetBox = document.querySelector('#sheetWrap .sheet');
-    if (sheetBox) sheetBox.classList.toggle('wide', ui.sheet.type === 'confirmReq');
     else p = sheetSlot();
     wrap.innerHTML = '<div class="ov" data-act="closeSheet"></div>' +
-      '<div class="sheet" role="dialog" aria-modal="true">' +
+      '<div class="sheet' + (ui.sheet.type === 'confirmReq' ? ' wide' : '') + '" role="dialog" aria-modal="true">' +
       '<div class="grab"></div>' +
       '<div class="sheet-h"><div class="tt"><h2>' + p.title + '</h2><div class="sm">' + (p.sub || '') + '</div></div>' +
       '<button class="iconbtn" data-act="closeSheet" aria-label="닫기">✕</button></div>' +
@@ -5478,8 +5491,9 @@ body.locked{overflow:hidden}
       : '';
     var finalMemo = [lotNote, String(d.memo || '').trim()].filter(Boolean).join(' ');
     var reqSlotId = d.slotId || (pickedLots.length === 1 ? pickedLots[0].slotId : '');
+    var reqSlotLabel = pickedLots.length ? pickedLots.map(function (l) { return l.slotId; }).join(', ') : (reqSlotId ? slotLabel(state.slots[reqSlotId]) : '');
     var payload = {
-      slotId: reqSlotId, item: String(d.item).trim(), purpose: d.purpose,
+      slotId: reqSlotId, slotLabel: reqSlotLabel, item: String(d.item).trim(), purpose: d.purpose,
       boxes: num(d.boxes), ea: num(d.ea), eaPerBox: eapb, pieces: pieces,
       dest: String(d.dest || '').trim(), memo: finalMemo
     };
