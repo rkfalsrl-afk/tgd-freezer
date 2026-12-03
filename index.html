@@ -4536,6 +4536,11 @@ body.locked{overflow:hidden}
         (free ? '이 칸에 아이스크림 입고' : '이 자리에 입고') + '</button>';
     } else {
       body += '<button class="btn btn-soft btn-block" style="margin-top:10px" data-act="view" data-v="in">＋ 로트 추가 (혼합파렛트)</button>';
+      if (can('in')) {
+        body += (ui.confirmClearSlot === slot.id
+          ? '<div class="actrow" style="margin-top:8px"><button class="btn btn-danger" data-act="clearSlot" style="flex:1">정말 비우기 (전체 삭제)</button><button class="btn" data-act="clearSlotNo">취소</button></div>'
+          : '<button class="btn btn-block" style="margin-top:8px;color:var(--danger);border-color:#fecaca;background:#fff" data-act="clearSlotAsk">이 자리 비우기 (삭제)</button>');
+      }
       foot = '<button class="btn" data-act="view" data-v="in">수정</button>' +
         (isFreeZone(slot) ? '' : '<button class="btn" data-act="view" data-v="move">이동</button>') +
         '<button class="btn btn-primary" data-act="view" data-v="out" style="flex:1.6">출고</button>';
@@ -5991,7 +5996,21 @@ body.locked{overflow:hidden}
 
       case 'saveIn': { saveIn(); return; }
 
+      case 'clearSlotAsk': {
+        if (!can('in')) { toast('입고·수정 권한이 없습니다', true); return; }
+        ui.confirmClearSlot = ui.sheet.id;
+        renderSheet();
+        return;
+      }
+
+      case 'clearSlotNo': {
+        ui.confirmClearSlot = '';
+        renderSheet();
+        return;
+      }
+
       case 'clearSlot': {
+        ui.confirmClearSlot = '';
         if (!can('in')) { toast('입고·수정 권한이 없습니다', true); return; }
         var cs = state.slots[ui.sheet.id];
         cs.lots = []; closeSheet(); rerender(); toast('자리를 비웠습니다');
