@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 화면 돌림 막기 — 세로 고정을 브라우저에 알린다(되는 곳에서만 듣는다) -->
+<meta name="screen-orientation" content="portrait">
+<meta name="x5-orientation" content="portrait">
+<meta name="x5-fullscreen" content="true">
+<meta name="browsermode" content="application">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1F3864">
@@ -89,6 +94,13 @@ h1,h2,h3,p{margin:0}
 .syncbtn .ss-dot{width:8px;height:8px;border-radius:50%;background:#94a3b8;
   box-shadow:inset 0 0 0 1px rgba(15,23,42,.12);flex:0 0 auto}
 .syncbtn.local{border-color:var(--line);background:var(--line2);color:#475569}
+/* 🔄 최신화 — 서버의 최신 재고(state)와 초기 데이터 기준을 함께 다시 받는다 */
+.refbtn{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px;border-radius:10px;
+  background:#fff;border:1.5px solid #cbd5e1;color:#334155;font-size:12px;font-weight:800;
+  letter-spacing:-.02em;white-space:nowrap;flex:0 0 auto}
+.refbtn:active{transform:scale(.97)}
+.refbtn .rf-ic{font-size:13px;line-height:1}
+.refbtn.busy{border-color:#fde68a;background:#fffbeb;color:#b45309;cursor:progress}
 .syncbtn.ok{border-color:#a7f3d0;background:#ecfdf5;color:#047857}
 .syncbtn.ok .ss-dot{background:#059669}
 .syncbtn.busy{border-color:#fde68a;background:#fffbeb;color:#b45309;cursor:progress}
@@ -257,10 +269,11 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
 .tile.ice{border-color:var(--ice-bd);background:var(--ice-bg);color:var(--ice)}
 /* 아이스크림 타일 — 품목(맛) 색으로 칸 전체를 칠한다.
    이커머스(80입)는 같은 색 계열에서 한 단계 더 진하게 → 100입(3P)과 한눈에 구분 */
-.tile.fl-monaka.p3{border-color:#cbd5e1;background:#fff;color:#334155}
+.tile.fl-monaka.p3{border-color:#cbd5e1;background:#ffffff;color:#334155}
 .tile.fl-monaka.ecom{border-color:#94a3b8;background:#e2e8f0;color:#1e293b}
-.tile.fl-chalsa.p3{border-color:#6b7280;background:#d1d5db;color:#111827}
-.tile.fl-chalsa.ecom{border-color:#0f172a;background:#334155;color:#f8fafc}
+/* 참쌀 — 모나카(흰색)와 한눈에 갈리게 진한 차콜. 이커머스는 거의 검정 */
+.tile.fl-chalsa.p3{border-color:#1e293b;background:#475569;color:#f8fafc}
+.tile.fl-chalsa.ecom{border-color:#020617;background:#0f172a;color:#ffffff}
 .tile.fl-choco.p3{border-color:#93c5fd;background:#eff6ff;color:#1d4ed8}
 .tile.fl-choco.ecom{border-color:#2563eb;background:#dbeafe;color:#1e40af}
 .tile.fl-light.p3{border-color:#86efac;background:#f0fdf4;color:#15803d}
@@ -273,14 +286,17 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
 .tile.ecom{border-width:2px}
 /* 3P · 이커머스 배지도 타일 색을 따라간다 (다른 화면의 배지는 그대로) */
 .tile .badge.p3,.tile .badge.ecom{background:rgba(255,255,255,.72);color:inherit;border-color:currentColor}
-/* 찹쌀 이커머스 — 진한 먹색 바탕에서도 수량·이름이 또렷하게 */
-.tile.fl-chalsa.ecom .t-item{color:#f8fafc}
-.tile.fl-chalsa.ecom .t-id{color:#cbd5e1}
-.tile.fl-chalsa.ecom .tl .dt{color:#cbd5e1}
-.tile.fl-chalsa.ecom .t-sub{color:#cbd5e1}
-.tile.fl-chalsa.ecom .t-bar{background:rgba(255,255,255,.22)}
-.tile.fl-chalsa.ecom .badge{background:#f8fafc;color:#1e293b;border-color:#f8fafc}
-.tile.fl-chalsa.ecom .idot{box-shadow:inset 0 0 0 1.5px rgba(248,250,252,.65)}
+/* 참쌀 타일 — 진한 바탕에서도 수량·이름이 또렷하게 (3P·이커머스 모두) */
+.tile.fl-chalsa .t-item{color:#f8fafc}
+.tile.fl-chalsa .t-id{color:#cbd5e1}
+.tile.fl-chalsa .tl .dt{color:#cbd5e1}
+.tile.fl-chalsa .tl i{color:#f1f5f9}
+.tile.fl-chalsa .t-qty{color:#ffffff}
+.tile.fl-chalsa .t-sub{color:#cbd5e1}
+.tile.fl-chalsa .tl.more{color:#cbd5e1}
+.tile.fl-chalsa .t-bar{background:rgba(255,255,255,.28)}
+.tile.fl-chalsa .badge{background:#f8fafc;color:#0f172a;border-color:#f8fafc}
+.tile.fl-chalsa .idot{box-shadow:inset 0 0 0 1.5px rgba(248,250,252,.65)}
 .tile.empty{
   border-style:dashed;border-color:#cbd5e1;background:#f8fafc;color:#94a3b8;
   align-items:center;justify-content:center;text-align:center;
@@ -663,6 +679,44 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
 .wfgrid .wfk-q{font-size:12.5px}
 .wfgrid .wfk-d{font-size:10px}
 .wfloc-empty{padding:16px 6px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.5}
+/* 🍪 한눈에 보기 — 방 하나를 카드 폭에 맞춰 줄여 10×10도 가로 스크롤 없이 한 화면에 */
+.wfzoom .wfwash-scroll{overflow:visible;padding:0;margin:0}
+.wfzoom .wflanes{grid-auto-columns:minmax(0,1fr);gap:3px;width:100%}
+.wfzoom .wflane-h{min-height:0;padding:2px 0;border-radius:6px}
+.wfzoom .wflane-h b{font-size:10px}
+.wfzoom .wflane-h span{display:none}
+.wfzoom .wftbl-wrap{overflow-x:visible;padding-bottom:0}
+.wfzoom .wftbl{grid-template-columns:18px repeat(var(--wfcols,1),minmax(0,1fr));gap:2px;width:100%;min-width:0}
+.wfzoom .wftbl-hc{min-height:10px}
+.wfzoom .wftbl-ch{font-size:9px}
+.wfzoom .wftbl-rh{border-radius:5px;padding:0 1px}
+.wfzoom .wftbl-rh b{font-size:9px;letter-spacing:-.05em}
+.wfzoom .wftbl-rh .rh-u{font-style:normal;font-size:0;display:none}
+.wftbl-rh .rh-u{font-style:normal}
+.wfzoom .wftbl-rh span{display:none}
+.wfzoom .wfk-ghost,.wfzoom .wftbl .wfk-floor{min-height:0;width:100%;min-width:0;aspect-ratio:1 / 1;border-radius:6px}
+.wfzoom .wfgrid{grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px}
+.wfzoom .wfgrid .wfk{min-height:0}
+.wfk.zk{border-radius:6px;padding:1px;aspect-ratio:1 / 1;min-height:0;width:100%;height:auto;align-self:start;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;overflow:hidden}
+.wfzoom .wftbl .wfk.zk,.wfzoom .wfgrid .wfk.zk,.wfzoom .wflanes .wfk.zk{min-height:0;height:auto}
+.wfk.zk.mix{min-height:0}
+.wfk.zk .wfk-zn{font-size:11px;font-weight:900;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wfk.zk .wfk-zn.sm{font-size:9px;letter-spacing:-.07em}
+.wfk.zk .wfk-zn.xs{font-size:8px;letter-spacing:-.08em}
+.wfk.zk .wfk-zu{font-size:7px;font-weight:800;opacity:.72;line-height:1;margin-top:1px;letter-spacing:-.02em;white-space:nowrap}
+.wfk.zk.mix::after{content:'';position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;
+  background:#f59e0b;box-shadow:0 0 0 1px #fff}
+.wfk.zk .wfk-chk{width:13px;height:13px;font-size:8px;top:1px;right:1px}
+@media(max-width:430px){
+  .wfk.zk .wfk-zn{font-size:10.5px}
+  .wfk.zk .wfk-zu{font-size:6.5px}
+}
+/* ★ 즐겨찾기 — 맨 위에 고정한 방 표시 */
+.btn.wf-fav{padding:0 8px;font-size:14px;line-height:1;min-width:32px}
+.btn.wf-fav.on{border-color:#fcd34d;background:#fffbeb;color:#b45309}
+.wf-favtag{display:inline-flex;align-items:center;gap:2px;font-size:9.5px;font-weight:900;color:#b45309;
+  background:#fef3c7;border:1px solid #fcd34d;border-radius:5px;padding:1px 5px;letter-spacing:-.02em;white-space:nowrap}
 .wfqty.grid3{grid-template-columns:1.25fr 1fr 1fr;gap:7px}
 .wfqty .qtyrow{gap:4px}
 .wfqty .qbtn{flex:0 0 30px;width:30px;min-height:42px;font-size:15px;border-radius:9px}
@@ -972,6 +1026,7 @@ body.locked{overflow:hidden}
   .ab-actions .iconbtn[aria-label="사용 안내"]{display:none}
   .ab-actions .btn-primary{font-size:12.5px;padding:0 9px;min-height:36px}
   .syncbtn{min-height:36px;font-size:11.5px;padding:0 8px;gap:4px}
+  .refbtn{min-height:36px;font-size:11.5px;padding:0 8px}
   .who{max-width:66px;font-size:10px;padding:2px 6px}
   .lock-card{padding:22px 18px 18px}
   .lock-logo{width:82px}
@@ -1206,8 +1261,8 @@ body.locked{overflow:hidden}
   /* 인쇄도 화면 타일과 같은 품목(맛) 색 — 이커머스는 3P보다 한 단계 진하게 */
   .pc.fl-monaka.p3p{background:#fff !important;border:.4pt solid #cbd5e1;border-width:1.3pt;color:#334155}
   .pc.fl-monaka.pecom{background:#e2e8f0 !important;border:.4pt solid #94a3b8;border-width:1.8pt;color:#1e293b}
-  .pc.fl-chalsa.p3p{background:#d1d5db !important;border:.4pt solid #6b7280;border-width:1.3pt;color:#111827}
-  .pc.fl-chalsa.pecom{background:#334155 !important;border:.4pt solid #0f172a;border-width:1.8pt;color:#f8fafc}
+  .pc.fl-chalsa.p3p{background:#475569 !important;border:.4pt solid #1e293b;border-width:1.3pt;color:#f8fafc}
+  .pc.fl-chalsa.pecom{background:#0f172a !important;border:.4pt solid #020617;border-width:1.8pt;color:#ffffff}
   .pc.fl-choco.p3p{background:#eff6ff !important;border:.4pt solid #93c5fd;border-width:1.3pt;color:#1d4ed8}
   .pc.fl-choco.pecom{background:#dbeafe !important;border:.4pt solid #2563eb;border-width:1.8pt;color:#1e40af}
   .pc.fl-light.p3p{background:#f0fdf4 !important;border:.4pt solid #86efac;border-width:1.3pt;color:#15803d}
@@ -1216,9 +1271,10 @@ body.locked{overflow:hidden}
   .pc.fl-su.pecom{background:#e2e8f0 !important;border:.4pt solid #94a3b8;border-width:1.8pt;color:#334155}
   .pc.fl-gita.p3p{background:#f8fafc !important;border:.4pt solid #cbd5e1;border-width:1.3pt;color:#334155}
   .pc.fl-gita.pecom{background:#e2e8f0 !important;border:.4pt solid #94a3b8;border-width:1.8pt;color:#1e293b}
-  .pc.fl-chalsa.pecom b{color:#cbd5e1}
-  .pc.fl-chalsa.pecom .pn{color:#f8fafc}
-  .pc.fl-chalsa.pecom .pl{color:#e2e8f0}
+  .pc.fl-chalsa b{color:#e2e8f0}
+  .pc.fl-chalsa .pn{color:#ffffff}
+  .pc.fl-chalsa .pl{color:#e2e8f0}
+  .pc.fl-chalsa .pu{background:#f8fafc !important;color:#0f172a !important;border:.7pt solid #f8fafc}
   /* 용도 챔 — 화면 배지처럼 알약 모양, 테두리도 한 단계 또렷하게 */
   .pc.p3p .pu{background:rgba(255,255,255,.9) !important;color:#334155 !important;border:.7pt solid #94a3b8}
   .pc.pecom .pu{background:#fff !important;color:#1e293b !important;border:.7pt solid #64748b}
@@ -1423,9 +1479,108 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
   .ab-actions .reqchip{display:none !important}
 }
 
+/* ---------- 🍪 렉을 길게 눌러 끌어서 옮기기 (터치) ---------- */
+.card[data-wfloc]{scroll-margin-top:118px}
+.wfk{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.wfk.wfdrag{opacity:.5;transform:scale(.96)}
+.wfk.dropok{border-color:#2563eb !important;box-shadow:inset 0 0 0 2px #2563eb;background:#eff6ff !important}
+.card.sec.wfdrop{box-shadow:0 0 0 2px #93c5fd, var(--shadow)}
+.wfghost{position:fixed;left:0;top:0;z-index:120;transform:translate(-50%,-140%);pointer-events:none;
+  padding:6px 10px;border-radius:10px;background:#0f172a;color:#fff;font-size:12px;font-weight:900;
+  box-shadow:0 10px 24px rgba(15,23,42,.35);white-space:nowrap;letter-spacing:-.02em;max-width:70vw;
+  overflow:hidden;text-overflow:ellipsis}
+body.wfdragging{cursor:grabbing}
+/* ---------- 🍪 모나카과자 방 접기 (세척실·믹스보관실·과자제조실·기타) ---------- */
+.wf-fold{min-height:30px;padding:0 8px;font-size:11px;font-weight:900;border-radius:9px;white-space:nowrap;flex:0 0 auto;margin-left:4px}
+.card.wfolded .card-h{border-bottom:0}
+@media (max-width:430px){
+  .wf-fold{font-size:10px;padding:0 6px;min-height:28px}
+}
+
+/* 표(줄·칸)로 세운 렉 — 엑셀 표처럼 줄 머리 + 칸 머리
+   칸은 절대 줄어들지 않는다(min 64px). 칸이 많아 가로로 넘칠 때만 카드 안에서 옆으로 밀어 본다. */
+.wftbl-wrap{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:3px;overscroll-behavior-x:contain}
+.wftbl{display:grid;grid-template-columns:40px repeat(var(--wfcols,1),minmax(64px,1fr));gap:4px;align-items:stretch;
+  width:max-content;min-width:100%}
+/* 그린 모양 밖(빈 바닥) — 렉 자리가 아니라 그냥 빈 공간으로 보인다 */
+.wftbl .wfk-floor{min-height:72px;border-radius:10px;background:transparent;border:0}
+@media (max-width:430px){
+  .wftbl{grid-template-columns:34px repeat(var(--wfcols,1),minmax(58px,1fr));gap:3px}
+  .wftbl-rh b{font-size:9.5px}
+  .wftbl-rh span{font-size:8px}
+}
+.wftbl-hc{min-height:16px}
+.wftbl-ch{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#94a3b8;
+  background:#f8fafc;border:1px solid var(--line2);border-radius:6px;min-height:16px;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums}
+.wftbl-rh{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  border-radius:8px;background:#f1f5f9;border:1px solid var(--line);padding:2px 1px;min-height:40px}
+.wftbl-rh b{font-size:10.5px;font-weight:900;color:#334155;line-height:1.1;white-space:nowrap;letter-spacing:-.03em}
+.wftbl-rh span{font-size:9px;font-weight:800;color:#94a3b8;font-variant-numeric:tabular-nums;line-height:1.1}
+.wftbl .wfk{min-height:72px;padding:5px 6px}
+.wftbl .wfk-tbl{padding:4px;min-height:72px;border-color:#e8eef7;background:#fcfdff;color:#c3cddb}
+.wf-extra{margin:10px 0 4px;font-size:10.5px;font-weight:900;color:#94a3b8;letter-spacing:.01em}
+/* ---------- ＋ 렉 추가 — 엑셀 표 그리기 (10×10 · 그린 모양 그대로) ---------- */
+.xgwrap{border:1px solid var(--line);border-radius:12px;background:#fbfcfe;padding:8px}
+.xg{display:grid;grid-template-columns:24px repeat(var(--xgcols,10),minmax(0,1fr));gap:3px;
+  touch-action:none;-webkit-user-select:none;user-select:none}
+.xg-corner{min-height:16px}
+.xg-ch,.xg-rh{display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;
+  color:#94a3b8;background:#f1f5f9;border-radius:5px;min-height:16px;font-variant-numeric:tabular-nums;
+  line-height:1;padding:0}
+.xg-cell{min-height:31px;border-radius:5px;border:1px solid #e2e8f0;background:#fff;touch-action:none;
+  padding:0;transition:background .05s ease}
+.xg-cell.on{background:#dbeafe;border-color:#93c5fd}
+.xg-cell.gap{background:#f8fafc;border-style:dashed;border-color:#eef2f7}
+.xg-cell.on.gap{border-style:solid}
+.xg-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.xg-modes button{min-height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;
+  font-size:12px;font-weight:900;color:#334155;display:flex;align-items:center;justify-content:center;gap:5px}
+.xg-modes button.on{border-color:#2563eb;background:#eff6ff;color:#1d4ed8;box-shadow:inset 0 0 0 1px #bfdbfe}
+.xg-modes button small{font-size:10px;font-weight:800;color:#94a3b8}
+.xg-modes button.on small{color:#60a5fa}
+@media (max-width:430px){
+  .xgwrap{margin-left:-10px;margin-right:-10px;padding:7px}
+  .xg{gap:2px;grid-template-columns:20px repeat(var(--xgcols,10),minmax(0,1fr))}
+  .xg-cell{min-height:29px;border-radius:4px}
+}
+.xg-info{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:10px;padding:9px 11px;
+  border-radius:11px;background:#0f172a;color:#fff}
+.xg-info b{font-size:15.5px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.xg-info span{font-size:11.5px;font-weight:800;color:#cbd5e1;font-variant-numeric:tabular-nums}
+.xg-presets{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.xg-presets button{font-size:11px;font-weight:900;padding:6px 9px;border-radius:8px;background:#fff;
+  border:1px solid var(--line);color:#334155;font-variant-numeric:tabular-nums}
+.xg-presets button.on{border-color:#2563eb;background:#eff6ff;color:#1d4ed8}
+.xg-tip{font-size:11.5px;color:#64748b;line-height:1.55;margin-top:8px}
+.xg-tip b{color:#334155;font-weight:800}
+/* ---------- 화면 돌림 막기 — 가로로 기울었을 때 잠깐 덮는 안내 ---------- */
+.rotguard{display:none}
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  .rotguard{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+    padding:18px;background:rgba(15,23,42,.94)}
+  body.rotignore .rotguard{display:none !important}
+}
+.rotguard .rg-in{max-width:330px;text-align:center;color:#fff}
+.rotguard .rg-ic{font-size:36px;line-height:1;margin-bottom:12px}
+.rotguard b{display:block;font-size:16.5px;font-weight:900;letter-spacing:-.02em}
+.rotguard p{margin:9px 0 15px;font-size:12px;line-height:1.65;color:#cbd5e1}
+.rotguard .btn{background:#fff;color:#0f172a;border-radius:10px;min-height:42px;padding:0 16px;font-size:12.5px;font-weight:900}
+@media print{.rotguard{display:none !important}}
+
 </style>
 </head>
 <body>
+
+<!-- 화면 돌림 막기 — 세로 고정이 안 되는 브라우저에서 가로로 기울면 잠깐 덮고 안내한다 -->
+<div class="rotguard" id="rotGuard" role="dialog" aria-label="세로 화면 안내">
+  <div class="rg-in">
+    <div class="rg-ic">🔄</div>
+    <b>화면을 세로로 돌려 주세요</b>
+    <p>가로로 기울면 배치가 깨져서 잠깐 덮어 두었습니다.<br>휴대폰을 세로로 세우면 바로 사라집니다.</p>
+    <button type="button" class="btn" data-act="rotIgnore">가로로 그냥 보기</button>
+  </div>
+</div>
 
 <!-- 🍪 아이콘 공용 그라데이션 — 탭바가 인쇄에서 숨겨져도 화면·인쇄 어디서나 같은 결로 칠해지도록 한 곳에 둔다 -->
 <svg class="ic-defs" aria-hidden="true" focusable="false" width="0" height="0"><defs>
@@ -1447,6 +1602,7 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       <span class="roletag" id="roleTag"></span>
       <button class="reqchip hidden" id="reqChip" data-act="summaryOpen" aria-label="확인할 요청 보기" title="확인할 요청 보기">📋<b id="reqChipN"></b></button>
       <button class="syncbtn" id="btnSync" data-act="saveSync" aria-label="저장하고 동기화" title="지금 바로 저장하고 서버와 동기화합니다"><span class="ss-dot" aria-hidden="true"></span><span class="ss-tx">저장·동기화</span></button>
+      <button class="refbtn" id="btnRefresh" data-act="refreshAll" aria-label="서버에서 최신 재고와 초기 기준 다시 받기" title="서버의 최신 재고(state)와 초기 데이터 기준(getBaseline)을 함께 다시 받아 옵니다"><span class="rf-ic" aria-hidden="true">🔄</span><span class="rf-tx">최신화</span></button>
       <button class="updbtn" id="btnUpdate" data-act="updateOpen" aria-label="업데이트 정보" title="업데이트 정보 (날짜별 바뀐 내용)"><span class="ub-ic">📢</span><span class="ub-tx">업데이트</span><b class="ub-n"></b></button>
       <button class="iconbtn iconbtn-sm" id="btnPrint" data-act="print" aria-label="인쇄" title="인쇄 (A4 가로 1장)">🖨️</button>
       <button class="iconbtn iconbtn-sm" data-act="lock" aria-label="잠그기" title="잠그기">🔒</button>
@@ -1499,8 +1655,8 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       <div class="legend">
         <span><i style="background:#fff;border:1px solid #cbd5e1"></i>모나카(흰색) · 3P</span>
         <span><i style="background:#e2e8f0;border:1px solid #94a3b8"></i>모나카 · 이커머스</span>
-        <span><i style="background:#e2e8f0;border:1px solid #64748b"></i>찹쌀(검정) · 3P</span>
-        <span><i style="background:#334155;border:1px solid #0f172a"></i>찹쌀 · 이커머스</span>
+        <span><i style="background:#475569;border:1px solid #1e293b"></i>찹쌀(검정) · 3P</span>
+        <span><i style="background:#0f172a;border:1px solid #020617"></i>찹쌀 · 이커머스</span>
         <span><i style="background:#eff6ff;border:1px solid #93c5fd"></i>초코(파랑) · 3P</span>
         <span><i style="background:#dbeafe;border:1px solid #3b82f6"></i>초코 · 이커머스</span>
         <span><i style="background:#f0fdf4;border:1px solid #86efac"></i>라이트(연두) · 3P</span>
@@ -1661,6 +1817,9 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
      ========================================================= */
   var VERSION = 2;
   var STORE_KEY = 'tgd_freezer_v2';      /* v2: 라인명·자리 ID·구역 구조 변경 → 이전 테스트 데이터와 분리 */
+  var BASELINE_KEY = 'tgd_freezer_baseline';   /* 마지막 백업 시점의 상태 — [초기 데이터로 되돌리기]의 기준(localStorage · 서버가 있으면 서버 기준을 같이 씀) */
+  var BASELINE_OFF_KEY = 'tgd_freezer_baseline_cleared';   /* [기준 지우기]를 누른 시각 — 이보다 오래된 서버 기준을 다시 받아 오지 않게 */
+  var BASELINE_SERVER_MAX = 48000;   /* Code.gs가 기준 스냅샷을 받는 한도(자) — 넘으면 서버에 보내지 않는다 */
   var UISTORE_KEY = 'tgd_freezer_ui_v2';
   var PALLET_BOXES = 54;
 
@@ -3653,13 +3812,14 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
      3-C. 🍪 모나카과자 (세척실 · 믹스보관실 · 과자제조실)
      - 품목마다 1박스 입수가 다르다(모나카·초코·라이트 330개 · 찹쌀모나카 448개)
        → 박스↔개 환산은 언제나 그 품목의 eaPerBox 로 한다(로트에 eaPerBox를 남긴다)
-     - 1 바퀴달린 렉 = 12박스 — 렉에 담기는 개수는 그 품목의 1박스 입수에 따른다
+     - 1 바퀴달린 렉 = 12박스가 기준 — 렉에 담기는 개수는 그 품목의 1박스 입수에 따른다
+       (12박스는 채우는 기준일 뿐 한도가 아니다 — 13박스처럼 한 박스 더 얹어도 된다)
      - state.wafer 안에만 들어간다(냉동실 slots·전병과 완전히 분리 → 집계·배치도에 섞이지 않음)
      - 세척실은 ‘줄’마다 렉이 서는 자리(lanes=[4,5,5,5,5,5,4]) — 줄/렉 수는 언제든 수정할 수 있다
      ========================================================= */
   var WAFER_PURPOSE = 'wafer';
   var WAFER_EA_PER_BOX = 330;                               /* 기본값 · 기타 직접 입력 품목 */
-  var WAFER_RACK_BOXES = 12;
+  var WAFER_RACK_BOXES = 12;                                 /* 1렉 기준 박스 수 — 한도가 아니라 채우는 기준 */
   var WAFER_RACK_EA = WAFER_EA_PER_BOX * WAFER_RACK_BOXES;   /* 3,960 (330개/박스 기준) */
   var WAFER_LANE_DEFAULT = [4, 5, 5, 5, 5, 5, 4];
   var WAFER_LANE_PRESETS = [
@@ -3695,6 +3855,7 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     if (!w.racks || typeof w.racks !== 'object' || Array.isArray(w.racks)) w.racks = {};
     if (!w.seq || typeof w.seq !== 'object') w.seq = {};
     if (!w.eapb || typeof w.eapb !== 'object' || Array.isArray(w.eapb)) w.eapb = {};   /* 기타 품목의 1박스 입수 */
+    if (!w.grids || typeof w.grids !== 'object' || Array.isArray(w.grids)) w.grids = {};  /* 위치별 표(줄 × 칸) 크기 */
     if (w.seq.rack == null) w.seq.rack = 0;
     if (w.seq.lot == null) w.seq.lot = 0;
     /* 세척실 — 줄 수만큼 렉 자리를 만든다(이미 있는 자리는 그대로) */
@@ -3717,6 +3878,9 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       if (!Array.isArray(sl.lots)) sl.lots = [];
       if (sl.note == null) sl.note = '';
       if (sl.ord == null) sl.ord = 0;
+      /* 표(줄 × 칸)로 세운 렉 — 없으면 0(예전 렉) */
+      sl.row = Math.max(0, Math.round(num(sl.row) || 0));
+      sl.col = Math.max(0, Math.round(num(sl.col) || 0));
       sl.lots.forEach(function (l) {
         if (!l) return;
         if (!(num(l.eaPerBox) > 0)) l.eaPerBox = waferEaPerBox(l.item, w);
@@ -3779,6 +3943,8 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
   function waferSlotLabel(w, slot) {
     if (!slot) return '';
     if (slot.loc === 'wash') return slot.lane + '줄 ' + slot.idx + '렉';
+    var r = Math.round(num(slot.row)), c = Math.round(num(slot.col));
+    if (r > 0 && c > 0) return r + '줄 ' + c + '칸';
     return (num(slot.ord) || 1) + '렉';
   }
   function waferSlotFullLabel(w, slot) {
@@ -3793,7 +3959,7 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     var c = w && w.eapb ? num(w.eapb[String(item || '')]) : 0;
     return c > 0 ? c : WAFER_EA_PER_BOX;
   }
-  /** 이 렉에 담기는 최대 개수 — 12박스 × 그 품목의 1박스 입수 */
+  /** 이 렉에 담기는 기준 개수 — 12박스 × 그 품목의 1박스 입수 (넘어도 막지 않는다) */
   function waferRackEa(ea) { return WAFER_RACK_BOXES * (num(ea) > 0 ? num(ea) : WAFER_EA_PER_BOX); }
   /** 로트의 1박스 입수 — 저장된 값 우선, 없으면 품목 기준 */
   function waferLotEa(lot) {
@@ -3820,14 +3986,14 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     for (var i = 1; i < lots.length; i++) if (waferLotEa(lots[i]) !== e) return 0;
     return e;
   }
-  /** 렉에 쓰는 박스 수 — 품목마다 1박스 입수가 달라도 함께 셀 수 있다(12박스가 한 렉) */
+  /** 렉에 쓰는 박스 수 — 품목마다 1박스 입수가 달라도 함께 셀 수 있다(12박스가 한 렉의 기준) */
   function waferSlotUsedBoxes(slot) {
     return ((slot && slot.lots) || []).reduce(function (a, l) {
       var e = waferLotEa(l);
       return a + (waferLotPieces(l) / (e > 0 ? e : WAFER_EA_PER_BOX));
     }, 0);
   }
-  /** 이 렉에 더 들어갈 수 있는 개수(품목 기준) */
+  /** 이 렉에 12박스 기준으로 더 들어갈 수 있는 개수 (0이면 기준만큼은 찼다 — 더 얹는 것은 막지 않는다) */
   function waferSlotRoom(slot, ea) {
     var room = WAFER_RACK_BOXES - waferSlotUsedBoxes(slot);
     return room > 0 ? room * (num(ea) > 0 ? num(ea) : WAFER_EA_PER_BOX) : 0;
@@ -3925,8 +4091,197 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
   function waferNextLotId(w) { w.seq.lot = (num(w.seq.lot) || 0) + 1; return 'WL' + String(w.seq.lot).padStart(3, '0'); }
   function waferNextRackKey(w) { w.seq.rack = (num(w.seq.rack) || 0) + 1; return 'wr' + String(w.seq.rack).padStart(3, '0'); }
 
-  /** 입고 계획 — 고른 자리부터 같은 위치의 다음 렉으로 넘치며 채운다 (렉 = 12박스)
-      mix: false 이면 잔량 렉에 합치지 않고 빈 렉만 쓴다(렉을 직접 고른 경우는 그대로). */
+  /* ---------- 표(줄 × 칸)로 세운 렉 — 엑셀 표 그리기 ----------
+     믹스보관실·과자제조실·기타 위치의 렉은 row/col 을 가지면 화면에 엑셀 표처럼
+     줄 머리(1줄·2줄…)와 칸으로 그려진다. row/col 이 없는 예전 렉은 아래에 그대로 모아 둔다.
+     표는 꽉 찬 사각형이 아니라 ‘그린 칸’만 남는다 — 그린 모양(ㄱ자·사이 통로 등)이 화면에 그대로 산다. */
+  var WAFER_GRID_MAX_R = 10;     /* 표 그리기 판 — 줄 */
+  var WAFER_GRID_MAX_C = 10;     /* 표 그리기 판 — 칸 */
+  var WAFER_LOC_RACK_MAX = 150;  /* 한 위치에 세울 수 있는 렉 수 상한 */
+
+  /** 저장된 표 모양 — { rows, cols, cells:{'r-c':1}, count }
+      cells 가 있으면 그 칸만, 예전처럼 {rows, cols} 만 있으면 꽉 찬 사각형으로 본다. */
+  function waferGridShape(w, locKey) {
+    var g = (w && w.grids && w.grids[locKey]) || null;
+    if (!g) return null;
+    var rows = Math.max(0, Math.round(num(g.rows))), cols = Math.max(0, Math.round(num(g.cols)));
+    var set = {}, n = 0;
+    var listed = Array.isArray(g.cells);
+    if (listed) {
+      g.cells.forEach(function (p) {
+        var r = 0, c = 0;
+        if (Array.isArray(p)) { r = Math.round(num(p[0])); c = Math.round(num(p[1])); }
+        else if (p && typeof p === 'object') { r = Math.round(num(p.r)); c = Math.round(num(p.c)); }
+        else if (typeof p === 'string') { var m = p.split('-'); r = Math.round(num(m[0])); c = Math.round(num(m[1])); }
+        if (r > 0 && c > 0 && r <= WAFER_GRID_MAX_R && c <= WAFER_GRID_MAX_C && !set[r + '-' + c]) { set[r + '-' + c] = 1; n++; }
+      });
+    }
+    /* 예전 표(칸 목록 없이 크기만) — 그 크기만큼 꽉 찬 사각형 */
+    if (!n && !listed) {
+      for (var r2 = 1; r2 <= Math.min(rows, WAFER_GRID_MAX_R); r2++) {
+        for (var c2 = 1; c2 <= Math.min(cols, WAFER_GRID_MAX_C); c2++) { set[r2 + '-' + c2] = 1; n++; }
+      }
+    }
+    if (!n) return null;
+    return { rows: rows, cols: cols, cells: set, count: n };
+  }
+
+  /** 한 위치의 렉 배치 — 줄·칸에 놓인 렉(map)과 예전처럼 놓인 렉(loose)
+      표 모양은 한 번 그린 뒤 기억한다(빈 렉을 지워도 그린 모양이 유지된다) */
+  function waferLocLayout(w, locKey) {
+    var list = waferDynSlots(w, locKey);
+    var pos = [], loose = [], rows = 0, cols = 0, map = {};
+    list.forEach(function (sl) {
+      var r = Math.round(num(sl.row)), c = Math.round(num(sl.col));
+      if (r > 0 && c > 0) {
+        pos.push(sl); map[r + '-' + c] = sl;
+        if (r > rows) rows = r;
+        if (c > cols) cols = c;
+      } else loose.push(sl);
+    });
+    var shape = waferGridShape(w, locKey);
+    var drawn = shape ? shape.cells : null;
+    var gRows = shape ? shape.rows : 0, gCols = shape ? shape.cols : 0;
+    /* 렉이 서 있는 칸은 언제나 보인다 — 그린 모양에서 지워졌어도 사라지지 않게 */
+    if (drawn) {
+      Object.keys(map).forEach(function (k) { drawn[k] = 1; });
+      Object.keys(drawn).forEach(function (k) {
+        var p = k.split('-'), r3 = num(p[0]), c3 = num(p[1]);
+        if (r3 > gRows) gRows = r3;
+        if (c3 > gCols) gCols = c3;
+      });
+    } else if (pos.length) {
+      /* 칸 목록 없이 줄·칸만 있는 예전 자료 — 그 크기만큼 꽉 찬 사각형 */
+      drawn = {};
+      for (var r4 = 1; r4 <= rows; r4++) {
+        for (var c4 = 1; c4 <= cols; c4++) drawn[r4 + '-' + c4] = 1;
+      }
+    }
+    if (gRows > rows) rows = gRows;
+    if (gCols > cols) cols = gCols;
+    return {
+      list: list, pos: pos, loose: loose, rows: rows, cols: cols, map: map,
+      drawn: drawn, drawnCount: drawn ? Object.keys(drawn).length : 0,
+      hasPos: pos.length > 0, gridRows: gRows, gridCols: gCols
+    };
+  }
+  /** 이 칸이 그린 칸인가 — 칸 목록이 없으면(예전) 모두 그린 칸으로 본다 */
+  function waferCellDrawn(lay, r, c) {
+    if (!lay || !lay.drawn) return true;
+    return !!lay.drawn[r + '-' + c];
+  }
+  /** 표에 빈 자리 — 그린 칸 중 왼쪽 위부터. 그린 빈 칸이 없으면 null */
+  function waferNextFreePos(lay) {
+    if (!lay || !lay.drawn) return null;
+    var rows = Math.max(1, lay.rows), cols = Math.max(1, lay.cols);
+    for (var r = 1; r <= rows; r++) {
+      for (var c = 1; c <= cols; c++) {
+        if (lay.drawn[r + '-' + c] && !lay.map[r + '-' + c]) return { row: r, col: c };
+      }
+    }
+    return null;
+  }
+  /** 그린 칸 목록 → [[r,c],…] (정렬·중복 제거) */
+  function waferCellList(cells) {
+    var set = {}, out = [];
+    (cells || []).forEach(function (p) {
+      var r = 0, c = 0;
+      if (Array.isArray(p)) { r = Math.round(num(p[0])); c = Math.round(num(p[1])); }
+      else if (p && typeof p === 'object') { r = Math.round(num(p.r)); c = Math.round(num(p.c)); }
+      if (!(r > 0 && c > 0) || r > WAFER_GRID_MAX_R || c > WAFER_GRID_MAX_C) return;
+      if (set[r + '-' + c]) return;
+      set[r + '-' + c] = 1; out.push([r, c]);
+    });
+    out.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    return out;
+  }
+  /** 표 그리기로 렉 세우기 — 그린 칸만큼 렉을 만들고(이미 있는 칸은 그대로),
+      위치의 렉 수와 무관하게 같은 자리를 두 번 만들지 않는다.
+      그린 모양(칸 목록)은 state.wafer.grids[위치] 에 그대로 남긴다. */
+  function waferAddRacksGrid(s, locKey, cellsIn) {
+    if (!can('waferEdit')) return { ok: false, error: '모나카과자 수정 권한이 없습니다.' };
+    var w = waferW(s);
+    var def = waferLocDef(w, locKey);
+    if (!def || def.key !== locKey) return { ok: false, error: '위치를 찾을 수 없습니다.' };
+    if (locKey === 'wash') return { ok: false, error: '세척실은 [줄/렉 수 편집]에서 줄을 맞춥니다.' };
+    var cells = waferCellList(cellsIn);
+    var lay = waferLocLayout(w, locKey);
+    if (!cells.length && !lay.hasPos) {
+      if (w.grids) delete w.grids[locKey];
+      touch(s);
+      return { ok: true, cleared: true, loc: locKey, name: def.name, cells: 0, made: 0, reused: 0, had: 0, rows: 0, cols: 0 };
+    }
+    var had = 0, todo = [];
+    cells.forEach(function (p) {
+      if (lay.map[p[0] + '-' + p[1]]) had++;
+      else todo.push(p);
+    });
+    if (lay.list.length + todo.length > WAFER_LOC_RACK_MAX) {
+      return { ok: false, error: def.name + '에는 ' + WAFER_LOC_RACK_MAX + '렉까지만 세울 수 있습니다.' };
+    }
+    /* 이미 서 있던 렉(줄·칸 없이 세운 렉)은 새로 만들지 않고 그린 칸에 먼저 놓는다 */
+    var loose = lay.loose.slice();
+    var reused = 0, made = 0;
+    todo.forEach(function (p) {
+      if (loose.length) {
+        var rl = loose.shift();
+        rl.row = p[0]; rl.col = p[1];
+        lay.map[p[0] + '-' + p[1]] = rl;
+        reused++;
+        return;
+      }
+      var key = waferNextRackKey(w);
+      var maxOrd = waferDynSlots(w, locKey).reduce(function (a, sl) { return Math.max(a, num(sl.ord) || 0); }, 0);
+      w.racks[key] = { key: key, loc: locKey, lane: 0, idx: 0, ord: maxOrd + 1, row: p[0], col: p[1], note: '', lots: [] };
+      lay.map[p[0] + '-' + p[1]] = w.racks[key];
+      made++;
+    });
+    /* 그린 모양을 저장한다 — 이번에 그린 칸 + 이미 렉이 서 있는 칸 (빈 렉을 지워도 모양이 남는다) */
+    if (!w.grids) w.grids = {};
+    var shape = {};
+    cells.forEach(function (p) { shape[p[0] + '-' + p[1]] = 1; });
+    waferDynSlots(w, locKey).forEach(function (sl) {
+      var r = Math.round(num(sl.row)), c = Math.round(num(sl.col));
+      if (r > 0 && c > 0) shape[r + '-' + c] = 1;
+    });
+    var outCells = waferCellList(Object.keys(shape).map(function (k) { return k.split('-'); }));
+    var maxR = 0, maxC = 0;
+    outCells.forEach(function (p) { if (p[0] > maxR) maxR = p[0]; if (p[1] > maxC) maxC = p[1]; });
+    if (!outCells.length) delete w.grids[locKey];
+    else w.grids[locKey] = { rows: maxR, cols: maxC, cells: outCells };
+    touch(s);
+    return { ok: true, loc: locKey, name: def.name, rows: maxR, cols: maxC, cells: outCells.length,
+      made: made, reused: reused, had: had };
+  }
+  /** 표의 빈 칸을 눌러 그 자리에만 렉 하나 세우기 */
+  function waferAddRackAt(s, locKey, row, col) {
+    if (!can('waferEdit')) return { ok: false, error: '모나카과자 수정 권한이 없습니다.' };
+    var w = waferW(s);
+    var def = waferLocDef(w, locKey);
+    if (!def || def.key !== locKey) return { ok: false, error: '위치를 찾을 수 없습니다.' };
+    var lay = waferLocLayout(w, locKey);
+    var r = Math.round(num(row)), c = Math.round(num(col));
+    if (!(r > 0 && c > 0)) return { ok: false, error: '자리를 찾을 수 없습니다.' };
+    if (lay.map[r + '-' + c]) return { ok: false, error: '그 자리에는 이미 렉이 있습니다.' };
+    if (lay.list.length >= WAFER_LOC_RACK_MAX) return { ok: false, error: def.name + '에는 ' + WAFER_LOC_RACK_MAX + '렉까지만 세울 수 있습니다.' };
+    var key = waferNextRackKey(w);
+    var maxOrd = waferDynSlots(w, locKey).reduce(function (a, sl) { return Math.max(a, num(sl.ord) || 0); }, 0);
+    w.racks[key] = { key: key, loc: locKey, lane: 0, idx: 0, ord: maxOrd + 1, row: r, col: c, note: '', lots: [] };
+    /* 표에 이 칸이 없던 자료라면 칸을 더해 둔다 — 세운 렉이 표 모양에서 빠지지 않게 */
+    if (w.grids && w.grids[locKey] && lay.drawn && !lay.drawn[r + '-' + c]) {
+      var g2 = w.grids[locKey];
+      var lst = waferCellList((Array.isArray(g2.cells) ? g2.cells : Object.keys(lay.drawn).map(function (k) { return k.split('-'); })).concat([[r, c]]));
+      var mr = 0, mc = 0;
+      lst.forEach(function (p) { if (p[0] > mr) mr = p[0]; if (p[1] > mc) mc = p[1]; });
+      w.grids[locKey] = { rows: mr, cols: mc, cells: lst };
+    }
+    touch(s);
+    return { ok: true, label: waferSlotFullLabel(w, w.racks[key]) };
+  }
+
+  /** 입고 계획 — 고른 자리부터 같은 위치의 다음 렉으로 넘치며 채운다 (한 렉 12박스가 기준)
+      mix: false 이면 잔량 렉에 합치지 않고 빈 렉만 쓴다(렉을 직접 고른 경우는 그대로).
+      12박스는 넘기지 않을 뿐 막지 않는다 — 렉이 다 차면 남은 수량을 마지막 렉에 그대로 얹는다(13박스도 된다). */
   function waferPlanAdd(w, o) {
     o = o || {};
     var ea = num(o.eaPerBox) > 0 ? num(o.eaPerBox) : waferEaPerBox(o.item, w);
@@ -3940,6 +4295,8 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       if (at > 0) cands = base.slice(at);
       if (at >= 0) explicit = true;
     }
+    /* 렉을 직접 고른 경우 — 넣을 렉을 그 렉 하나로 본다(12박스를 넘어도 그 렉에 그대로 얹는다) */
+    if (explicit) cands = base.slice(at, at + 1);
     /* 잔량 렉에 합치지 않기 — 빈 렉만 고른다 */
     if (o.mix === false && !explicit) {
       cands = cands.filter(function (sl) { return waferSlotEmpty(sl); });
@@ -3960,6 +4317,19 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
         mixed: !waferSlotEmpty(sl), before: waferSlotUsedBoxes(sl) });
       left -= take;
     });
+    /* 12박스로 꽉 찬 렉뿐이라도 자리가 없다고 막지 않는다 — 남은 수량은 고른 렉(또는 마지막 렉)에 더 얹는다 */
+    if (left > 0 && (o.key || cands.length)) {
+      var ovKey = (o.key && w.racks[o.key]) ? o.key : (allocs.length ? allocs[allocs.length - 1].key : cands[cands.length - 1].key);
+      var ov = null;
+      allocs.forEach(function (a) { if (a.key === ovKey) ov = a; });
+      if (ov) {
+        ov.pieces += left; ov.over = true;
+      } else if (w.racks[ovKey]) {
+        allocs.push({ key: ovKey, label: waferSlotFullLabel(w, w.racks[ovKey]), pieces: left,
+          mixed: !waferSlotEmpty(w.racks[ovKey]), before: waferSlotUsedBoxes(w.racks[ovKey]), over: true });
+      }
+      left = 0;
+    }
     return { ok: left <= 0, need: need, allocs: allocs, left: left, eaPerBox: ea,
       boxes: Math.floor(need / ea), ea: need % ea, mixCands: mixCands };
   }
@@ -4217,7 +4587,6 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     if (!from || !to) return { ok: false, error: '렉을 찾을 수 없습니다.' };
     if (from.key === to.key) return { ok: false, error: '같은 자리입니다.' };
     if (!waferSlotEmpty(to)) return { ok: false, error: '옮길 자리에 이미 과자가 있습니다.' };
-    if (waferSlotUsedBoxes(from) > WAFER_RACK_BOXES + 0.000001) return { ok: false, error: '한 렉(12박스)보다 많아 옮길 수 없습니다.' };
     to.lots = (to.lots || []).concat(from.lots || []);
     to.note = to.note || from.note || '';
     from.lots = [];
@@ -4226,11 +4595,70 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     return { ok: true, to: waferSlotFullLabel(w, to), from: waferSlotFullLabel(w, from) };
   }
 
+  /** 렉 하나를 다른 렉 자리로 끌어다 놓기 — 빈 자리면 옮기고, 과자가 있으면 혼합으로 그대로 합친다
+      (12박스는 기준일 뿐 — 13박스처럼 조금 더 얹어도 막지 않는다) */
+  function waferDragMove(s, fromKey, toKey) {
+    if (!can('waferEdit')) return { ok: false, error: '모나카과자 수정 권한이 없습니다.' };
+    var w = waferW(s);
+    var from = w.racks[fromKey], to = w.racks[toKey];
+    if (!from || !to) return { ok: false, error: '렉을 찾을 수 없습니다.' };
+    if (from.key === to.key) return { ok: false, error: '같은 자리입니다.' };
+    if (waferSlotEmpty(from)) return { ok: false, error: '빈 렉에는 옮길 과자가 없습니다.' };
+    var mixed = !waferSlotEmpty(to);
+    var fromLabel = waferSlotFullLabel(w, from), toLabel = waferSlotFullLabel(w, to);
+    to.lots = (to.lots || []).concat(from.lots || []);
+    to.note = to.note || from.note || '';
+    from.lots = [];
+    from.note = '';
+    touch(s);
+    return { ok: true, from: fromLabel, to: toLabel, mixed: mixed, lots: (to.lots || []).length };
+  }
+
+  /** 표의 특정 칸으로 렉 옮기기 — 같은 위치면 그 칸으로 옮겨 놓고,
+      다른 위치면 그 칸에 렉을 세워 과자를 옮긴다 */
+  function waferMoveRackToPos(s, fromKey, locKey, row, col) {
+    if (!can('waferEdit')) return { ok: false, error: '모나카과자 수정 권한이 없습니다.' };
+    var w = waferW(s);
+    var from = w.racks[fromKey];
+    if (!from) return { ok: false, error: '렉을 찾을 수 없습니다.' };
+    var def = waferLocDef(w, locKey);
+    if (!def || def.key !== locKey) return { ok: false, error: '위치를 찾을 수 없습니다.' };
+    var r = Math.round(num(row)), c = Math.round(num(col));
+    if (!(r > 0 && c > 0)) return { ok: false, error: '칸을 찾을 수 없습니다.' };
+    var lay = waferLocLayout(w, locKey);
+    if (lay.map[r + '-' + c] && lay.map[r + '-' + c].key !== fromKey) {
+      return { ok: false, error: r + '줄 ' + c + '칸에는 이미 렉이 있습니다.' };
+    }
+    if (from.loc === locKey) {
+      from.row = r; from.col = c;
+      touch(s);
+      return { ok: true, moved: waferSlotFullLabel(w, from), same: true };
+    }
+    if (waferSlotEmpty(from)) return { ok: false, error: '빈 렉에는 옮길 과자가 없습니다.' };
+    if (lay.list.length >= WAFER_LOC_RACK_MAX) return { ok: false, error: def.name + '에는 ' + WAFER_LOC_RACK_MAX + '렉까지만 세울 수 있습니다.' };
+    var key = waferNextRackKey(w);
+    var maxOrd = waferDynSlots(w, locKey).reduce(function (a, sl) { return Math.max(a, num(sl.ord) || 0); }, 0);
+    var slot = { key: key, loc: locKey, lane: 0, idx: 0, ord: maxOrd + 1, row: r, col: c, note: '', lots: [] };
+    slot.lots = (from.lots || []).slice();
+    slot.note = from.note || '';
+    var fromLabel = waferSlotFullLabel(w, from);
+    from.lots = [];
+    from.note = '';
+    w.racks[key] = slot;
+    touch(s);
+    return { ok: true, from: fromLabel, moved: waferSlotFullLabel(w, slot) };
+  }
+
   /** 동적 위치(믹스·과자제조·기타)에 빈 렉 자리 하나 만들기 — 권한 검사 없음(내부용) */
   function waferNewDynRack(w, locKey) {
     var key = waferNextRackKey(w);
     var maxOrd = waferDynSlots(w, locKey).reduce(function (a, sl) { return Math.max(a, num(sl.ord) || 0); }, 0);
-    w.racks[key] = { key: key, loc: locKey, lane: 0, idx: 0, ord: maxOrd + 1, note: '', lots: [] };
+    var slot = { key: key, loc: locKey, lane: 0, idx: 0, ord: maxOrd + 1, note: '', lots: [] };
+    /* 이 위치에 그린 표가 있으면 그린 빈 칸에 들어간다(칸이 다 찼으면 표 밖 렉으로 둔다) */
+    var lay = waferLocLayout(w, locKey);
+    var p = waferNextFreePos(lay);
+    if (p) { slot.row = p.row; slot.col = p.col; }
+    w.racks[key] = slot;
     return w.racks[key];
   }
 
@@ -4602,7 +5030,15 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     } catch (e) { return null; }
   }
   function saveUi() {
-    try { localStorage.setItem(UISTORE_KEY, JSON.stringify({ density: ui.density, tab: ui.tab })); } catch (e) {}
+    try {
+      localStorage.setItem(UISTORE_KEY, JSON.stringify({
+        density: ui.density, tab: ui.tab,
+        wfFold: ui.wfFold || {},
+        wfZoom: ui.wfZoom || {},
+        wfFav: (ui.wfFav || []).slice(),
+        sbShipOpen: (ui.sbShipOpen === false ? false : true), sbMixOpen: (ui.sbMixOpen === null ? null : !!ui.sbMixOpen)
+      }));
+    } catch (e) {}
   }
   function loadUi() {
     try {
@@ -4611,6 +5047,19 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       var u = JSON.parse(raw);
       if (u && u.density) ui.density = u.density;
       if (u && u.tab) ui.tab = u.tab;
+      if (u && u.wfFold && typeof u.wfFold === 'object') {
+        ui.wfFold = {};
+        Object.keys(u.wfFold).forEach(function (k) { if (u.wfFold[k]) ui.wfFold[k] = 1; });
+      }
+      if (u && u.wfZoom && typeof u.wfZoom === 'object') {
+        ui.wfZoom = {};
+        Object.keys(u.wfZoom).forEach(function (k) { if (u.wfZoom[k]) ui.wfZoom[k] = 1; });
+      }
+      if (u && Array.isArray(u.wfFav)) {
+        ui.wfFav = u.wfFav.map(function (k) { return String(k || ''); }).filter(function (k) { return !!k; });
+      }
+      if (u && u.sbShipOpen === false) ui.sbShipOpen = false;
+      if (u && u.sbMixOpen !== undefined && u.sbMixOpen !== null) ui.sbMixOpen = !!u.sbMixOpen;
     } catch (e) {}
   }
 
@@ -6065,6 +6514,8 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       renderAll();
     }
     var started = syncStart();
+    /* 📌 서버에 기준 저장(saveBaseline)이 있으면 들어올 때 한 번 조용히 서버 기준을 맞춘다 */
+    baselineSyncMaybe();
     if (boot.serverFirst) {
       started.then(finishBoot).catch(function () { finishBoot(null); });
     }
@@ -6134,6 +6585,7 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
   function lockApp(silent, msg) {
     locked = true;
     SUMMARY.dismissedIds = {};    /* 다음 로그인에는 다시 안내한다 */
+    ui.baselineSync.tried = false;   /* 다음 로그인에 서버 초기 기준을 다시 확인한다 */
     stopSyncTimer();
     stopPendingTimer();
     pendingCred = null;
@@ -6454,6 +6906,10 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     rptDate: todayStr(),          /* 📋 일일 재고표 — 마지막으로 본 날짜 */
     prevMonth: '', prevData: null, prevBusy: false, backupMonths: null, backupCurrentMonth: '', backupLoading: false,   /* 월간 백업 · 과거 기록 보기 */
     wfItem: '', wfOutMemo: '',     /* 🍪 모나카과자 탭: 품목 필터 */
+    wfFold: {},                    /* 🍪 모나카과자 방 접기 — { wash:1, mix:1, … } 값이 있으면 접힘(물건이 있어도 접힌다) */
+    wfZoom: {},                    /* 🍪 한눈에 보기(축소) — { wash:1, mix:1, … } 값이 있으면 그 방을 카드 폭에 맞춰 줄여 보여 준다 */
+    wfFav: [],                     /* 🍪 즐겨찾기 위치 고정 — 방 키 배열(넣은 순서대로 모나카과자 목록 맨 위에 선다) */
+    baselineSync: { state: '', at: '', msg: '', busy: false, tried: false },   /* 📌 초기 데이터 기준 서버 연동 상태 */
     wfSel: { on: false, keys: {} }, /* 🍪 여러 렉 선택 모드 — 고른 렉 키 */
     confirmWClear: '',
     syncBusy: false,               /* 수동 [저장·동기화] 진행 중 */
@@ -7225,10 +7681,10 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     h += waferQuickCard(w, t);
     h += waferSelBarHTML();
     h += '<div class="' + ((ui.wfSel && ui.wfSel.on) ? 'wfsel' : '') + '">';
-    h += waferWashCard(w);
-    h += waferDynCard(w, 'mix');
-    h += waferDynCard(w, 'mak');
-    (w.locs || []).forEach(function (l) { h += waferDynCard(w, l.key); });
+    /* 방 순서 — 즐겨찾기한 방이 먼저, 나머지는 기본 순서(세척실 · 믹스보관실 · 과자제조실 · 기타) */
+    waferRoomOrder(w).forEach(function (k) {
+      h += (k === 'wash') ? waferWashCard(w) : waferDynCard(w, k);
+    });
     if (can('waferEdit')) {
       h += '<button class="btn btn-block btn-soft" data-act="wLocAdd" style="margin-top:10px">＋ 기타 위치 직접 추가</button>';
     }
@@ -7237,6 +7693,18 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     h += (ui.wfSel && ui.wfSel.on) ? '<div style="height:112px"></div>' : '';
     h += '</div><div style="height:16px"></div>';
     el.innerHTML = h;
+    /* 표가 넓어 카드 안에서 옆으로 넘칠 때만 ‘옆으로 밀기’ 안내를 붙인다 */
+    var wraps = el.querySelectorAll('.wftbl-wrap');
+    for (var wi = 0; wi < wraps.length; wi++) {
+      var wr = wraps[wi];
+      if (wr.scrollWidth - wr.clientWidth > 4) {
+        var tip = document.createElement('div');
+        tip.className = 'wfhint wftbl-side';
+        tip.style.marginTop = '6px';
+        tip.innerHTML = '표가 넓습니다 — <b>옆으로 밀면</b> 오른쪽 칸까지 보입니다(칸 크기는 그대로).';
+        if (wr.parentNode) wr.parentNode.insertBefore(tip, wr.nextSibling);
+      }
+    }
   }
 
   function waferChipsHTML(t) {
@@ -7274,7 +7742,7 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     } else {
       h += '<div class="note">👀 <b>보기 전용</b> — 모나카과자 입고·소진·이동은 관리자가 <b>수정</b> 권한을 준 사람만 할 수 있습니다.</div>';
     }
-    h += '<div class="wfhint">1박스 <b>330개</b>(찹쌀 448) · 1렉 <b>12박스</b> · 잔량 렉에 합치면 <b>혼합</b> · <b>⚡ 날짜순 소진</b> · <b>☑ 여러 렉 이동</b></div>' +
+    h += '<div class="wfhint">1박스 <b>330개</b>(찹쌀 448) · 1렉 <b>12박스</b>(조금 더 얹어도 됨) · 잔량 렉에 합치면 <b>혼합</b> · <b>⚡ 날짜순 소진</b> · <b>☑ 여러 렉 이동</b></div>' +
       '</div></div>';
     return h;
   }
@@ -7313,16 +7781,62 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       '</div></div>';
   }
 
+  /** 🍪 방(세척실·믹스보관실·과자제조실·기타) 접기 — 물건이 있어도 언제든 접고 펼 수 있다 */
+  function waferFoldOn(locKey) { return !!(ui.wfFold && ui.wfFold[locKey]); }
+  function waferFoldBtn(locKey) {
+    var folded = waferFoldOn(locKey);
+    return '<button class="btn btn-sm wf-fold" data-act="wfFold" data-loc="' + esc(locKey) + '"' +
+      ' aria-expanded="' + (folded ? 'false' : 'true') + '"' +
+      ' title="' + (folded ? '이 방의 렉 칸을 펼칩니다' : '이 방의 렉 칸을 접어 둡니다(재고는 그대로)') + '">' +
+      (folded ? '펼치기 ▼' : '접기 ▲') + '</button>';
+  }
+
+  /** 🍪 한눈에 보기 — 방 하나(세척실 줄 · 최대 10×10 표)를 카드 폭에 맞춰 줄여 한 화면에 보여 준다 */
+  function waferZoomOn(locKey) { return !!(ui.wfZoom && ui.wfZoom[locKey]); }
+  function waferZoomBtn(locKey) {
+    var on = waferZoomOn(locKey);
+    return '<button class="btn btn-sm wf-zoom' + (on ? ' on' : '') + '" data-act="wfZoom" data-loc="' + esc(locKey) + '"' +
+      ' aria-pressed="' + (on ? 'true' : 'false') + '"' +
+      ' title="' + esc(on
+        ? '이 방을 원래 크기(옆으로 밀어 보기)로 돌립니다'
+        : '방 전체(최대 10×10)를 카드 폭에 맞춰 한눈에 봅니다. 렉을 누르면 그대로 열립니다') + '"' +
+      '>' + (on ? '원래 크기' : '한눈에 보기') + '</button>';
+  }
+
+  /** ★ 즐겨찾기 — 고정한 방은 모나카과자 목록 맨 위에 선다(localStorage에 기억) */
+  function waferFavOn(locKey) { return (ui.wfFav || []).indexOf(locKey) >= 0; }
+  function waferFavBtn(locKey, name) {
+    var on = waferFavOn(locKey);
+    name = name || '이 방';
+    return '<button class="btn btn-sm wf-fav' + (on ? ' on' : '') + '" data-act="wfFav" data-loc="' + esc(locKey) + '"' +
+      ' aria-pressed="' + (on ? 'true' : 'false') + '"' +
+      ' title="' + esc(on ? name + '을 즐겨찾기에서 빼 맨 위 고정을 풉니다' : name + '을 모나카과자 목록 맨 위에 고정합니다') + '"' +
+      ' aria-label="' + esc(name + ' 즐겨찾기 ' + (on ? '해제' : '고정')) + '">' + (on ? '★' : '☆') + '</button>';
+  }
+  /** 방 순서 — 즐겨찾기한 방이 먼저(넣은 순서대로), 나머지는 기본 순서 그대로 */
+  function waferRoomOrder(w) {
+    var all = waferLocKeys(w);
+    var fav = (ui.wfFav || []).filter(function (k) { return all.indexOf(k) >= 0; });
+    /* 지워진 기타 위치가 즐겨찾기에 남아 있으면 조용히 정리한다 */
+    if (fav.length !== (ui.wfFav || []).length) { ui.wfFav = fav; saveUi(); }
+    return fav.concat(all.filter(function (k) { return fav.indexOf(k) < 0; }));
+  }
+
   function waferWashCard(w) {
     var lanes = w.lanes || [];
     var slots = waferLocSlots(w, 'wash');
     var used = slots.filter(function (s) { return !waferSlotEmpty(s); }).length;
     var maxCnt = lanes.reduce(function (a, n) { return Math.max(a, num(n) || 0); }, 0);
-    var h = '<div class="card sec sbzone">' +
-      '<div class="card-h"><h2>🧼 세척실 <span class="badge gray">바퀴달린 렉</span></h2>' +
+    var zoom = waferZoomOn('wash');
+    var head = '<div class="card-h"><h2>🧼 세척실 <span class="badge gray">바퀴달린 렉</span></h2>' +
+      (waferFavOn('wash') ? '<span class="wf-favtag">★ 즐겨찾기</span>' : '') +
       '<span class="sp">' + used + '/' + slots.length + '렉</span>' +
-      '<button class="btn btn-sm" data-act="wLanes" style="margin-left:6px;white-space:nowrap"' + (can('waferEdit') ? '' : ' disabled') + '>줄/렉 수 편집</button></div>' +
-      '<div class="card-b">';
+      '<button class="btn btn-sm" data-act="wLanes" style="margin-left:6px;white-space:nowrap"' + (can('waferEdit') ? '' : ' disabled') + '>줄/렉 수 편집</button>' +
+      waferZoomBtn('wash') + waferFavBtn('wash', '세척실') + waferFoldBtn('wash') + '</div>';
+    if (waferFoldOn('wash')) {
+      return '<div class="card sec sbzone wfolded" data-wfloc="wash">' + head + '</div>';
+    }
+    var h = '<div class="card sec sbzone' + (zoom ? ' wfzoom' : '') + '" data-wfloc="wash">' + head + '<div class="card-b">';
     h += '<div class="wfwash-scroll"><div class="wflanes" style="grid-template-rows:auto repeat(' + Math.max(1, maxCnt) + ',auto)">';
     /* 왼쪽부터 마지막 줄(7줄) → 1줄, 한 줄 안은 위가 마지막 렉 → 1렉.
        렉이 모자란 줄은 빈 자리를 맨 아래에 두어 위쪽 렉 번호가 옆 줄과 가지런히 선다. */
@@ -7331,7 +7845,7 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       var list = waferLaneSlots(w, li + 1);
       var u = list.filter(function (s) { return !waferSlotEmpty(s); }).length;
       h += '<div class="wflane-h"><b>' + (li + 1) + '줄</b><span>' + u + '/' + cnt + '</span></div>';
-      for (var i = list.length - 1; i >= 0; i--) h += waferTile(w, list[i]);
+      for (var i = list.length - 1; i >= 0; i--) h += (zoom ? waferTileZoom(w, list[i]) : waferTile(w, list[i]));
       for (var g = cnt + 1; g <= maxCnt; g++) {
         h += '<div class="wfk-ghost" aria-hidden="true" title="' + (li + 1) + '줄은 ' + cnt + '렉이라 ' + g + '렉 자리가 없습니다"></div>';
       }
@@ -7342,22 +7856,70 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
 
   function waferDynCard(w, locKey) {
     var def = waferLocDef(w, locKey);
-    var list = waferDynSlots(w, locKey);
+    var lay = waferLocLayout(w, locKey);
+    var list = lay.list;
     var used = list.filter(function (s) { return !waferSlotEmpty(s); }).length;
     var emptyN = list.filter(function (s) { return waferSlotEmpty(s); }).length;
-    var h = '<div class="card sec sbzone">' +
-      '<div class="card-h"><h2>' + def.emoji + ' ' + esc(def.name) + '</h2>' +
+    var zoom = waferZoomOn(locKey);
+    var head = '<div class="card-h"><h2>' + def.emoji + ' ' + esc(def.name) + '</h2>' +
+      (waferFavOn(locKey) ? '<span class="wf-favtag">★ 즐겨찾기</span>' : '') +
       '<span class="sp">' + (list.length ? used + '/' + list.length + '렉' : '렉 없음') + '</span>' +
       (can('waferEdit') ? '<button class="btn btn-sm" data-act="wDelEmpty" data-loc="' + esc(locKey) + '"' +
         ' style="margin-left:6px;white-space:nowrap"' + (emptyN ? '' : ' disabled') +
         ' title="' + esc(emptyN ? def.name + '의 빈 렉 ' + emptyN + '개를 한 번에 삭제' : def.name + '에 빈 렉이 없습니다') + '"' +
         ' aria-label="' + esc(def.name + ' 빈 렉 모두 삭제') + '">삭제</button>' : '') +
-      (can('waferEdit') ? '<button class="btn btn-sm" data-act="wAddRack" data-loc="' + esc(locKey) + '" style="margin-left:6px;white-space:nowrap">＋ 렉 추가</button>' : '') +
-      '</div><div class="card-b">';
+      (can('waferEdit') ? '<button class="btn btn-sm" data-act="wAddRack" data-loc="' + esc(locKey) + '" style="margin-left:6px;white-space:nowrap" title="엑셀에서 표 그리듯 칸을 그려 렉을 세웁니다">＋ 렉 추가</button>' : '') +
+      waferZoomBtn(locKey) + waferFavBtn(locKey, def.name) + waferFoldBtn(locKey) + '</div>';
+    if (waferFoldOn(locKey)) {
+      return '<div class="card sec sbzone wfolded" data-wfloc="' + esc(locKey) + '">' + head + '</div>';
+    }
+    var h = '<div class="card sec sbzone' + (zoom ? ' wfzoom' : '') + '" data-wfloc="' + esc(locKey) + '">' + head + '<div class="card-b">';
+    var hasTable = lay.hasPos || (lay.gridRows > 0 && lay.gridCols > 0);
     if (!list.length) {
-      h += '<div class="wfloc-empty">아직 렉이 없습니다.<br><b>＋ 렉 추가</b>로 바퀴달린 렉을 세우세요.</div>';
-    } else {
-      h += '<div class="wfgrid">' + list.map(function (sl) { return waferTile(w, sl); }).join('') + '</div>';
+      h += '<div class="wfloc-empty">아직 렉이 없습니다.<br><b>＋ 렉 추가</b>를 누르면 <b>표 그리기</b>로 칸을 그려 한 번에 세울 수 있습니다.</div>';
+    }
+    /* 표(줄 × 칸)로 세운 렉 — 엑셀 표처럼 줄 머리 + 칸.
+       그린 칸은 렉 타일/빈 자리(＋), 그리지 않은 칸은 아무것도 없는 빈 바닥으로 그려 그린 모양이 그대로 보인다. */
+    if (hasTable) {
+      var cols = Math.max(1, lay.cols), rows = Math.max(1, lay.rows);
+      h += '<div class="wftbl-wrap"><div class="wftbl" style="--wfcols:' + cols + '">' +
+        '<div class="wftbl-hc"></div>';
+      for (var ch = 1; ch <= cols; ch++) h += '<div class="wftbl-ch">' + ch + '</div>';
+      for (var r = 1; r <= rows; r++) {
+        var rowTot = 0, rowUsed = 0;
+        for (var cc = 1; cc <= cols; cc++) {
+          if (!waferCellDrawn(lay, r, cc)) continue;
+          var slRow = lay.map[r + '-' + cc];
+          rowTot++;
+          if (slRow && !waferSlotEmpty(slRow)) rowUsed++;
+        }
+        h += '<div class="wftbl-rh"' + (rowTot ? '' : ' style="opacity:.45"') + '><b>' + r + '<i class="rh-u">줄</i></b>' +
+          (rowTot ? '<span>' + rowUsed + '/' + rowTot + '</span>' : '') + '</div>';
+        for (var c2 = 1; c2 <= cols; c2++) {
+          var cell = lay.map[r + '-' + c2];
+          if (cell) h += (zoom ? waferTileZoom(w, cell) : waferTile(w, cell));
+          else if (!waferCellDrawn(lay, r, c2)) h += '<div class="wfk-floor" aria-hidden="true"></div>';
+          else if (can('waferEdit')) {
+            h += zoom
+              ? '<button class="wfk zk empty wfk-tbl" data-act="wRackAt" data-loc="' + esc(locKey) + '" data-row="' + r + '" data-col="' + c2 + '"' +
+                ' title="' + esc(r + '줄 ' + c2 + '칸 · 빈 자리 — 눌러서 이 자리에 렉을 하나 세웁니다') + '" aria-label="' + esc(r + '줄 ' + c2 + '칸 빈 자리') + '">' +
+                '<span class="wfk-zn">＋</span></button>'
+              : '<button class="wfk empty wfk-tbl" data-act="wRackAt" data-loc="' + esc(locKey) + '" data-row="' + r + '" data-col="' + c2 + '"' +
+                ' title="' + esc(r + '줄 ' + c2 + '칸 · 빈 자리 — 눌러서 이 자리에 렉을 하나 세웁니다') + '" aria-label="' + esc(r + '줄 ' + c2 + '칸 빈 자리') + '">' +
+                '<span class="wfk-plus">＋</span></button>';
+          } else {
+            h += '<div class="wfk-ghost" aria-hidden="true"></div>';
+          }
+        }
+      }
+      h += '</div></div>';
+    }
+    if (lay.loose.length) {
+      if (hasTable) h += '<div class="wf-extra">표 밖에 세운 렉</div>';
+      h += '<div class="wfgrid">' + lay.loose.map(function (sl) { return (zoom ? waferTileZoom(w, sl) : waferTile(w, sl)); }).join('') + '</div>';
+    }
+    if (can('waferEdit') && list.length) {
+      h += '<div class="wfhint" style="margin-top:9px">렉을 <b>길게 눌러 끌면</b> 다른 렉 자리나 다른 위치로 옮길 수 있습니다. 렉을 톡 눌러 열면 아래 <b>이동</b> 버튼으로도 옮깁니다.</div>';
     }
     h += '</div></div>';
     return h;
@@ -7372,14 +7934,15 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     if (!slot) return '';
     var lots = waferSlotLots(slot);
     var pieces = waferSlotPieces(slot);
-    var rno = slot.loc === 'wash' ? slot.idx : (num(slot.ord) || 1);
+    var pos = Math.round(num(slot.row)) > 0 && Math.round(num(slot.col)) > 0;
+    var rno = slot.loc === 'wash' ? slot.idx : (pos ? Math.round(num(slot.col)) : (num(slot.ord) || 1));
     var dim = (ui.wfItem && !lots.some(function (l) { return l.item === ui.wfItem; })) ? ' dim' : '';
     var full = waferSlotFullLabel(w, slot);
     var selMode = !!(ui.wfSel && ui.wfSel.on);
     var sel = selMode && !!(ui.wfSel.keys || {})[slot.key] && lots.length;
     if (!lots.length) {
       /* 선택 모드에서는 빈 렉을 고를 수 없다 — 누를 수도 없게 둔다 */
-      return '<button class="wfk empty' + dim + '" data-act="' + (selMode ? 'wfPickEmpty' : 'wRack') + '" data-key="' + esc(slot.key) + '" title="' + esc(full) + ' · 빈 렉' + (selMode ? ' (선택 대상 아님)' : '') + '">' +
+      return '<button class="wfk empty' + dim + '" data-act="' + (selMode ? 'wfPickEmpty' : 'wRack') + '" data-key="' + esc(slot.key) + '" draggable="false" title="' + esc(full) + ' · 빈 렉' + (selMode ? ' (선택 대상 아님)' : '') + '">' +
         '<span class="wfk-n">' + rno + '</span><span class="wfk-plus">＋</span></button>';
     }
     var names = uniq(lots.map(function (l) { return l.item; }));
@@ -7401,8 +7964,8 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       }).join('') + (sorted.length > 3 ? '<span class="wfk-lt"><b>+' + (sorted.length - 3) + '</b>로트</span>' : '') +
         '</span>';
     }
-    return '<button class="wfk' + dim + (sel ? ' sel' : '') + (mixed ? ' mix' : '') + '" style="' + waferTintStyle(names[0]) + '" data-act="' + (selMode ? 'wfPick' : 'wRack') + '" data-key="' + esc(slot.key) + '" ' +
-      'title="' + esc(full + ' · ' + names.join(' · ') + ' ' + waferQty(pieces, ep) + (mixed ? ' · 혼합 ' + lots.length + '로트' : '') + (selMode ? ' · 눌러서 선택/해지' : '')) + '">' +
+    return '<button class="wfk' + dim + (sel ? ' sel' : '') + (mixed ? ' mix' : '') + '" style="' + waferTintStyle(names[0]) + '" data-act="' + (selMode ? 'wfPick' : 'wRack') + '" data-key="' + esc(slot.key) + '" draggable="false" ' +
+      'title="' + esc(full + ' · ' + names.join(' · ') + ' ' + waferQty(pieces, ep) + (mixed ? ' · 혼합 ' + lots.length + '로트' : '') + (selMode ? ' · 눌러서 선택/해지' : ' · 길게 눌러 끌어서 이동')) + '">' +
       (selMode ? '<span class="wfk-chk" aria-hidden="true">' + (sel ? '✓' : '') + '</span>' : '') +
       '<span class="wfk-top"><span class="wfk-n">' + rno + '</span>' +
       (mixed ? '<span class="wfk-mix">혼합</span>' : '') +
@@ -7412,6 +7975,37 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
         ? lotHTML + '<span class="wfk-sum"><span>합계</span><b>' + qtyHTML + '</b></span>'
         : '<span class="wfk-q">' + qtyHTML + '</span>' + (dt ? '<span class="wfk-d">' + esc(mmdd(dt)) + '</span>' : '')) +
       '</button>';
+  }
+
+  /** 🍪 한눈에 보기용 작은 렉 — 품목 색 바탕에 박스 수만 크게. 누르면 원래처럼 상세 창이 열린다. */
+  function waferTileZoom(w, slot) {
+    if (!slot) return '';
+    var lots = waferSlotLots(slot);
+    var pieces = waferSlotPieces(slot);
+    var pos = Math.round(num(slot.row)) > 0 && Math.round(num(slot.col)) > 0;
+    var rno = slot.loc === 'wash' ? slot.idx : (pos ? Math.round(num(slot.col)) : (num(slot.ord) || 1));
+    var dim = (ui.wfItem && !lots.some(function (l) { return l.item === ui.wfItem; })) ? ' dim' : '';
+    var full = waferSlotFullLabel(w, slot);
+    var selMode = !!(ui.wfSel && ui.wfSel.on);
+    var sel = selMode && !!(ui.wfSel.keys || {})[slot.key] && lots.length;
+    if (!lots.length) {
+      return '<button class="wfk zk empty' + dim + '" data-act="' + (selMode ? 'wfPickEmpty' : 'wRack') + '" data-key="' + esc(slot.key) + '" draggable="false" ' +
+        'title="' + esc(full) + ' · 빈 렉' + (selMode ? ' (선택 대상 아님)' : '') + '" aria-label="' + esc(full + ' 빈 렉') + '">' +
+        '<span class="wfk-zn">' + rno + '</span></button>';
+    }
+    var names = uniq(lots.map(function (l) { return l.item; }));
+    var ep = waferSlotEa(slot);
+    var q = ep ? waferBoxEa(pieces, ep) : null;
+    var mixed = lots.length > 1;
+    /* 큰 숫자는 박스, 박스가 안 되면 개수 */
+    var big = q && q.boxes ? nf(q.boxes) : (q ? nf(q.ea) : nf(pieces));
+    var unit = (q && q.boxes) ? '박스' : '개';
+    var digits = String(big).replace(/[^0-9]/g, '').length;
+    var bigCls = digits >= 5 ? ' xs' : (digits >= 4 ? ' sm' : '');
+    return '<button class="wfk zk' + dim + (sel ? ' sel' : '') + (mixed ? ' mix' : '') + '" style="' + waferTintStyle(names[0]) + '" data-act="' + (selMode ? 'wfPick' : 'wRack') + '" data-key="' + esc(slot.key) + '" draggable="false" ' +
+      'title="' + esc(full + ' · ' + names.join(' · ') + ' ' + waferQty(pieces, ep) + (mixed ? ' · 혼합 ' + lots.length + '로트' : '') + (selMode ? ' · 눌러서 선택/해지' : ' · 눌러서 열기')) + '">' +
+      (selMode ? '<span class="wfk-chk" aria-hidden="true">' + (sel ? '✓' : '') + '</span>' : '') +
+      '<span class="wfk-zn' + bigCls + '">' + big + '</span><span class="wfk-zu">' + unit + '</span></button>';
   }
 
   function waferSummaryCard(t) {
@@ -7430,7 +8024,7 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     });
     h += '</tbody></table></div>' +
       '<div class="card-b" style="border-top:1px solid var(--line2);font-size:11.5px;color:#64748b;line-height:1.6">' +
-      '· 1박스 입수 — <b>모나카 · 초코 · 라이트 330개</b> / <b>찹쌀모나카 448개</b> · 1 바퀴달린 렉 = <b>12박스</b><br>' +
+      '· 1박스 입수 — <b>모나카 · 초코 · 라이트 330개</b> / <b>찹쌀모나카 448개</b> · 1 바퀴달린 렉 = <b>12박스</b> 기준(13박스처럼 조금 더 얹어도 됩니다)<br>' +
       '· 박스·개는 품목마다 그 품목의 1박스 입수로 나눈 값입니다(낱개는 ‘개’ 칸).<br>' +
       '· 표의 세척실·믹스·제조실 숫자는 <b>개수</b>입니다. 렉 칸은 박스/개로 보입니다.<br>' +
       '· 모나카과자는 냉동실·전병 재고와 섞이지 않고 따로 셉니다.' +
@@ -7806,6 +8400,7 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
         '<button class="btn btn-primary" data-act="syncSave">저장 · 연결</button>' +
         '<button class="btn" data-act="syncTest">연결 테스트</button>' +
         '<button class="btn" data-act="syncNow">지금 동기화</button>' +
+        (sync.url ? '<button class="btn" data-act="refreshAll" title="서버의 최신 재고와 초기 데이터 기준을 함께 다시 받습니다">🔄 최신화</button>' : '') +
         (sync.url ? '<button class="btn btn-danger" data-act="syncOff">연결 해제</button>' : '') +
         '</div>' +
         '<div class="note" style="margin-top:10px">주소를 넣으면 <b>모든 기기·사람이 같은 재고</b>를 봅니다. 입력할 때마다 구글 시트로 바로 보내고, 12초마다 다른 기기의 변경을 확인합니다. 인터넷이 끊겨도 이 기기에 먼저 저장했다가 연결되면 다시 보냅니다.</div>' +
@@ -7830,6 +8425,8 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     if (role === 'admin') {
       var localChars = 0;
       try { localChars = JSON.stringify(state).length; } catch (eCh) { localChars = 0; }
+      var bInfo = baselineInfo();
+      var bOk = !!(bInfo && !bInfo.broken);
       var bmList = ui.backupMonths || [];
       var mOpts = [];
       var baseM = new Date();
@@ -7856,6 +8453,17 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
                 ? '<div class="note" style="margin-top:10px">백업된 달: ' + bmList.map(function (m) { return esc(prevMonthLabel(m.month)) + ' <span style="color:#94a3b8">' + nf(m.rows) + '건</span>'; }).join(' · ') + '</div>'
                 : '<div class="note" style="margin-top:10px">아직 백업한 달이 없습니다.</div>'))
           : '<div class="warn" style="margin-top:10px">구글 시트 연동 후 사용할 수 있습니다.</div>') +
+        '<div class="note" style="margin-top:10px">📌 <b>초기 데이터 기준</b> — ' +
+        (bOk ? '<b>' + esc(baselineLabel(bInfo)) + '</b> 상태 <span class="badge ' + (bInfo.src === 'server' ? 'wafer' : 'gray') + '" style="font-size:10px;padding:2px 7px;vertical-align:1px">' +
+            (bInfo.src === 'server' ? '☁️ 서버 동기화됨' : '이 기기') + '</span> · ' + nf(bInfo.chars) + '자. [초기 데이터로 되돌리기]를 누르면 이 시점으로 돌아갑니다.'
+          : '아직 없습니다. <b>[이 달 기록 백업]</b>을 마치면 그 시점이 자동으로 기준이 됩니다(없으면 11.27 예전 데이터로 돌아갑니다).') + '</div>' +
+        '<div class="note" style="margin-top:6px" id="baselineSyncNote">' + baselineSyncText() + '</div>' +
+        '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px">' +
+        '<button class="btn btn-sm" data-act="baselineSave">지금 상태를 초기 기준으로</button>' +
+        (sync.url ? '<button class="btn btn-sm" data-act="baselinePull"' + (ui.baselineSync.busy ? ' disabled' : '') + '>서버 기준 불러오기</button>' : '') +
+        (sync.url ? '<button class="btn btn-sm" data-act="refreshAll">🔄 최신화</button>' : '') +
+        (bInfo ? '<button class="btn btn-sm" data-act="baselineClear">기준 지우기</button>' : '') +
+        '</div>' +
         '</div></div>';
     }
 
@@ -7869,7 +8477,7 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       '<button class="btn" data-act="prevOpen">과거 기록 보기</button>' +
       '</div>' +
       (can('reset') ? '<div style="margin-top:8px;display:flex;gap:7px;flex-wrap:wrap">' +
-        '<button class="btn btn-danger" data-act="reset">11.27 초기 데이터로 되돌리기</button>' +
+        '<button class="btn btn-danger" data-act="reset">' + (bOk ? '📌 ' + esc(baselineLabel(bInfo)) + ' 시점으로 되돌리기' : '11.27 초기 데이터로 되돌리기') + '</button>' +
         '<button class="btn" data-act="help">사용 안내</button>' +
         '</div>' : '<div style="margin-top:8px;display:flex;gap:7px;flex-wrap:wrap"><button class="btn" data-act="help">사용 안내</button></div>') +
       '<div class="note" style="margin-top:10px">' +
@@ -8541,6 +9149,7 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     if (ui.sheet.type === 'sbstack') renderSenbeiStackPrev();
     if (ui.sheet.type === 'slot' && ui.sheet.view === 'out') renderOutPreview();
     if (ui.sheet.type === 'slot' && ui.sheet.view === 'move') renderMovePreview();
+    if (ui.sheet.type === 'wafer' && ui.sheet.view === 'grid') { xgBind(); xgPaint(); }
   }
 
   /* ---------- 자리 시트 ---------- */
@@ -9257,7 +9866,7 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     var isOther = !!d.itemOther || (d.item && waferItems(w).indexOf(d.item) < 0);
     var curItem = String(d.item || '').trim();
     var eaPb = waferDraftEa(d, w);
-    var body = '<div class="note">1박스 입수 — <b>모나카 · 초코 · 라이트 330개</b> / <b>찹쌀모나카 448개</b> · 1 바퀴달린 렉 = <b>12박스</b>.<br>렉·박스·낱개를 넣으면 총량을 계산해 <b>고른 렉부터 다음 렉으로</b> 차곡차곡 채웁니다. 같은 품목·같은 제조일은 한 로트로 합쳐집니다.</div>';
+    var body = '<div class="note">1박스 입수 — <b>모나카 · 초코 · 라이트 330개</b> / <b>찹쌀모나카 448개</b> · 1 바퀴달린 렉 = <b>12박스 기준</b>(꽉 차면 13박스처럼 하나 더 얹어도 됩니다).<br>렉·박스·낱개를 넣으면 총량을 계산해 <b>고른 렉부터 다음 렉으로</b> 차곡차곡 채웁니다. 같은 품목·같은 제조일은 한 로트로 합쳐집니다.</div>';
     if (d.locked) {
       body += '<div class="totalbox" style="margin-top:10px">넣을 자리 <b>' + esc(waferSlotFullLabel(w, w.racks[d.key])) + '</b><span class="sp">' + esc(waferSlotBrief(w, w.racks[d.key])) + '</span></div>';
     } else {
@@ -9309,7 +9918,7 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
   /** 입고 시트의 ‘1박스 = N개 · 렉 = M개’ 안내 */
   function waferEaHintHTML(item, eaPb) {
     return (item ? esc(waferShort(item)) + ' 1박스 = <b>' + nf(eaPb) + '개</b>' : '1박스 = <b>330개</b> (찹쌀모나카는 448개)') +
-      ' · 렉 한 대(12박스) = <b>' + nf(eaPb * WAFER_RACK_BOXES) + '개</b>';
+      ' · 렉 한 대(12박스 기준) = <b>' + nf(eaPb * WAFER_RACK_BOXES) + '개</b>';
   }
   /** 수정 시트 행의 1박스 입수 — 그 품목 기준 */
   function waferDraftLotEa(r, w) {
@@ -9387,7 +9996,8 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
           return '<div class="pr"><span class="grow"><b>' + esc(a.label) + '</b>' +
             (a.mixed
               ? ' <span class="wfk-mix">혼합</span> <span style="font-size:10.5px;color:#94a3b8">' + br(before) + ' → <b style="color:#b45309">' + br(after) + '</b></span>'
-              : (room > 0 && room < cap ? ' <span style="font-size:10.5px;color:#94a3b8">(빈자리 ' + nf(Math.floor(room / eaPb)) + '박스)</span>' : '')) +
+              : (a.over ? ' <span style="font-size:10.5px;color:#b45309;font-weight:900">12박스 넘게 얹음</span>'
+                : (room > 0 && Math.abs(room - cap) > 1e-6 ? ' <span style="font-size:10.5px;color:#94a3b8">(빈자리 ' + nf(Math.floor(room / eaPb)) + '박스)</span>' : ''))) +
             '</span><b>+' + waferQty(a.pieces, eaPb) + '</b></div>';
         }).join('') + '</div>';
     }
@@ -9519,6 +10129,246 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     return { title: '📍 기타 위치 직접 추가', sub: '렉을 둘 곳을 직접 적습니다', body: body, foot: foot };
   }
 
+  /* =========================================================
+     ＋ 렉 추가 — 엑셀에서 표 그리기 (10×10 · 그린 모양 그대로)
+     - 칸을 톡 누르면 칠해지고, 다시 누르면 지워진다
+     - 칠하지 않은 칸에서 끌면 이어서 칠하고, 칠한 칸에서 끌면 지운다
+     - ▭ 사각형 모드에서는 끈 만큼 네모로 채운다(예전처럼 빠르게 표 채우기)
+     - 빠른 선택(1×1·2×3·3×4·4×4·5×5·10×10)과 전체 지우기
+     ========================================================= */
+  function xgHas(d, r, c) { return !!(d && d.cells && d.cells[r + '-' + c]); }
+  function xgSet(d, r, c, on) {
+    if (!d) return;
+    if (!d.cells) d.cells = {};
+    var k = r + '-' + c;
+    if (on) d.cells[k] = 1; else delete d.cells[k];
+  }
+  function xgCount(d) { return (d && d.cells) ? Object.keys(d.cells).length : 0; }
+  /** 그린 칸 → [[r,c],…] */
+  function xgListFor(d) {
+    return waferCellList(Object.keys((d && d.cells) || {}).map(function (k) { return k.split('-'); }));
+  }
+  function xgCopyCells(src) {
+    var o = {};
+    Object.keys(src || {}).forEach(function (k) { o[k] = 1; });
+    return o;
+  }
+  /** 그린 칸의 줄·칸 크기 (가장 아래·오른쪽 칸 기준) */
+  function xgBBox(d) {
+    var rows = 0, cols = 0;
+    Object.keys((d && d.cells) || {}).forEach(function (k) {
+      var p = k.split('-'), r = num(p[0]), c = num(p[1]);
+      if (r > rows) rows = r;
+      if (c > cols) cols = c;
+    });
+    return { rows: rows, cols: cols };
+  }
+  function xgFillRect(d, r0, c0, r1, c1, on) {
+    var rA = Math.min(r0, r1), rB = Math.max(r0, r1);
+    var cA = Math.min(c0, c1), cB = Math.max(c0, c1);
+    for (var r = rA; r <= rB; r++) for (var c = cA; c <= cB; c++) xgSet(d, r, c, on);
+  }
+  /** 빠르게 끌어도 칸이 빠지지 않게 지나온 길을 이어 칠한다 */
+  function xgPaintLine(d, r0, c0, r1, c1, on) {
+    var dr = r1 - r0, dc = c1 - c0;
+    var steps = Math.max(Math.abs(dr), Math.abs(dc));
+    if (steps <= 0) { xgSet(d, r1, c1, !!on); return; }
+    for (var i = 0; i <= steps; i++) {
+      xgSet(d, Math.round(r0 + dr * i / steps), Math.round(c0 + dc * i / steps), !!on);
+    }
+  }
+  /** 지금 그린 모양이 이미 저장된 표 모양과 다른가 — 다르면 ‘모양만 저장’ */
+  function xgShapeChanged(d, lay) {
+    if (!lay || !lay.drawn) return xgCount(d) > 0;
+    var a = Object.keys((d && d.cells) || {}), b = Object.keys(lay.drawn);
+    if (a.length !== b.length) return true;
+    for (var i = 0; i < a.length; i++) if (!lay.drawn[a[i]]) return true;
+    return false;
+  }
+  function xgGridHTML(d) {
+    var h = '<div class="xg" id="xgGrid" style="--xgcols:' + WAFER_GRID_MAX_C + '">' +
+      '<div class="xg-corner"></div>';
+    for (var c = 1; c <= WAFER_GRID_MAX_C; c++) h += '<div class="xg-ch">' + c + '</div>';
+    var bb = xgBBox(d);
+    for (var r = 1; r <= WAFER_GRID_MAX_R; r++) {
+      h += '<div class="xg-rh">' + r + '</div>';
+      for (var c2 = 1; c2 <= WAFER_GRID_MAX_C; c2++) {
+        var on = xgHas(d, r, c2);
+        var gap = !on && r <= bb.rows && c2 <= bb.cols;   /* 그린 표 안쪽의 빈 바닥 */
+        h += '<button type="button" class="xg-cell' + (on ? ' on' : '') + (gap ? ' gap' : '') + '"' +
+          ' data-r="' + r + '" data-c="' + c2 + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+          ' aria-label="' + r + '줄 ' + c2 + '칸' + (on ? ' 칠함' : '') + '"></button>';
+      }
+    }
+    return h + '</div>';
+  }
+
+  /** 표 그리기 판의 칸·숫자·미리보기를 다시 칠한다 (시트 전체를 다시 그리지 않는다) */
+  function xgPaint() {
+    var d = ui.sheet && ui.sheet.draft;
+    if (!d || !document.getElementById('xgGrid')) return;
+    if (!d.cells) d.cells = {};
+    var bb = xgBBox(d);
+    var cells = document.querySelectorAll('#xgGrid .xg-cell');
+    for (var i = 0; i < cells.length; i++) {
+      var r = +cells[i].dataset.r, c = +cells[i].dataset.c;
+      var on = xgHas(d, r, c);
+      cells[i].classList.toggle('on', on);
+      cells[i].classList.toggle('gap', !on && r <= bb.rows && c <= bb.cols);
+      cells[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var w = waferW(state);
+    var lay = waferLocLayout(w, d.loc);
+    var add = 0, had = 0;
+    Object.keys(d.cells).forEach(function (k) { if (lay.map[k]) had++; else add++; });
+    var drawnN = xgCount(d);
+    var dim = document.getElementById('xgDim'), now = document.getElementById('xgNow'), foot = document.getElementById('xgGo');
+    if (dim) dim.textContent = '그린 칸 ' + drawnN + '개';
+    if (now) {
+      now.textContent = waferLocName(w, d.loc) + ' ' + lay.list.length + '렉 → ' + (lay.list.length + add) + '렉' +
+        (had ? ' · 이미 있는 칸 ' + had + '개는 그대로' : '');
+    }
+    var changed = xgShapeChanged(d, lay);
+    if (foot) {
+      foot.textContent = add ? (add + '렉 세우기') : (changed ? '모양만 저장' : (drawnN ? '이미 다 서 있습니다' : '칸을 그려 주세요'));
+      foot.disabled = !add && !changed;
+    }
+    var pre = document.querySelectorAll('#sheetWrap .xg-presets button[data-act="xgPreset"]');
+    for (var p = 0; p < pre.length; p++) {
+      var pr = +pre[p].dataset.r, pc = +pre[p].dataset.c;
+      pre[p].classList.toggle('on', pr === bb.rows && pc === bb.cols && drawnN === pr * pc);
+    }
+    var md = document.querySelectorAll('#sheetWrap .xg-modes button');
+    for (var m = 0; m < md.length; m++) md[m].classList.toggle('on', md[m].dataset.v === (d.xgMode || 'draw'));
+  }
+
+  /** 표 그리기 판 — 손가락으로 칠하고 지운다 (마우스도 같다) */
+  var xgDrag = { on: false, r0: 0, c0: 0, r1: 0, c1: 0, pr: 0, pc: 0, moved: false, paint: 1, base: null };
+  function xgBind() {
+    var g = document.getElementById('xgGrid');
+    if (!g || g._xgBound) return;
+    g._xgBound = true;
+    function cellAt(x, y) {
+      var el = null;
+      try { el = document.elementFromPoint(x, y); } catch (err) { el = null; }
+      var cell = el && el.closest ? el.closest('.xg-cell') : null;
+      return (cell && g.contains(cell)) ? cell : null;
+    }
+    g.addEventListener('pointerdown', function (e) {
+      var cell = e.target.closest ? e.target.closest('.xg-cell') : null;
+      if (!cell) return;
+      var d = ui.sheet && ui.sheet.draft;
+      if (!d) return;
+      e.preventDefault();
+      if (!d.cells) d.cells = {};
+      xgDrag.on = true; xgDrag.moved = false;
+      xgDrag.r0 = xgDrag.r1 = xgDrag.pr = +cell.dataset.r;
+      xgDrag.c0 = xgDrag.c1 = xgDrag.pc = +cell.dataset.c;
+      xgDrag.base = xgCopyCells(d.cells);
+      if ((d.xgMode || 'draw') === 'rect') {
+        /* 사각형 — 끄는 동안 미리 보기만 하고 손을 떼면 그 모양으로 채운다 */
+        xgDrag.paint = 1;
+      } else {
+        /* 칠한 칸에서 시작하면 지우기, 빈 칸에서 시작하면 칠하기 */
+        xgDrag.paint = xgHas(d, xgDrag.r0, xgDrag.c0) ? 0 : 1;
+        xgSet(d, xgDrag.r0, xgDrag.c0, !!xgDrag.paint);
+        xgPaint();
+      }
+      try { g.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    g.addEventListener('pointermove', function (e) {
+      if (!xgDrag.on) return;
+      var d = ui.sheet && ui.sheet.draft;
+      if (!d) return;
+      var cell = cellAt(e.clientX, e.clientY);
+      if (!cell) return;
+      var r = +cell.dataset.r, c = +cell.dataset.c;
+      if (r === xgDrag.r1 && c === xgDrag.c1) return;
+      xgDrag.r1 = r; xgDrag.c1 = c; xgDrag.moved = true;
+      if ((d.xgMode || 'draw') === 'rect') {
+        d.cells = xgCopyCells(xgDrag.base);
+        xgFillRect(d, xgDrag.r0, xgDrag.c0, r, c, 1);
+      } else {
+        xgPaintLine(d, xgDrag.pr, xgDrag.pc, r, c, xgDrag.paint);
+        xgDrag.pr = r; xgDrag.pc = c;
+      }
+      xgPaint();
+    });
+    var done = function () {
+      if (!xgDrag.on) return;
+      xgDrag.on = false;
+      var d = ui.sheet && ui.sheet.draft;
+      if (!d) return;
+      if ((d.xgMode || 'draw') === 'rect') {
+        if (xgDrag.moved) {
+          /* 끈 네모만큼 칠한다 */
+          d.cells = xgCopyCells(xgDrag.base);
+          xgFillRect(d, xgDrag.r0, xgDrag.c0, xgDrag.r1, xgDrag.c1, 1);
+        } else {
+          /* 톡 누른 칸 하나는 칠하기/지우기 */
+          xgSet(d, xgDrag.r0, xgDrag.c0, !xgHas(d, xgDrag.r0, xgDrag.c0));
+        }
+      }
+      xgDrag.base = null;
+      xgPaint();
+    };
+    g.addEventListener('pointerup', done);
+    g.addEventListener('pointercancel', done);
+    g.addEventListener('click', function (e) { e.preventDefault(); });
+  }
+
+  /** 표 그리기 시트의 첫 초안 — 이미 그려 둔 모양이 있으면 그 모양에서 이어 그린다 */
+  function waferGridDraft(locKey) {
+    var w = waferW(state);
+    var lay = waferLocLayout(w, locKey);
+    var cells = {};
+    if (lay.drawn) Object.keys(lay.drawn).forEach(function (k) { cells[k] = 1; });
+    return { loc: locKey, cells: cells, xgMode: 'draw' };
+  }
+
+  function waferGridSheet() {
+    if (!can('waferEdit')) {
+      return { title: '＋ 렉 추가', sub: '', body: '<div class="warn">수정 권한이 없습니다.</div>', foot: '<button class="btn btn-block" data-act="closeSheet">닫기</button>' };
+    }
+    var w = waferW(state);
+    var d = ui.sheet.draft;
+    if (!d || !d.loc || !waferLocDef(w, d.loc) || d.loc === 'wash') {
+      d = ui.sheet.draft = waferGridDraft(d && d.loc && waferLocDef(w, d.loc) && d.loc !== 'wash' ? d.loc : 'mix');
+    }
+    if (!d.cells) d.cells = {};
+    if (!d.xgMode) d.xgMode = 'draw';
+    var lay = waferLocLayout(w, d.loc);
+    var name = waferLocName(w, d.loc);
+    var drawnN = xgCount(d);
+    var add = 0, had = 0;
+    Object.keys(d.cells).forEach(function (k) { if (lay.map[k]) had++; else add++; });
+    var changed = xgShapeChanged(d, lay);
+    var body = '<div class="note">' + esc(name) + '에 세울 렉을 <b>표에 그리듯</b> 칠합니다.<br>' +
+      '<b>톡 누르면 칠해지고 다시 누르면 지워집니다.</b> 칠하지 않은 칸에서 끌면 이어서 칠해지고, 칠한 칸에서 끌면 지워집니다.<br>' +
+      '네모로 한 번에 채우려면 <b>▭ 사각형</b>을 고르고 끌어 주세요. <b>10줄 × 10칸</b>까지 그릴 수 있습니다.</div>' +
+      '<div class="xgwrap" style="margin-top:10px">' + xgGridHTML(d) + '</div>' +
+      '<div class="xg-modes">' +
+      '<button data-act="xgMode" data-v="draw" class="' + (d.xgMode === 'draw' ? 'on' : '') + '">✏️ 그리기 <small>끌어서 칠하기</small></button>' +
+      '<button data-act="xgMode" data-v="rect" class="' + (d.xgMode === 'rect' ? 'on' : '') + '">▭ 사각형 <small>끌어서 채우기</small></button>' +
+      '</div>' +
+      '<div class="xg-presets">' + [[1, 1], [2, 3], [3, 4], [4, 4], [5, 5], [10, 10]].map(function (p) {
+        return '<button data-act="xgPreset" data-r="' + p[0] + '" data-c="' + p[1] + '" class="' +
+          (xgBBox(d).rows === p[0] && xgBBox(d).cols === p[1] && drawnN === p[0] * p[1] ? 'on' : '') + '">' + p[0] + '×' + p[1] + '</button>';
+      }).join('') +
+      '<button data-act="xgClear" style="color:#b91c1c;border-color:#fecaca;background:#fff5f5">전체 지우기</button></div>' +
+      '<div class="xg-info"><b id="xgDim">그린 칸 ' + drawnN + '개</b>' +
+      '<span id="xgNow">' + esc(name) + ' ' + lay.list.length + '렉 → ' + (lay.list.length + add) + '렉' +
+      (had ? ' · 이미 있는 칸 ' + had + '개는 그대로' : '') + '</span></div>' +
+      '<div class="xg-tip">· 한 칸 = 바퀴달린 렉 1대(과자 12박스 기준)입니다.<br>' +
+      '· <b>그린 모양 그대로</b> 화면에 남습니다 — 비워 둔 칸은 빈 바닥으로 보입니다(ㄱ자·사이 통로도 그대로).<br>' +
+      '· 표를 한 번 그리면 빈 렉을 지워도 모양이 남고, 다시 <b>＋ 렉 추가</b>를 누르면 그 모양에서 이어 그립니다.<br>' +
+      '· 줄·칸은 위치마다 따로입니다.</div>';
+    var foot = '<button class="btn" data-act="closeSheet">취소</button>' +
+      '<button class="btn btn-primary" data-act="xgGo" id="xgGo" style="flex:2"' + ((add || changed) ? '' : ' disabled') + '>' +
+      (add ? (add + '렉 세우기') : (changed ? '모양만 저장' : '칸을 그려 주세요')) + '</button>';
+    return { title: '＋ 렉 추가 <span class="badge wafer">표 그리기</span>', sub: esc(name) + ' · 칸을 그려 한 번에 세우기', body: body, foot: foot };
+  }
+
   function waferSheet() {
     var s = ui.sheet;
     var w = waferW(state);
@@ -9529,13 +10379,14 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     if (view === 'selconsume') return waferSelConsumeSheet();
     if (view === 'lanes') return waferLanesSheet();
     if (view === 'loc') return waferLocSheet();
+    if (view === 'grid') return waferGridSheet();
     var slot = w.racks[s.key];
     if (!slot) return { title: '<span style="display:inline-flex;align-items:center;gap:6px">' + wfIcon(16) + '렉</span>', sub: '', body: '<div class="empty-note">렉 정보가 없습니다.</div>' };
     var lots = waferSlotLots(slot);
     var pieces = waferSlotPieces(slot);
     var title = esc(waferSlotFullLabel(w, slot)) + ' <span class="badge wafer">' + wfIcon(12) + '렉</span>' +
       (lots.length > 1 ? ' <span class="wfk-mix">혼합</span>' : '');
-    var sub = '1렉 = 12박스 · ' + (lots.length ? waferQty(pieces, waferSlotEa(slot)) + ' (' + nf(pieces) + '개) · ' + lots.length + '로트' : '빈 렉');
+    var sub = '1렉 12박스 기준 · ' + (lots.length ? waferQty(pieces, waferSlotEa(slot)) + ' (' + nf(pieces) + '개) · ' + lots.length + '로트' : '빈 렉');
     var body, foot;
     if (view === 'out') { var o = waferOutView(slot); body = o.body; foot = o.foot; }
     else if (view === 'move') { var m = waferMoveView(slot); body = m.body; foot = m.foot; }
@@ -10538,7 +11389,7 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       '<b style="color:#0f172a">4. 배치도 표기</b><br>' +
       '· 자리 이름은 <b>1번라인-1</b> ~ <b>7번라인-6</b>, 맨 아래 줄은 <b>2번라인-7</b>~<b>6번라인-7</b>(문 옆, 안쪽)입니다.<br>' +
       '· 타일 안에는 로트별 <b>제조일 · 수량</b>(예: 11/26 · 16box 27ea)이 그대로 보입니다.<br>' +
-      '· 색: 타일 색 = <b>품목(맛)</b> — <b style="color:#334155">모나카 흰색</b> · <b style="color:#111827">찹쌀 검정</b> · <b style="color:#1d4ed8">초코 파랑</b> · <b style="color:#15803d">라이트 연두</b>. 같은 맛이라도 <b>이커머스(80입)는 더 진한 색</b>이고, 오른쪽 위 <b>3P / 이커머스</b> 표시로도 구분합니다. 얼음 청록 · 빈 자리 회색 점선<br>' +
+      '· 색: 타일 색 = <b>품목(맛)</b> — <b style="color:#334155">모나카 흰색</b> · <b style="color:#334155">찹쌀 진한 회색(차콜)</b> · <b style="color:#1d4ed8">초코 파랑</b> · <b style="color:#15803d">라이트 연두</b>. 같은 맛이라도 <b>이커머스(80입)는 더 진한 색</b>이고, 오른쪽 위 <b>3P / 이커머스</b> 표시로도 구분합니다. 얼음 청록 · 빈 자리 회색 점선<br>' +
       '· 배치도 오른쪽 <b>7번옆 구역</b>: <b>1파레트</b>(7번-1·2 옆) · <b>2단 렉</b>(1층 4칸 · 2층 4칸) · <b>4단 선반</b>(4단~1단).<br><br>' +
       '<b style="color:#0f172a">4-1. 렉 · 4단 선반에 물품 넣기</b><br>' +
       '칸을 누르면 <b>P박스 · 냉동버터 · 실험용 아이스크림 · 폐기</b> 버튼과 직접 입력 칸이 나옵니다. 이름 · 수량 · 단위(박스/개/EA/봉/케이스) · 메모를 넣고 <b>[＋ 물품 넣기]</b>, 이미 있는 물품은 <b>＋ / −</b>로 하나씩, <b>✕</b>로 지웁니다. 아이스크림 로트는 같은 화면에서 <b>[이 칸에 아이스크림 입고]</b>로 따로 넣습니다. 렉·선반 물품은 <b>아이스크림 총합(파렛트 ea)에 들어가지 않습니다</b>.<br><br>' +
@@ -10550,11 +11401,26 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       '· <b>4구</b>는 4종(옛·김·잣·땅콩)이 1개씩 모여야 4구 종합 <b>1패키지</b>가 되고, 그 패키지 <b>4개</b>가 모이면 4구 종합 <b>1박스</b>로 포장됩니다. 완성된 4구 종합 1박스는 혼합박스가 아니라 <b>원재료보관실·출하장의 빈 칸</b>으로 들어갑니다.<br>' +
       '· <b>🧺 합적 출고</b>는 품목이 달라도 한 파렛트에 쌓아 함께 내보냅니다. 케이스는 12박스지만 18·20박스처럼 원하는 만큼 쌓을 수 있습니다.<br>' +
       '· 출하장·믹스보관실은 <b>＋ 칸 추가 / 삭제</b>로 자리를 늘리고 줄일 수 있고, <b>＋ 기타 위치 직접 추가</b>로 다른 보관 자리도 만들 수 있습니다. 출하장은 머리의 <b>[접기 ▲]</b>로 접어 둘 수 있습니다.<br><br>' +
+      '<b style="color:#0f172a">5-2. 🍪 모나카과자 — 렉 옮기기 · 표로 렉 추가</b><br>' +
+      '· 렉을 <b>길게 눌러 끌면</b> 다른 렉 자리나 다른 위치(세척실·믹스보관실·과자제조실·기타)로 옮길 수 있습니다. 과자가 있는 자리에 놓으면 <b>혼합</b>으로 합쳐집니다(12박스를 넘어도 그대로 쌓입니다).<br>' +
+      '· 렉을 <b>톡 누르면</b> 상세 창이 열리고, 아래 <b>[이동]</b> 버튼이나 <b>[출고]</b>로도 옮기고 뺄 수 있습니다. <b>☑ 여러 렉 선택</b>으로 여러 렉을 한 번에 옮깁니다.<br>' +
+      '· <b>＋ 렉 추가</b>는 엑셀에서 <b>표 그리듯</b> 칠합니다. <b>10줄 × 10칸</b>까지 칸을 <b>톡 눌러 칠하고</b> 다시 누르면 지워지며, 칠한 칸에서 끌면 지우고 빈 칸에서 끌면 이어서 칠합니다. <b>▭ 사각형</b>을 고르면 끈 만큼 네모로 채워집니다.<br>' +
+      '· 그린 <b>모양 그대로</b> 화면에 남습니다 — 칠한 칸만 렉 자리(＋)로 보이고, 비워 둔 칸은 <b>빈 바닥</b>입니다. 표의 <b>빈 칸(＋)</b>을 누르면 그 자리에 렉을 하나 더 세웁니다.<br>' +
+      '· 칸이 많아 화면을 넘치면 <b>옆으로 밀어</b> 봅니다 — 칸은 줄어들지 않습니다(휴대폰·PC 모두 같은 모양).<br>' +
+      '· 방 이름 옆 <b>[접기 ▲]</b>를 누르면 세척실·믹스보관실·과자제조실·기타의 렉 칸을 접어 둘 수 있습니다. <b>물건이 있어도</b> 그대로 접히고, 머리에는 방 이름과 <b>렉 수</b>가 남습니다.<br>' +
+      '· <b>[한눈에 보기]</b>를 누르면 그 방의 <b>10×10 표와 세척실 줄 전체</b>가 카드 폭에 맞춰 줄어 <b>한 화면</b>에 들어옵니다. 칸에는 <b>품목 색과 박스 수</b>가 보이고, <b>렉을 누르면 그대로 열립니다</b>. <b>[원래 크기]</b>로 돌아가며 방마다 따로 기억합니다.<br>' +
+      '· 방 머리의 <b>☆</b>를 누르면 그 방이 목록 <b>맨 위에 고정</b>되고 <b>★ 즐겨찾기</b>가 붙습니다. 자주 보는 방(예: 믹스보관실)을 올려 두면 스크롤을 줄일 수 있습니다.<br>' +
+      '· <b>1렉 12박스</b>는 기준일 뿐입니다 — 13박스처럼 <b>한 박스 더 얹어도</b> 입고·혼합·이동이 그대로 됩니다.<br>' +
       '<b style="color:#0f172a">6. 여러 사람이 같이 쓰기 (☁️ 구글 시트)</b><br>' +
       '<b>품목 · 관리</b> 탭 맨 위 <b>실시간 구글 시트 연동</b>에 웹앱 주소를 넣으면, 입력할 때마다 구글 시트로 보내고 12초마다 다른 기기의 변경을 받아 옵니다.<br>' +
       '· 위쪽 표시: <b>☁️ 서버 동기화됨</b> 정상 · <b>오프라인 · 대기</b> 연결되면 자동 재전송 · <b>서버 미연결</b> 구글 시트를 아직 연결하지 않음<br>' +
       '· 상단 <b>저장·동기화</b> 버튼: 지금 바로 기기에 저장하고 서버와 맞춘 뒤 결과를 알려 줍니다.<br>' +
-      '· 한 기기에서만 쓰려면 주소를 비우거나 <b>연결 해제</b>를 누르면 됩니다(전처럼 이 기기에만 저장).' +
+      '· 상단 <b>🔄 최신화</b> 버튼: 서버의 최신 재고와 초기 데이터 기준을 함께 다시 받습니다. 다른 기기에서 방금 고친 것이 있을 때 누르면 바로 맞춰집니다.<br>' +
+      '· 한 기기에서만 쓰려면 주소를 비우거나 <b>연결 해제</b>를 누르면 됩니다(전처럼 이 기기에만 저장).<br><br>' +
+      '<b style="color:#0f172a">7. 🗄️ 월간 백업 · 초기 데이터</b><br>' +
+      '· <b>[이 달 기록 백업]</b>은 지난 달의 출고·생산·요청·마감 기록을 구글 시트 <b>백업_YYYY-MM</b> 탭으로 옮깁니다(현재 재고는 그대로).<br>' +
+      '· 백업을 마치면 <b>그 시점의 상태가 초기 데이터 기준</b>이 됩니다 — <b>[초기 데이터로 되돌리기]</b>를 누르면 11.27 예전 데이터가 아니라 <b>마지막 백업 시점</b>으로 돌아갑니다. 기준이 없으면 예전처럼 11.27 데이터로 돌아갑니다.<br>' +
+      '· 백업 시점 보관본은 <b>이 기기(브라우저)</b>에 저장됩니다. 구글 시트 쪽에 <b>기준 저장 액션(saveBaseline·getBaseline)</b>이 있으면 <b>로그인할 때·앱을 열 때 자동으로</b> 서버 기준을 확인해 <b>여러 기기가 같은 기준</b>을 쓰고, 기준 줄에 <b>서버 동기화됨 / 이 기기</b>로 표시됩니다. 서버가 아직 지원하지 않으면 예전처럼 이 기기 기준으로 동작합니다.' +
       '</div>';
     return { title: '사용 안내', body: body, foot: '<button class="btn btn-block" data-act="closeSheet">닫기</button>' };
   }
@@ -11525,6 +12391,131 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     pending: null, longTimer: null, suppressUntil: 0
   };
 
+  /* ---------- 🍪 모나카과자 렉 끌어서 옮기기 (터치 길게 누르기 · 마우스 끌기) ----------
+     렉을 260ms 누르고 있으면 들려서, 다른 렉 자리에 놓으면 그 자리로 옮기고
+     (과자가 있으면 12박스를 넘어도 혼합으로 그대로 합침), 위치 카드(믹스·세척실·과자제조실)에
+     놓으면 그 위치의 빈 렉으로 옮긴다. */
+  var wdrag = {
+    id: null, active: false, el: null, ghost: null, target: null, mouse: false,
+    pending: false, timer: null, px: 0, py: 0, suppressUntil: 0
+  };
+
+  function wTileOf(target) {
+    var el = target && target.closest ? target.closest('[data-key][data-act="wRack"], [data-key][data-act="wfPick"]') : null;
+    if (!el) return null;
+    if (!el.closest || !el.closest('#panel-wafer')) return null;
+    return el;
+  }
+  function wLocCardOf(target) {
+    var el = target && target.closest ? target.closest('#panel-wafer .card[data-wfloc]') : null;
+    return el || null;
+  }
+  /** 표의 빈 칸(＋ 자리) — 여기 놓으면 그 칸으로 옮긴다 */
+  function wGhostOf(target) {
+    var el = target && target.closest ? target.closest('#panel-wafer .wfk[data-act="wRackAt"]') : null;
+    return el || null;
+  }
+  function wfScrollToCard(locKey) {
+    try {
+      var el = document.querySelector('#panel-wafer .card[data-wfloc="' + locKey + '"]');
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } catch (e) {}
+  }
+  function wDragStart(el) {
+    var w = waferW(state);
+    var sl = w.racks[el.dataset.key];
+    if (!sl) return;
+    wdrag.id = el.dataset.key;
+    wdrag.active = true;
+    wdrag.el = el;
+    wdrag.suppressUntil = Date.now() + 950;
+    el.classList.add('wfdrag');
+    if (document.body && document.body.classList) document.body.classList.add('wfdragging');
+    var g = document.createElement('div');
+    g.className = 'wfghost';
+    g.textContent = waferSlotFullLabel(w, sl) + ' · ' + waferQty(waferSlotPieces(sl), waferSlotEa(sl));
+    g.style.left = '50%';
+    g.style.top = '50%';
+    document.body.appendChild(g);
+    wdrag.ghost = g;
+    if (typeof navigator !== 'undefined' && navigator.vibrate) { try { navigator.vibrate(20); } catch (err) {} }
+    toast('끌어서 옮길 렉 자리나 위치에 놓으세요');
+  }
+  function wDragMove(x, y) {
+    if (!wdrag.active) return;
+    if (wdrag.ghost) {
+      wdrag.ghost.style.left = x + 'px';
+      wdrag.ghost.style.top = y + 'px';
+    }
+    var el = document.elementFromPoint(x, y);
+    var gh = wGhostOf(el), t = wTileOf(el), card = wLocCardOf(el);
+    var next = gh || t || card;
+    if (wdrag.target && wdrag.target !== next) {
+      wdrag.target.classList.remove('dropok');
+      wdrag.target.classList.remove('wfdrop');
+    }
+    wdrag.target = next;
+    if (next) next.classList.add(gh || t ? 'dropok' : 'wfdrop');
+    /* 화면 끝에 가면 저절로 따라 내려가·올라간다 */
+    var h = window.innerHeight || 800;
+    if (y < 110) window.scrollBy(0, -14);
+    else if (y > h - 120) window.scrollBy(0, 14);
+  }
+  function wDragEnd() {
+    clearTimeout(wdrag.timer);
+    wdrag.pending = false;
+    if (wdrag.el) wdrag.el.classList.remove('wfdrag');
+    if (wdrag.target) {
+      wdrag.target.classList.remove('dropok');
+      wdrag.target.classList.remove('wfdrop');
+    }
+    var src = document.querySelectorAll ? document.querySelectorAll('.wfk.wfdrag') : [];
+    for (var i = 0; i < src.length; i++) src[i].classList.remove('wfdrag');
+    if (wdrag.ghost && wdrag.ghost.parentNode) wdrag.ghost.parentNode.removeChild(wdrag.ghost);
+    if (document.body && document.body.classList) document.body.classList.remove('wfdragging');
+    wdrag.id = null; wdrag.active = false; wdrag.el = null; wdrag.ghost = null; wdrag.target = null; wdrag.mouse = false;
+  }
+  /** 손을 뗀 자리에서 렉 이동 처리 */
+  function wDrop(x, y) {
+    var el = null;
+    try { el = document.elementFromPoint(x, y); } catch (e) { el = null; }
+    var gh = wGhostOf(el), t = wTileOf(el), card = wLocCardOf(el);
+    var from = wdrag.id;
+    wDragEnd();
+    wdrag.suppressUntil = Date.now() + 350;
+    if (!from) return;
+    if (t && t.dataset.key === from) return;   /* 제자리에 다시 놓음 — 아무 일도 하지 않는다 */
+    if (gh && gh.dataset.loc) {
+      var rg = waferMoveRackToPos(state, from, gh.dataset.loc, gh.dataset.row, gh.dataset.col);
+      if (!rg.ok) { toast(rg.error, true); return; }
+      rerender();
+      toast(rg.same ? '렉을 ' + rg.moved + '으로 옮겼습니다' : rg.from + ' → ' + rg.moved + ' 이동했습니다');
+      return;
+    }
+    if (t && t.dataset.key && t.dataset.key !== from) {
+      var r = waferDragMove(state, from, t.dataset.key);
+      if (!r.ok) { toast(r.error, true); return; }
+      rerender();
+      toast(r.mixed
+        ? r.from + ' → ' + r.to + ' 합쳤습니다 · 혼합 ' + r.lots + '로트'
+        : r.from + ' → ' + r.to + ' 이동했습니다');
+      return;
+    }
+    if (card && card.dataset.wfloc) {
+      var loc = card.dataset.wfloc;
+      var w = waferW(state);
+      var sl = w.racks[from];
+      if (sl && sl.loc === loc) { toast('이미 ' + waferLocName(w, loc) + '에 있습니다', true); return; }
+      var r2 = waferSelMove(state, [from], loc);
+      if (!r2.ok) { toast(r2.error, true); return; }
+      rerender();
+      toast((r2.pairs[0] ? r2.pairs[0].from + ' → ' + r2.pairs[0].to : waferLocName(w, loc) + '로 이동했습니다') +
+        (r2.created ? ' · 새 렉 ' + r2.created + '개' : ''));
+      return;
+    }
+    toast('옮길 자리를 찾지 못했습니다 · 렉 위나 위치 카드에 놓아 주세요', true);
+  }
+
   function tileOf(target) {
     var el = target && target.closest ? target.closest('[data-act="slot"]') : null;
     if (!el) return null;
@@ -11573,6 +12564,18 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
 
   /* 마우스: HTML5 드래그 */
   function onDragStart(e) {
+    var wt = wTileOf(e.target);
+    if (wt) {
+      if (!can('waferEdit') || (ui.wfSel && ui.wfSel.on)) { e.preventDefault(); return; }
+      wdrag.id = wt.dataset.key;
+      wdrag.el = wt;
+      wdrag.active = true;
+      wdrag.suppressUntil = Date.now() + 600;
+      try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', wt.dataset.key); } catch (err) {}
+      wt.classList.add('wfdrag');
+      if (document.body && document.body.classList) document.body.classList.add('wfdragging');
+      return;
+    }
     var el = tileOf(e.target);
     if (!el) return;
     if (el.classList.contains('empty')) { e.preventDefault(); return; }
@@ -11583,6 +12586,13 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     setTimeout(function () { if (drag.id) el.classList.add('dragging'); }, 0);
   }
   function onDragOver(e) {
+    if (wdrag.active) {
+      var wt2 = wTileOf(e.target), wc = wLocCardOf(e.target), wg = wGhostOf(e.target);
+      if (!wt2 && !wc && !wg) return;
+      e.preventDefault();
+      try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+      return;
+    }
     if (!drag.id) return;
     var el = tileOf(e.target);
     if (!el) { setDropHighlight(null); return; }
@@ -11594,6 +12604,11 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     if (!tileOf(e.target)) setDropHighlight(null);
   }
   function onDrop(e) {
+    if (wdrag.active) {
+      e.preventDefault();
+      wDrop(e.clientX, e.clientY);
+      return;
+    }
     if (!drag.id) return;
     var el = tileOf(e.target);
     if (!el) { finishDrag(); return; }
@@ -11603,10 +12618,30 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     finishDrag();
     doSlotMove(from, to);
   }
-  function onDragEnd() { finishDrag(); }
+  function onDragEnd() {
+    if (wdrag.active) { wDragEnd(); return; }
+    finishDrag();
+  }
 
-  /* 터치: 250ms 길게 누르면 끌기 시작 */
+  /* 터치: 250ms 길게 누르면 끌기 시작 · 🍪 렉은 터치 길게(260ms) / 마우스는 끌면 바로 */
   function onPointerDown(e) {
+    /* 🍪 모나카파자 렉 */
+    var wt = wTileOf(e.target);
+    if (wt && can('waferEdit') && !(ui.wfSel && ui.wfSel.on)) {
+      clearTimeout(wdrag.timer);
+      wdrag.pending = true;
+      wdrag.mouse = (e.pointerType === 'mouse');
+      wdrag.el = wt;
+      wdrag.px = e.clientX; wdrag.py = e.clientY;
+      if (!wdrag.mouse) {
+        wdrag.timer = setTimeout(function () {
+          if (!wdrag.pending) return;
+          wdrag.pending = false;
+          if (!document.body.contains(wt)) return;
+          wDragStart(wt);
+        }, 260);
+      }
+    }
     if (e.pointerType === 'mouse') return;
     var el = tileOf(e.target);
     if (!el || el.classList.contains('empty')) return;
@@ -11622,6 +12657,27 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     }, 250);
   }
   function onPointerMove(e) {
+    if (wdrag.active) {
+      if (e.cancelable) e.preventDefault();
+      wDragMove(e.clientX, e.clientY);
+      return;
+    }
+    if (wdrag.pending) {
+      var wdx = e.clientX - wdrag.px, wdy = e.clientY - wdrag.py;
+      var wd2 = wdx * wdx + wdy * wdy;
+      if (wdrag.mouse) {
+        /* 마우스는 6px만 움직여도 바로 끌기 시작(짧은 클릭은 그대로 시트 열기) */
+        if (wd2 > 36 && wdrag.el) {
+          var mel = wdrag.el;
+          wdrag.pending = false;
+          if (document.body.contains(mel)) { wDragStart(mel); wDragMove(e.clientX, e.clientY); }
+          if (e.cancelable) e.preventDefault();
+          return;
+        }
+      } else if (wd2 > 100) {
+        clearTimeout(wdrag.timer); wdrag.pending = false; wdrag.el = null;
+      }
+    }
     if (!drag.active) {
       if (!drag.pending) return;
       var dx = e.clientX - drag.px, dy = e.clientY - drag.py;
@@ -11634,6 +12690,9 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
   function onPointerUp(e) {
     clearTimeout(drag.longTimer);
     drag.pending = null;
+    clearTimeout(wdrag.timer);
+    wdrag.pending = false;
+    if (wdrag.active) { wDrop(e.clientX, e.clientY); return; }
     if (!drag.active) return;
     var el = drag.el || tileOf(document.elementFromPoint(e.clientX, e.clientY));
     var from = drag.id, to = el && el.dataset.id;
@@ -11641,8 +12700,13 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     finishDrag();
     if (to) doSlotMove(from, to);
   }
-  function onPointerCancel() { clearTimeout(drag.longTimer); drag.pending = null; if (drag.active) finishDrag(); }
-  function onTouchMove(e) { if (drag.active && e.cancelable) e.preventDefault(); }
+  function onPointerCancel() {
+    clearTimeout(drag.longTimer); drag.pending = null;
+    clearTimeout(wdrag.timer); wdrag.pending = false; wdrag.mouse = false;
+    if (wdrag.active) wDragEnd();
+    if (drag.active) finishDrag();
+  }
+  function onTouchMove(e) { if ((drag.active || wdrag.active) && e.cancelable) e.preventDefault(); }
 
   function syncTabs() {
     /* 모나카과자 권한이 없으면 탭 자체를 감춘다 (관리자는 언제나 보임) */
@@ -11664,6 +12728,76 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     if (pr) pr.style.display = ui.tab === 'wafer' ? 'none' : '';
   }
 
+  /* =========================================================
+     화면 돌림 막기 — 세로 고정
+     - 브라우저·설치 상태에 따라 되는 것이 다르므로 되는 것만 조용히 시도한다
+     - ① 메타 태그(screen-orientation·x5-orientation) ② screen.orientation.lock()
+       ③ 그래도 가로로 돌면 잠깐 덮는 안내(가로 화면 보호막)
+     ========================================================= */
+  function tryLockPortrait() {
+    try {
+      var so = (typeof screen !== 'undefined') ? screen.orientation : null;
+      if (so && typeof so.lock === 'function') {
+        var p = so.lock('portrait');
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+        return;
+      }
+      if (typeof screen !== 'undefined' && typeof screen.lockOrientation === 'function') {
+        screen.lockOrientation('portrait-primary'); return;
+      }
+      if (typeof screen !== 'undefined' && typeof screen.mozLockOrientation === 'function') {
+        screen.mozLockOrientation('portrait-primary'); return;
+      }
+      if (typeof screen !== 'undefined' && typeof screen.msLockOrientation === 'function') {
+        screen.msLockOrientation('portrait-primary');
+      }
+    } catch (e) { /* 되는 곳에서만 듣는다 */ }
+  }
+  /** 세로로 돌아오면 ‘가로로 그냥 보기’ 선택을 풀고 다시 세로 고정을 시도한다 */
+  function rotGuardSync() {
+    try {
+      var portrait = true;
+      if (typeof window.matchMedia === 'function') {
+        var m = window.matchMedia('(orientation: portrait)');
+        portrait = m ? m.matches : true;
+      }
+      if (portrait && document.body) document.body.classList.remove('rotignore');
+    } catch (e) {}
+  }
+  /** 홈 화면에 추가할 때 세로 고정이 걸리게 — manifest 가 없으면 인라인(데이터) manifest를 붙인다 */
+  function ensureManifest() {
+    try {
+      var man = {
+        name: '냉동실 재고관리 · 태극당 광주공장', short_name: '냉동실재고',
+        start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
+        background_color: '#eef1f6', theme_color: '#1F3864',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }
+        ]
+      };
+      var inline = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(man));
+      var link = document.querySelector('link[rel="manifest"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'manifest';
+        document.head.appendChild(link);
+        link.href = inline;
+        return;
+      }
+      if (typeof fetch !== 'function') return;
+      /* 파일로 바로 열었거나(file:) manifest 파일이 없는 곳이면 인라인 manifest로 대체한다
+         — 화면이 조용하게 뜨고, 홈 화면에 추가할 때 세로 고정이 걸린다 */
+      var proto = (typeof location !== 'undefined' && location.protocol) || '';
+      if (proto !== 'http:' && proto !== 'https:') { link.href = inline; return; }
+      fetch(link.href, { cache: 'no-store' }).then(function (r) {
+        if (!r || !r.ok) throw new Error('no manifest');
+      }).catch(function () {
+        if (link.href.indexOf('data:') !== 0) link.href = inline;
+      });
+    } catch (e) {}
+  }
+
   function rerender() {
     renderAll();
     updateTempBadges();
@@ -11672,16 +12806,21 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
 
   function onClick(e) {
     if (drag.suppressUntil && Date.now() < drag.suppressUntil) return;   /* 드래그 직후 클릭 무시 */
+    if (wdrag.suppressUntil && Date.now() < wdrag.suppressUntil) return;  /* 렉을 끌어다 놏은 직후 클릭 무시 */
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!el) return;
     var act = el.dataset.act;
     var d = el.dataset;
 
     /* 잠금 화면에서는 로그인·요청 관련 동작만 허용한다 */
-    if (locked && ['lockTab', 'joinSend', 'pendingCheck', 'pendingBack'].indexOf(act) < 0) return;
+    if (locked && ['lockTab', 'joinSend', 'pendingCheck', 'pendingBack', 'rotIgnore'].indexOf(act) < 0) return;
 
     switch (act) {
       case 'print': doPrint(); return;
+      case 'rotIgnore':
+        /* 가로 화면 안내를 이번 한 번만 건너뛰기 — 세로로 돌리면 다시 켜진다 */
+        if (document.body) document.body.classList.add('rotignore');
+        return;
 
       /* 📋 일일 재고표 */
       case 'rptOpen': rptOpen(''); return;
@@ -12142,10 +13281,92 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       }
       case 'wAddRack': {
         if (!can('waferEdit')) { toast('모나카과자 수정 권한이 없습니다', true); return; }
-        var ar2 = waferAddRack(state, d.loc || '');
-        if (!ar2.ok) { toast(ar2.error, true); return; }
+        var locA = d.loc || 'mix';
+        if (locA === 'wash') { toast('세척실은 [줄/렉 수 편집]에서 줄을 맞춥니다', true); return; }
+        openSheet({ type: 'wafer', view: 'grid', draft: waferGridDraft(locA) });
+        return;
+      }
+      /* 🍪 방 접기/펼치기 — 재고가 있어도 그대로 접힌다 */
+      case 'wfFold': {
+        var fl = String(d.loc || '');
+        if (!fl) return;
+        if (!ui.wfFold) ui.wfFold = {};
+        if (ui.wfFold[fl]) delete ui.wfFold[fl]; else ui.wfFold[fl] = 1;
+        saveUi();
         rerender();
-        toast(ar2.label + ' 렉을 세웠습니다');
+        return;
+      }
+      /* 🍪 한눈에 보기 — 방 하나를 카드 폭에 맞춰 줄이거나 원래 크기로 되둔다 */
+      case 'wfZoom': {
+        var zl = String(d.loc || '');
+        if (!zl) return;
+        if (!ui.wfZoom) ui.wfZoom = {};
+        var zOn = !!ui.wfZoom[zl];
+        if (zOn) delete ui.wfZoom[zl]; else ui.wfZoom[zl] = 1;
+        saveUi();
+        rerender();
+        toast((waferLocName(waferW(state), zl)) + (zOn ? ' — 원래 크기로 돌렸습니다' : ' — 한눈에 보기'));
+        return;
+      }
+      /* ★ 즐겨찾기 — 고른 방을 모나카과자 목록 맨 위에 고정/해제 */
+      case 'wfFav': {
+        var fv = String(d.loc || '');
+        if (!fv) return;
+        var nmFv = waferLocName(waferW(state), fv);
+        if (!ui.wfFav) ui.wfFav = [];
+        var atFv = ui.wfFav.indexOf(fv);
+        if (atFv >= 0) ui.wfFav.splice(atFv, 1); else ui.wfFav.push(fv);
+        saveUi();
+        rerender();
+        toast(atFv >= 0 ? nmFv + ' 즐겨찾기를 풀었습니다' : nmFv + '을 맨 위에 고정했습니다 ★');
+        return;
+      }
+      /* ＋ 렉 추가 — 엑셀 표 그리기 (10×10 · 그린 모양 그대로) */
+      case 'xgMode': {
+        var dm = ui.sheet && ui.sheet.draft;
+        if (!dm) return;
+        dm.xgMode = d.v === 'rect' ? 'rect' : 'draw';
+        xgPaint();
+        return;
+      }
+      case 'xgClear': {
+        var dc = ui.sheet && ui.sheet.draft;
+        if (!dc) return;
+        dc.cells = {};
+        xgPaint();
+        return;
+      }
+      case 'xgPreset': {
+        var dp = ui.sheet && ui.sheet.draft;
+        if (!dp) return;
+        dp.cells = {};
+        xgFillRect(dp, 1, 1, clamp(Math.round(num(d.r)) || 1, 1, WAFER_GRID_MAX_R), clamp(Math.round(num(d.c)) || 1, 1, WAFER_GRID_MAX_C), 1);
+        xgPaint();
+        return;
+      }
+      case 'xgGo': {
+        var dg = ui.sheet && ui.sheet.draft;
+        if (!dg) return;
+        if (!can('waferEdit')) { toast('모나카과자 수정 권한이 없습니다', true); return; }
+        var gr = waferAddRacksGrid(state, dg.loc, xgListFor(dg));
+        if (!gr.ok) { toast(gr.error, true); return; }
+        /* 세운 렉을 바로 보게 위치를 그 카드로 옮긴다 */
+        closeSheet();
+        rerender();
+        setTimeout(function () { wfScrollToCard(gr.loc); }, 30);
+        if (gr.cleared) { toast(gr.name + '의 표 모양을 지웠습니다'); return; }
+        toast(gr.name + '에 ' + gr.cells + '칸 표 — ' +
+          (gr.made ? gr.made + '렉을 새로 세웠습니다' : '새로 세운 렉 없이 표 모양만 저장했습니다') +
+          (gr.reused ? ' · 이미 있던 렉 ' + gr.reused + '개를 칸에 놓음' : '') +
+          (gr.had ? ' · 이미 있던 칸 ' + gr.had + '개는 그대로' : ''));
+        return;
+      }
+      case 'wRackAt': {
+        if (!can('waferEdit')) { toast('모나카과자 수정 권한이 없습니다', true); return; }
+        var ra = waferAddRackAt(state, d.loc || '', d.row, d.col);
+        if (!ra.ok) { toast(ra.error, true); return; }
+        rerender();
+        toast(ra.label + ' 자리에 렉을 세웠습니다');
         return;
       }
       case 'wRackRemove': {
@@ -12424,8 +13645,6 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
           out.push({ id: r.id || waferNextLotId(waferW(state)), item: it, date: String(r.date || ''), boxes: Math.floor(pcE / rowEa2), ea: pcE % rowEa2, eaPerBox: rowEa2, memo: String(r.memo || '').trim(), at: isoNow() });
         }
         if (!out.length && waferSlotLots(slE).length) { toast('품목과 수량을 하나 이상 남겨 주세요', true); return; }
-        var boxesUsed = out.reduce(function (a, l) { return a + (waferLotPieces(l) / waferLotEa(l)); }, 0);
-        if (boxesUsed > WAFER_RACK_BOXES + 0.000001) { toast('한 렉은 12박스까지입니다', true); return; }
         out.sort(function (a, b) { return String(a.date || '9999').localeCompare(String(b.date || '9999')); });
         slE.lots = out;
         out.forEach(function (l) { if (waferW(state).items.indexOf(l.item) < 0 && !waferItemDef(l.item)) waferW(state).items.push(l.item); });
@@ -13225,8 +14444,13 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
             prevLoadMonths();
             /* 서버 state가 바뀌었으니 다시 받아 맞춘 뒤(밀어 올리지 않는다) 결과를 알린다 */
             syncPull({ reason: 'backup' }).then(function () {
+              /* 백업을 마친 이 시점의 상태를 [초기 데이터로 되돌리기]의 기준으로 저장한다 */
+              var bl = saveBaseline(bmRun);
               rerender();
-              toast(prevMonthLabel(bmRun) + ' 기록을 백업했습니다 (' + mvTx + ')');
+              toast(prevMonthLabel(bmRun) + ' 기록을 백업했습니다 (' + mvTx + ')' +
+                (bl.ok ? ' · 이 시점을 초기 데이터 기준으로 저장' : ' · 초기 기준 저장 실패(용량)'));
+              /* 서버가 기준 저장(saveBaseline)을 알아보면 다른 기기와 같이 쓰도록 올려 둔다 */
+              if (bl.ok) baselinePush(bmRun, true).then(function (rB) { if (rB && rB.ok) rerender(); });
             });
             return;
           }
@@ -13236,6 +14460,29 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       }
       case 'restore': if (!can('restore')) { toast('복원은 관리자만 할 수 있습니다', true); return; } document.getElementById('restoreFile').click(); return;
       case 'reset': if (!can('reset')) { toast('초기화는 관리자만 할 수 있습니다', true); return; } resetData(); return;
+      case 'baselineSave': {
+        if (role !== 'admin') { toast('관리자만 할 수 있습니다', true); return; }
+        var bs = saveBaseline('');
+        rerender();
+        if (!bs.ok) { toast('저장하지 못했습니다 — ' + bs.error, true); return; }
+        toast('지금 상태를 초기 데이터 기준으로 저장했습니다 (' + nf(bs.chars) + '자)' + (baselineServerReady() ? ' · 서버에도 보내는 중…' : ''));
+        if (baselineServerReady()) baselinePush('', false).then(function () { rerender(); });
+        return;
+      }
+      case 'baselinePull': {
+        if (role !== 'admin') { toast('관리자만 할 수 있습니다', true); return; }
+        if (!sync.url) { toast('구글 시트 연동 후 사용할 수 있습니다', true); return; }
+        baselinePull({ force: !!d.force }).then(function () { rerender(); });
+        return;
+      }
+      case 'baselineClear': {
+        if (role !== 'admin') { toast('관리자만 할 수 있습니다', true); return; }
+        if (!confirm('백업 시점 보관본을 지울까요?\n그러면 [초기 데이터로 되돌리기]는 11.27 예전 데이터로 돌아갑니다.\n(서버에 올려 둔 기준은 지우지 않고 그대로 둡니다.)')) return;
+        clearBaseline();
+        rerender();
+        toast('초기 데이터 기준을 지웠습니다');
+        return;
+      }
 
       case 'syncSave': {
         var urlEl = document.getElementById('syncUrl');
@@ -13257,6 +14504,40 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       }
       case 'saveSync': {
         saveSyncNow();   /* 결과는 토스트와 상단 배지로 바로 보여 준다 */
+        return;
+      }
+      /* 🔄 최신화 — 서버의 최신 재고(state)와 초기 데이터 기준(getBaseline)을 함께 다시 받는다 */
+      case 'refreshAll': {
+        if (locked) return;
+        if (!sync.url) { toast('구글 시트를 연결하면 서버 최신 상태를 받아 옵니다', true); return; }
+        if (!can('view')) { toast('보기 권한이 없습니다', true); return; }
+        var rfb = document.getElementById('btnRefresh');
+        if (rfb && rfb.classList.contains('busy')) return;   /* 두 번 눌러도 한 번만 */
+        if (rfb) rfb.classList.add('busy');
+        toast('🔄 서버에서 최신 상태를 받는 중...');
+        /* 아직 올라가는 중인 저장이 있으면 먼저 마무리해야 방금 올린 이 기기 상태로 서버를 덮지 않는다 */
+        waitPushIdle(6000).then(function () { return syncPull({ reason: 'manual' }); }).then(function (r5) {
+          /* 창(시트)이 열려 있으면 받은 상태를 잠시 미뤄 둔다 — 닫으면 바로 적용된다 */
+          var waitApply = !r5.changed && !!sync.deferred;
+          var msg = (r5 && r5.ok)
+            ? (r5.changed ? '재고를 최신으로 맞췄습니다'
+              : (waitApply ? '최신 재고를 받았습니다(열린 창을 닫으면 적용)' : '재고는 이미 최신입니다'))
+            : (r5 && r5.error === 'forbidden' ? '서버에서 권한을 거부했습니다' : '재고를 받지 못했습니다(연결 확인)');
+          var pB = (role === 'admin' && baselineServerReady()) ? baselinePull({ silent: true }) : Promise.resolve(null);
+          return pB.then(function (rb) {
+            if (rfb) rfb.classList.remove('busy');
+            var bmsg = '';
+            if (rb) {
+              if (rb.ok) bmsg = ' · 초기 기준도 서버 기준(' + (rb.label || '') + ')으로 맞췄습니다';
+              else if (rb.error === 'older' || rb.error === 'kept') bmsg = ' · 초기 기준은 이 기기 것을 그대로 둡니다';
+              else if (rb.error === 'cleared') bmsg = ' · 이 기기에서 지운 초기 기준은 그대로 둡니다';
+              else if (rb.error === 'unsupported') bmsg = ' · 서버가 초기 기준을 아직 지원하지 않습니다';
+            }
+            rerender();
+            toast('🔄 ' + msg + bmsg, !(r5 && r5.ok));
+            return { ok: !!(r5 && r5.ok), state: msg, baseline: bmsg, changed: !!(r5 && r5.changed) };
+          });
+        });
         return;
       }
       case 'syncNow': {
@@ -13816,12 +15097,242 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     return true;
   }
 
+  /* ---------- 초기 데이터 기준 (마지막 백업 시점) ----------
+     [이 달 기록 백업]을 마치면 그 직후 상태(현재 재고 + 이번 달 기록)를 이 기기에 저장해 두고,
+     [초기 데이터로 되돌리기]를 누를 때 11.27 예전 데이터 대신 그 시점으로 돌린다.
+     state 밖(localStorage 별도 키)에 둔다 — 구글 시트로 올라가는 state를 두 배로 키우지 않으려고. */
+  function baselineInfo() {
+    try {
+      var raw = localStorage.getItem(BASELINE_KEY);
+      if (!raw) return null;
+      var b = JSON.parse(raw);
+      if (!b || !b.at) return null;
+      if (!b.state || !b.state.slots) return { at: b.at, month: b.month || '', chars: raw.length, broken: true, src: b.src || 'local', label: b.label || '' };
+      return { at: b.at, month: b.month || '', chars: raw.length, broken: false, state: b.state, src: b.src || 'local', label: b.label || '', syncedAt: b.syncedAt || '', from: b.from || '' };
+    } catch (e) { return null; }
+  }
+  function baselineLabel(b) {
+    if (!b) return '';
+    var d = String(b.at || '').slice(0, 10).replace(/-/g, '.');
+    return d + (b.month ? ' · ' + prevMonthLabel(b.month) + ' 백업' : '');
+  }
+  /** 지금 상태를 초기 데이터 기준으로 저장 — month 는 백업 달(YYYY-MM), 없으면 수동 저장 */
+  function saveBaseline(month) {
+    try {
+      var at = isoNow();
+      var prev = baselineInfo();
+      var raw = JSON.stringify({
+        at: at, month: String(month || ''), state: state,
+        src: 'local', label: baselineLabel({ at: at, month: String(month || '') }),
+        from: (prev && prev.from) || '', syncedAt: ''
+      });
+      localStorage.setItem(BASELINE_KEY, raw);
+      try { localStorage.removeItem(BASELINE_OFF_KEY); } catch (eClr) {}
+      return { ok: true, at: at, chars: raw.length };
+    } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+  }
+  function clearBaseline() {
+    try { localStorage.removeItem(BASELINE_KEY); } catch (e) {}
+    /* 지운 시각을 남겨, 더 오래된 서버 기준을 다시 받아 오지 않는다 */
+    try { localStorage.setItem(BASELINE_OFF_KEY, isoNow()); } catch (e2) {}
+    ui.baselineSync = { state: 'cleared', at: '', msg: '초기 기준을 지웠습니다 — 이 기기에서는 예전 서버 기준을 다시 받지 않습니다', busy: false, tried: true };
+  }
+  function baselineClearedAt() {
+    try { return String(localStorage.getItem(BASELINE_OFF_KEY) || ''); } catch (e) { return ''; }
+  }
+  /** 기준 시각 비교용 — '2026-12-04T15:00:00' · ISO(Z·+09:00) 모두 같은 시간축으로 */
+  function baselineTime(v) {
+    var t = Date.parse(String(v || ''));
+    return isNaN(t) ? 0 : t;
+  }
+
+  /* ---------- 📌 초기 데이터 기준 — 여러 기기 공유(서버 saveBaseline · getBaseline) ----------
+     갈민기 님 측 Code.gs에 아래 두 액션이 추가되면 자동으로 서버 기준을 같이 쓴다.
+       ① { action:'saveBaseline', u, pin, baseline:<state 스냅샷>, at, label } → { ok:true, at, label }
+       ② { action:'getBaseline',  u, pin } → { ok:true, baseline, at, label }
+     서버가 아직 이 액션을 모르거나 오프라인이면 조용히 실패하고 이 기기(localStorage) 기준으로 그대로 돈다.
+     기준 스냅샷은 state(시트 state 셀)에 넣지 않는다 — 50,000자 한도를 건드리지 않으려고. */
+  function baselineServerReady() {
+    return !!(sync.url && !sync.off && navigator.onLine !== false);
+  }
+  function baselineServerPost(body) {
+    if (!baselineServerReady()) return Promise.reject(new Error('offline'));
+    body.u = workerName();
+    body.pin = (auth && auth.pinHash) || '';
+    return authPost(body);
+  }
+  function baselineSyncNote(txt) {
+    ui.baselineSync.state = txt.state || ui.baselineSync.state;
+    ui.baselineSync.at = txt.at || ui.baselineSync.at;
+    ui.baselineSync.msg = txt.msg || '';
+  }
+  /** 이 기기 기준을 서버에도 저장 — 실패해도 아무것도 망가뜨리지 않는다 */
+  function baselinePush(month, quiet) {
+    var bl = baselineInfo();
+    if (!bl || bl.broken) return Promise.resolve({ ok: false, error: 'no_baseline' });
+    if (!baselineServerReady()) {
+      baselineSyncNote({ state: 'offline', msg: '서버 미연결 — 이 기기 기준으로 동작합니다' });
+      return Promise.resolve({ ok: false, error: 'offline' });
+    }
+    /* Code.gs는 기준 스냅샷을 48,000자까지 받는다 — 너무 크면 보내지 않고 이 기기 기준만 남긴다 */
+    var snapLen = 0;
+    try { snapLen = JSON.stringify(bl.state).length; } catch (eLen) { snapLen = 0; }
+    if (snapLen > BASELINE_SERVER_MAX) {
+      baselineSyncNote({ state: 'toolarge', msg: '기준이 ' + nf(snapLen) + '자로 서버 한도(48,000자)를 넘어 이 기기에만 저장했습니다' });
+      if (!quiet) toast('기준이 너무 큽니다(' + nf(snapLen) + '자) — 이 기기에만 저장했습니다', true);
+      return Promise.resolve({ ok: false, error: 'toolarge', chars: snapLen });
+    }
+    ui.baselineSync.busy = true;
+    return baselineServerPost({
+      action: 'saveBaseline', baseline: bl.state, at: bl.at,
+      label: bl.label || baselineLabel(bl), month: bl.month || String(month || '')
+    }).then(function (res) {
+      ui.baselineSync.busy = false;
+      if (res && res.ok) {
+        try {
+          var raw = localStorage.getItem(BASELINE_KEY);
+          var b = raw ? JSON.parse(raw) : null;
+          if (b && b.at === bl.at) {
+            b.src = 'server';
+            b.syncedAt = res.at || isoNow();
+            b.label = res.label || b.label || '';
+            b.from = 'server';
+            localStorage.setItem(BASELINE_KEY, JSON.stringify(b));
+          }
+        } catch (e2) {}
+        baselineSyncNote({ state: 'ok', at: res.at || bl.at, msg: '서버에 기준을 저장했습니다' });
+        if (!quiet) toast('📌 초기 기준을 서버에도 저장했습니다(다른 기기와 함께 씀)');
+        return { ok: true, at: res.at || bl.at };
+      }
+      /* 서버가 이 액션을 아직 모름(다른 액션 전용 서버) — 이 기기 기준으로 계속 */
+      if (res && (res.code === 401 || res.code === 403)) {
+        baselineSyncNote({ state: 'denied', msg: '서버가 기준 저장을 허용하지 않았습니다(권한 확인)' });
+        if (!quiet) toast('서버가 기준 저장을 허용하지 않았습니다(권한 확인) — 이 기기 기준으로 둡니다', true);
+        return { ok: false, error: 'denied' };
+      }
+      baselineSyncNote({ state: 'unsupported', msg: '서버가 초기 기준 저장을 아직 지원하지 않습니다 — 이 기기 기준으로 동작합니다' });
+      if (!quiet) toast('서버가 초기 기준 저장을 아직 지원하지 않습니다 — 이 기기 기준으로 동작합니다', true);
+      return { ok: false, error: 'unsupported' };
+    }).catch(function (e3) {
+      ui.baselineSync.busy = false;
+      baselineSyncNote({ state: 'offline', msg: '서버에 닿지 않아 이 기기 기준으로 동작합니다' });
+      if (!quiet) toast('서버에 닿지 않았습니다 — 이 기기 기준으로 그대로 둡니다', true);
+      return { ok: false, error: String((e3 && e3.message) || e3) };
+    });
+  }
+  /** 서버 기준 가져오기 — 서버가 있으면 이 기기 기준을 맞춘다 */
+  function baselinePull(opt) {
+    opt = opt || {};
+    if (!baselineServerReady()) {
+      baselineSyncNote({ state: 'offline', msg: '서버 미연결 — 이 기기 기준으로 동작합니다' });
+      if (!opt.silent) toast('서버 미연결 — 이 기기 기준을 그대로 씁니다', true);
+      return Promise.resolve({ ok: false, error: 'offline' });
+    }
+    ui.baselineSync.busy = true;
+    if (!opt.silent) toast('서버에 저장된 초기 기준을 확인하는 중...');
+    return baselineServerPost({ action: 'getBaseline' }).then(function (res) {
+      ui.baselineSync.busy = false;
+      if (!res || !res.ok || !res.baseline) {
+        if (res && res.code) {
+          baselineSyncNote({ state: 'denied', msg: '서버가 기준 조회를 허용하지 않았습니다' + (res.message ? ' — ' + String(res.message) : '') });
+          if (!opt.silent) toast('서버가 기준 조회를 허용하지 않았습니다 — 이 기기 기준을 그대로 씁니다', true);
+          return { ok: false, error: 'denied' };
+        }
+        if (res && res.ok === false && !res.baseline) {
+          baselineSyncNote({ state: 'unsupported', msg: '서버가 초기 기준을 아직 지원하지 않습니다 — 이 기기 기준으로 동작합니다' });
+          if (!opt.silent) toast('서버가 초기 기준을 아직 지원하지 않습니다 — 이 기기 기준을 그대로 씁니다', true);
+          return { ok: false, error: 'empty' };
+        }
+        baselineSyncNote({ state: 'empty', msg: '서버에 저장된 초기 기준이 아직 없습니다' });
+        if (!opt.silent) toast('서버에 저장된 초기 기준이 아직 없습니다', true);
+        return { ok: false, error: 'empty' };
+      }
+      var snap = res.baseline;
+      if (typeof snap === 'string') { try { snap = JSON.parse(snap); } catch (eP) { snap = null; } }
+      if (!snap || !snap.slots) {
+        baselineSyncNote({ state: 'empty', msg: '서버에 저장된 초기 기준이 아직 없습니다' });
+        if (!opt.silent) toast('서버 기준을 읽지 못했습니다', true);
+        return { ok: false, error: 'bad' };
+      }
+      var at = String(res.at || isoNow());
+      var cur = baselineInfo();
+      /* 이 기기에서 [기준 지우기]를 누른 뒤의 서버 기준(더 오래된 것)은 다시 받지 않는다 */
+      var cleared = baselineClearedAt();
+      if (cleared && baselineTime(at) <= baselineTime(cleared) && !opt.force) {
+        baselineSyncNote({ state: 'kept', at: at, msg: '이 기기에서 지운 뒤라 서버 기준을 그대로 두었습니다' });
+        if (!opt.silent) toast('이 기기에서 지운 뒤라 서버 기준을 그대로 두었습니다', true);
+        return { ok: false, error: 'cleared' };
+      }
+      /* 자동(조용한) 불러오기는 더 새 기준만 받아 온다 — 방금 이 기기에서 잡은 기준을 되돌리지 않게 */
+      if (opt.silent && cur && !cur.broken && baselineTime(cur.at) >= baselineTime(at)) {
+        baselineSyncNote({ state: 'kept', at: at, msg: '서버 기준이 이 기기보다 오래되어 그대로 둡니다' });
+        return { ok: false, error: 'older' };
+      }
+      var label = String(res.label || '').trim() || baselineLabel({ at: at, month: String(res.month || '') });
+      try {
+        localStorage.setItem(BASELINE_KEY, JSON.stringify({
+          at: at, month: String(res.month || ''), state: snap,
+          src: 'server', label: label, syncedAt: isoNow(), from: 'server'
+        }));
+      } catch (eS) {
+        baselineSyncNote({ state: 'error', msg: '서버 기준을 이 기기에 저장하지 못했습니다(용량)' });
+        if (!opt.silent) toast('서버 기준을 이 기기에 저장하지 못했습니다(용량)', true);
+        return { ok: false, error: 'quota' };
+      }
+      baselineSyncNote({ state: 'ok', at: at, msg: '서버 기준을 받아 왔습니다' });
+      if (!opt.silent) { rerender(); toast('서버 기준(' + label + ')을 받아 왔습니다'); }
+      return { ok: true, at: at, label: label };
+    }).catch(function (e4) {
+      ui.baselineSync.busy = false;
+      baselineSyncNote({ state: 'offline', msg: '서버에 닿지 않아 이 기기 기준으로 동작합니다' });
+      if (!opt.silent) toast('서버에 닿지 않았습니다 — 이 기기 기준을 그대로 씁니다', true);
+      return { ok: false, error: String((e4 && e4.message) || e4) };
+    });
+  }
+  /** 로그인하고 서버에 붙으면 한 번만 조용히 서버 기준을 확인한다 */
+  function baselineSyncMaybe() {
+    if (ui.baselineSync.tried) return;
+    if (!sync.url || sync.off) return;
+    ui.baselineSync.tried = true;
+    setTimeout(function () { if (!locked && can('view')) baselinePull({ silent: true }).then(function (r) { if (r && r.ok && ui.tab === 'sum') renderSum(); }); }, 1400);
+  }
+  /** 관리자 화면에 보일 서버 연동 설명 한 줄 */
+  function baselineSyncText() {
+    var s = ui.baselineSync || {};
+    if (!sync.url) return '☁️ 구글 시트를 연결하면 이 기준을 <b>다른 기기와 함께</b> 씁니다.';
+    if (s.busy) return '☁️ 서버 기준을 확인하는 중입니다…';
+    if (s.msg) return '☁️ ' + esc(s.msg) + (s.state === 'ok' ? ' — 다른 기기도 같은 기준을 씁니다.' : '');
+    if (sync.status === 'error') return '☁️ 오프라인 — 이 기기 기준으로 동작하고, 연결되면 서버 기준을 확인합니다.';
+    return '☁️ 서버 기준을 아직 확인하지 않았습니다. <b>[서버 기준 불러오기]</b>로 바로 확인할 수 있습니다.';
+  }
+
+
   function resetData() {
     if (!can('reset')) return;
-    var msg = '11.27 시트 초기 데이터로 되돌립니다.\n지금까지 입력한 입고·출고 기록이 모두 사라집니다.' +
+    var bl = baselineInfo();
+    var useBl = !!(bl && !bl.broken);
+    var msg = (useBl
+        ? '마지막 백업 시점(' + baselineLabel(bl) + ') 상태로 되돌립니다.' + (bl.src === 'server' ? ' (서버 공유 기준)' : ' (이 기기 기준)') + '\n그 뒤에 입력한 입고·출고·요청 기록이 모두 사라집니다.'
+        : '11.27 시트 초기 데이터로 되돌립니다.\n지금까지 입력한 입고·출고 기록이 모두 사라집니다.') +
       (sync.url ? '\n\n☁️ 구글 시트와 동기화 중입니다. 이 기기뿐 아니라 모든 기기의 재고가 초기화됩니다.' : '') +
       '\n\n계속할까요?';
     if (!confirm(msg)) return;
+    if (useBl) {
+      /* 저장해 둔 스냅샷을 그대로 복제해 쓴다(보관본은 손대지 않는다) */
+      var s = null;
+      try { s = JSON.parse(JSON.stringify(bl.state)); } catch (e) { s = null; }
+      if (s && s.slots) {
+        state = normalizeState(s);
+        if (!state.layout) state.layout = SEED.layout;
+        state.updatedAt = isoNow();
+        saveState();
+        ui.savedAt = state.updatedAt;
+        rerender();
+        toast('백업 시점(' + baselineLabel(bl) + ') 상태로 되돌렸습니다');
+        return;
+      }
+      toast('백업 시점 보관본을 읽지 못해 11.27 초기 데이터로 돌립니다', true);
+    }
     state = seedState(SEED);
     saveState();
     ui.savedAt = state.updatedAt;
@@ -13906,6 +15417,25 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     document.addEventListener('contextmenu', function (e) {
       if (drag.active) e.preventDefault();
     });
+
+    /* 화면 돌림 막기 — 세로 고정 시도(되는 브라우저에서만). 첫 손짓·화면 돌림에서도 다시 시도한다 */
+    if (document.body) document.body.classList.remove('rotignore');
+    ensureManifest();
+    tryLockPortrait();
+    rotGuardSync();
+    window.addEventListener('orientationchange', function () {
+      setTimeout(function () { tryLockPortrait(); rotGuardSync(); }, 120);
+    });
+    window.addEventListener('resize', rotGuardSync);
+    var rotOnce = function () {
+      tryLockPortrait();
+      document.removeEventListener('pointerdown', rotOnce, true);
+      document.removeEventListener('touchstart', rotOnce, true);
+      if (document.removeEventListener) document.removeEventListener('click', rotOnce, true);
+    };
+    document.addEventListener('pointerdown', rotOnce, true);
+    document.addEventListener('touchstart', rotOnce, true);
+    document.addEventListener('click', rotOnce, true);
 
     var fileEl = document.getElementById('restoreFile');
     if (fileEl) fileEl.addEventListener('change', function () {
@@ -14500,6 +16030,51 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
   var UPDATE_SEEN_KEY = 'tgd_seen_update_ver';
   var CHANGELOG = [
     {
+      id: 'v2026-12-04-4', date: '2026-12-04', title: '초기 기준 여러 기기 공유 · 한눈에 보기 · ★ 즐겨찾기 고정',
+      items: [
+        '📌 <b>초기 데이터 기준 — 여러 기기 공유</b> — [이 달 기록 백업]을 마치거나 <b>[지금 상태를 초기 기준으로]</b>를 누를 때, 기준을 이 기기(localStorage)에 저장하는 것과 함께 <b>구글 시트 쪽에도 보냅니다</b>(<code>saveBaseline</code> · <code>getBaseline</code>). ' +
+          '<b>로그인할 때와 앱을 처음 열 때</b> 서버 기준을 <b>조용히 확인해</b> 다른 기기와 같은 기준을 씁니다(오프라인이거나 서버가 아직 모르는 액션이면 <b>이 기기 기준으로 그대로</b>). 기준 줄에 <b>“서버 동기화됨 / 이 기기”</b>가 표시되고, <b>[서버 기준 불러오기]</b>로 바로 맞출 수 있습니다.',
+        '🔐 <b>서버와 주고받는 방식</b> — 기준 저장·조회 모두 <b>로그인한 사람 이름(u)과 비밀번호(pin)</b>를 함께 보내고, 기준 스냅샷은 <b>POST 본문</b>으로 보냅니다(주소창 GET 아님 · 서버 한도 48,000자, 넘으면 이 기기에만 저장). ' +
+          '<b>서버(<code>Code.gs</code>)가 아직 이 두 액션이 없거나 답이 없을 때도 오류 없이 이 기기 기준으로 동작</b>하고, 액션이 갖춰지면 앱을 바꾸지 않아도 자동으로 함께 쓰기 시작합니다. 기준은 <code>state</code>에 넣지 않아 <b>시트 셀 50,000자 한도</b>를 그대로 지킵니다.',
+        '🔄 <b>[최신화] 버튼</b> — 상단 <b>🔄 최신화</b>(또는 아래 <b>☁️ 구글 시트 연동 · 초기 기준</b> 줄의 같은 버튼)를 누르면 <b>서버의 최신 재고(state)</b>와 <b>초기 데이터 기준(getBaseline)</b>을 <b>한 번에</b> 다시 받습니다. 화면에는 <b>“재고를 최신으로 맞췄습니다 · 초기 기준도 서버 기준으로 맞췄습니다”</b>처럼 결과가 나오고, 서버에 닿지 않으면 이 기기 상태를 그대로 둡니다.',
+        '🔍 <b>모나카과자 한눈에 보기</b> — 세척실·믹스보관실·과자제조실·기타 위치 머리의 <b>[한눈에 보기]</b>를 누르면 <b>최대 10×10 표</b>와 세척실 줄 전체가 <b>카드 폭에 맞춰</b> 한 화면에 들어옵니다(옆으로 밀지 않아도 됨). ' +
+          '칸마다 <b>품목 색 바탕에 박스 수</b>가 크게 보이고, <b>빈 렉은 점선</b>으로 구분됩니다. <b>렉을 누르면 그대로 상세 창</b>이 열리고, 길게 끌어 이동도 됩니다. <b>[원래 크기]</b>로 되돌리고, 방마다 따로 기억합니다.',
+        '★ <b>즐겨찾기 위치 고정</b> — 방 머리의 <b>☆</b>를 누르면 그 방이 모나카과자 목록 <b>맨 위로 고정</b>되고 <b>★ 즐겨찾기</b> 표시가 붙습니다(누른 순서대로 먼저). 끌어 놓은 상태는 이 기기에 기억되어, 앱을 다시 열어도 그대로입니다. <b>접기 · 한눈에 보기</b>와 함께 씁니다.'
+      ]
+    },
+    {
+      id: 'v2026-12-04-3', date: '2026-12-04', title: '표 그리기 10×10 · 그린 모양 그대로 · 1렉 12박스 제한 해제',
+      items: [
+        '📐 <b>표 그리기 10×10</b> — <b>＋ 렉 추가</b>의 표 판을 <b>10줄 × 10칸</b>까지 넓혔습니다. 칸을 <b>톡 누르면 칠해지고</b> 다시 누르면 지워져서, ㄱ자·ㄷ자처럼 <b>사이를 비운 모양</b>도 손가락으로 그대로 그립니다. ' +
+          '<b>▭ 사각형</b>을 고르면 끈 만큼 네모로 채워지고, <b>2×3 · 3×4 · 5×5 · 10×10</b> 빠른 선택과 <b>전체 지우기</b>도 있습니다.<br>' +
+          '그린 칸 수가 <b>“그린 칸 14개 → 14렉 세우기”</b>처럼 바로 보입니다.',
+        '🖼️ <b>그린 모양 그대로 화면에 남기기</b> — 모나카과자 화면도 <b>칠한 칸만</b> 렉 자리(재고 타일·빈 ＋)로 보이고, <b>비워 둔 칸은 빈 바닥</b>으로 그려집니다. ' +
+          '내가 그린 표(사이 통로·ㄱ자 모양)가 화면에 그대로 살아 있고, 빈 렉을 지워도 모양이 남습니다. 칸이 많아 화면보다 넓으면 <b>카드 안에서 옆으로 밀어</b> 보면 됩니다(칸 크기는 줄지 않아 휴대폰·PC 모두 모양이 그대로입니다).',
+        '🍪 <b>1렉 12박스 제한 없애기</b> — 12박스는 <b>채우는 기준</b>일 뿐, 이제 <b>13박스처럼 한 박스 더 얹어도</b> 입고·혼합·이동이 막히지 않습니다. ' +
+          '렉이 꽉 차면 남은 수량은 마지막 렉에 그대로 얹히고, 렉을 끌어 합칠 때도 12박스를 넘겨 그대로 합쳐집니다.',
+        '🗄️ <b>[이 달 기록 백업] = 새 초기 데이터 기준</b> — 백업을 마치면 <b>그 시점의 상태(현재 재고 + 이번 달 기록)</b>를 이 기기에 저장해 두고, ' +
+          '<b>[초기 데이터로 되돌리기]</b>를 누를 때 11.27 예전 데이터가 아니라 <b>마지막 백업 시점</b>으로 돌립니다. 보관본이 없으면 예전처럼 11.27 데이터로 돌아갑니다. ' +
+          '필요할 때 <b>[지금 상태를 초기 기준으로]</b>를 눌러 직접 기준을 잡을 수도 있습니다.',
+        '🧵 <b>모나카과자 방 접기</b> — 세척실·믹스보관실·과자제조실(기타 위치 포함) 머리의 <b>[접기 ▲]</b>로 렉 칸을 접어 둡니다. 재고가 들어 있어도 그대로 접히고, 접힌 머리에는 방 이름과 <b>사용/전체 렉 수</b>가 남습니다. ' +
+          '접은 상태는 이 기기에 기억됩니다.'
+      ]
+    },
+    {
+      id: 'v2026-12-04-2', date: '2026-12-04', title: '믹스보관실 렉 끌어서 이동 · 표로 렉 추가 · 화면 돌림 막기',
+      items: [
+        '🍪 <b>렉 끌어서 이동</b> — 모나카과자 탭에서 렉을 <b>길게 눌러 끌면</b> 다른 렉 자리나 다른 위치(세척실·믹스보관실·과자제조실·기타)로 옮길 수 있습니다. ' +
+          '과자가 들어 있는 자리에 놓으면 <b>혼합</b>으로 합쳐집니다. 표의 빈 칸(＋)에 놓으면 그 칸으로 갑니다.<br>' +
+          '렉을 <b>톡 누르면</b> 예전처럼 상세 창이 열리고, 아래 <b>[이동]</b> 버튼으로도 옮깁니다.',
+        '📊 <b>＋ 렉 추가 = 엑셀 표 그리기</b> — 칸을 <b>끌어서</b> 그리거나 <b>톡 눌러</b> 칠하면 그 칸만큼 렉이 서고, ' +
+          '<b>3줄 × 4칸 = 12렉</b>처럼 바로 보입니다. <b>2×3·3×4·5×5·10×10</b> 같은 빠른 선택도 있습니다.<br>' +
+          '표로 세운 렉은 화면에서 <b>엑셀 표처럼 줄 머리(1줄·2줄)와 칸</b>으로 보이고, 기록에도 <b>믹스보관실 2줄 3칸</b>처럼 남습니다. ' +
+          '표의 <b>빈 칸(＋)</b>을 누르면 그 자리에만 렉 하나를 세웁니다. 한 번 그린 표는 빈 렉을 지워도 모양이 남습니다.',
+        '📱 <b>화면 돌림 막기</b> — 휴대폰을 가로로 기울여도 화면이 돌아가지 않도록 세로 고정을 시도합니다. 브라우저가 세로 고정을 막는 경우에는 ' +
+          '<b>“세로로 돌려 주세요”</b> 안내가 잠깐 덮었다가 세로로 세우면 사라집니다(아래 <b>[가로로 그냥 보기]</b>로 건너뛸 수 있습니다).<br>' +
+          '더 확실히 세로로 쓰려면 홈 화면에 추가해 앱처럼 열어 주세요(휴대폰 설정의 <b>자동 회전</b>이 켜져 있으면 브라우저 탭은 그 설정을 따릅니다).'
+      ]
+    },
+    {
       id: 'v2026-12-04', date: '2026-12-04', title: '일일 재고표 · 월간 백업 · 업데이트 공지',
       items: [
         '📋 <b>일일 재고표</b> — 본사에 보내던 <b>12월 재고표</b>와 똑같은 칸으로 앱에서 바로 봅니다. ' +
@@ -14523,7 +16098,7 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       items: [
         '🍘 <b>전병 현황 탭</b> — 원재료보관실·출하장·믹스보관실·포장 대기·혼합박스를 한 화면에서 관리합니다. ' +
           '품목별 색, 소비기한 선입선출, 4구 종합전병 포장까지 자동입니다.',
-        '🍪 <b>모나카과자 탭</b> — 바퀴달린 렉(세척실·믹스보관실·과자제조실)에 과자 P박스를 12박스씩 쌓아 두고 입고·소진·이동을 기록합니다.',
+        '🍪 <b>모나카과자 탭</b> — 바퀴달린 렉(세척실·믹스보관실·과자제조실)에 과자 P박스를 12박스 기준으로 쌓아 두고 입고·소진·이동을 기록합니다.',
         '🌡️ <b>실시간 온도</b> — Jaalee 센서로 냉동실·전란냉장고 온도를 상단에 바로 띄웁니다. 냉동실이 -18°C보다 높으면 빨간 경고가 납니다.',
         '🚚 <b>출고 예정 표시 · 16파렛트 상차</b> — 출고 예정 파렛트는 배치도와 인쇄에 빨간 테두리로 보이고, 4×4 상차 격자에 끌어다 놓아 화물차 적재를 짭니다.',
         '👥 <b>회원가입 · 사람별 권한</b> — 관리자가 승인하면서 사람마다 입고·출고·자리이동·출고승인·출고요청·인쇄를 따로 켜고 끕니다. 승인 전에는 재고가 전혀 보이지 않습니다.',
@@ -14667,6 +16242,13 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
       loadMonths: prevLoadMonths, loadMonth: prevLoadMonth, run: syncRunBackup,
       sheet: sheetPrevRecords, csv: buildBackupCsv, state: function () { return ui.prevData; }
     },
+    /* 📌 초기 데이터 기준 (이 기기 + 서버 공유) */
+    baseline: {
+      info: baselineInfo, label: baselineLabel, save: saveBaseline, clear: clearBaseline,
+      push: baselinePush, pull: baselinePull, maybe: baselineSyncMaybe, text: baselineSyncText,
+      ready: baselineServerReady, clearedAt: baselineClearedAt,
+      sync: function () { return ui.baselineSync; }
+    },
     /* 🍪 모나카과자 (세척실 · 믹스보관실 · 과자제조실) */
     WAFER_ITEMS: WAFER_ITEMS, WAFER_FIXED_LOCS: WAFER_FIXED_LOCS, WAFER_EA_PER_BOX: WAFER_EA_PER_BOX,
     WAFER_RACK_BOXES: WAFER_RACK_BOXES, WAFER_RACK_EA: WAFER_RACK_EA, WAFER_LANE_DEFAULT: WAFER_LANE_DEFAULT,
@@ -14680,6 +16262,8 @@ table.rpt-tbl input.rp-in[type=number]:focus,table.rpt-tbl input.rp-in-t[type=te
     waferDeductFIFO: waferDeductFIFO, waferDeductFrom: waferDeductFrom, waferDeductCands: waferDeductCands,
     waferLogShip: waferLogShip, waferShipSlot: waferShipSlot, waferSetLanes: waferSetLanes,
     waferAddRack: waferAddRack, waferRemoveRack: waferRemoveRack, waferAddLoc: waferAddLoc, waferMoveRack: waferMoveRack,
+    waferLocLayout: waferLocLayout, waferAddRacksGrid: waferAddRacksGrid, waferAddRackAt: waferAddRackAt,
+    waferDragMove: waferDragMove, waferMoveRackToPos: waferMoveRackToPos,
     waferNewDynRack: waferNewDynRack, waferSelMove: waferSelMove, waferSelConsume: waferSelConsume,
     waferCancelShip: waferCancelShip, waferUncancelShip: waferUncancelShip,
     waferRestoreRack: waferRestoreRack, waferPutBack: waferPutBack, waferRestoreText: waferRestoreText,
