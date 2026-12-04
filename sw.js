@@ -1,5 +1,5 @@
-/* 태극당 냉동실 재고관리 — 오프라인 서비스 워커 (v3) */
-const CACHE = 'tgd-freezer-v3';
+/* 태극당 냉동실 재고관리 — 오프라인 서비스 워커 (v4) */
+const CACHE = 'tgd-freezer-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
