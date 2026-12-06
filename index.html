@@ -1418,6 +1418,8 @@ input[type=password]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(-
   *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
   html,body{background:#fff !important}
   body{padding:0 !important;margin:0 !important;font-size:8pt;color:#000}
+  /* 내려받기용으로 body 에 잠깐 붙는 <a download> 가 빈 페이지를 만들지 않게 */
+  body > a{display:none !important}
   .appbar,.tabbar,#panel-map,#panel-senbei,#panel-wafer,#panel-out,#panel-sum,#sheetWrap,#toast,#restoreFile,.lock,.banner,.chipbar,.filters{display:none !important}
   #printArea{display:block !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
   #printArea,#printArea *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
@@ -1979,6 +1981,248 @@ body.wfdragging{cursor:grabbing}
 @media(max-width:380px){
   .ab-title .brand-badge{width:32px;height:32px;padding:4px;border-radius:10px}
 }
+/* =========================================================================
+   🌡️ 온도 기록 — 상단 배지(누르면 그래프) · 그래프 모달 · A4 인쇄
+   · v8.1 네이비 바 위에서 그대로 읽히는 반투명 칩 · 밝은 카드 톤 유지
+   · 그래프는 순수 인라인 SVG (외부 라이브러리 없음)
+   ========================================================================= */
+.tbadge{font-family:inherit;-webkit-appearance:none;appearance:none;border:0;cursor:pointer;transition:transform .06s,box-shadow .15s}
+.tbadge:active{transform:scale(.985)}
+.tbadge:hover{box-shadow:0 0 0 2px rgba(255,255,255,.22)}
+.tbadge .tb-ch{opacity:.55;margin-left:auto;display:inline-flex;align-items:center;padding-left:6px}
+.tg-open{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);color:#CFDAE8;
+  font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s}
+.tg-open:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.26);color:#fff}
+.tg-open:active{transform:scale(.98)}
+.tg-open .ic{font-size:14px;display:inline-flex;align-items:center}
+.tg-open i{font-style:normal;font-size:10.5px;font-weight:800;color:#8FB6E8;margin-left:1px}
+@media(max-width:520px){
+  .tg-open{height:28px;font-size:11.5px;padding:0 9px;gap:4px}
+  .tg-open i{display:none}
+}
+
+/* 모달 안 */
+.tg{display:flex;flex-direction:column;gap:10px}
+.tg-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tg-seg{display:inline-flex;background:#F1F5F9;border-radius:13px;padding:4px;gap:3px;box-shadow:inset 0 0 0 1px #E7EDF6}
+.tg-seg button{min-height:33px;padding:0 13px;border-radius:10px;border:0;background:transparent;
+  font-family:inherit;font-size:12.5px;font-weight:800;color:#64748B;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;
+  transition:background .16s ease,color .16s ease,box-shadow .16s ease}
+.tg-seg button:hover{color:#1E293B}
+.tg-seg button.on{background:#162238;color:#fff;box-shadow:0 3px 9px -5px rgba(15,23,42,.75)}
+.tg-seg button small{display:block;font-size:9.5px;font-weight:700;color:#94A3B8;line-height:1.1}
+.tg-seg button.on small{color:#A9BAD0}
+.tg-stamp{margin-left:auto;font-size:11.5px;font-weight:700;color:#94A3B8;font-variant-numeric:tabular-nums}
+/* 요약 카드 — 센서 색을 은은하게 (왼쪽 띠 + 아주 옅은 배경) */
+.tg-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:8px}
+.tg-card{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;font-family:inherit;cursor:pointer;
+  -webkit-appearance:none;appearance:none;border:1px solid #E8EDF5;border-radius:14px;padding:9px 11px 10px;
+  background:#fff;box-shadow:inset 3px 0 0 -0.5px var(--c,#2563EB);
+  transition:border-color .15s ease,box-shadow .15s ease,transform .06s ease}
+.tg-card:hover{border-color:#D9E3F1}
+.tg-card:active{transform:scale(.994)}
+.tg-card.on{border-color:var(--c,#2563EB);
+  box-shadow:inset 3px 0 0 0 var(--c,#2563EB),0 0 0 2px rgba(37,99,235,.10)}
+.tg-card-h{display:flex;align-items:center;gap:5px;min-width:0}
+.tg-card-h .tg-dot{flex:0 0 auto}
+.tg-card-h b{font-size:12px;font-weight:800;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-tag{flex:0 0 auto;margin-left:auto;font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:-.01em;
+  padding:1px 5px;border-radius:6px;white-space:nowrap}
+.tg-tag.ok{background:#ECFDF5;color:#059669}
+.tg-tag.bad{background:#FEF2F2;color:#DC2626}
+.tg-tag.muted{background:#F1F5F9;color:#94A3B8}
+.tg-cur{display:flex;align-items:baseline;gap:4px;margin-top:1px}
+.tg-cur b{font-size:23px;font-weight:900;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:#0F172A;line-height:1.15}
+.tg-cur.warn b{color:#B91C1C}
+.tg-cur i{font-style:normal;font-size:10.5px;font-weight:800;color:#94A3B8;white-space:nowrap}
+.tg-cur .tg-cur-lim{margin-left:auto;min-width:0;font-size:9.5px;font-weight:800;color:#A3ADBD;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.tg-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:7px;padding-top:7px;
+  border-top:1px dashed #EDF1F7}
+.tg-stats span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.tg-stats i{font-style:normal;font-size:9.5px;font-weight:800;color:#8D99AB;letter-spacing:-.01em}
+.tg-stats b{font-size:11.5px;font-weight:900;color:#334155;font-variant-numeric:tabular-nums;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.tg-stats b.bad{color:#DC2626}
+.tg-mini{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px;font-size:10.5px;font-weight:700;color:#64748B;font-variant-numeric:tabular-nums}
+.tg-mini b{color:#334155;font-weight:900}
+/* 센서 필터 칩 */
+.tg-panel{display:flex;align-items:center;gap:6px;min-width:0}
+.tg-chips{display:flex;gap:6px;overflow-x:auto;padding:1px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tg-chips::-webkit-scrollbar{display:none}
+.tg-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;border-radius:999px;
+  border:1px solid #E2E8F0;background:#fff;font-family:inherit;font-size:11.5px;font-weight:800;color:#475569;
+  letter-spacing:-.01em;white-space:nowrap;cursor:pointer;
+  transition:background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+.tg-chip:hover{border-color:#CBD5E1;background:#F8FAFC}
+.tg-chip.on{background:var(--c,#16223A);border-color:var(--c,#16223A);color:#fff;box-shadow:0 3px 8px -5px rgba(15,23,42,.7)}
+.tg-cdot{width:6px;height:6px;border-radius:50%;flex:0 0 auto;display:inline-block}
+.tg-chip.on .tg-cdot{background:#fff !important;opacity:.92}
+/* 그래프 */
+.tg-chart{position:relative;border:1px solid #E8EDF5;border-radius:16px;
+  background:radial-gradient(125% 95% at 50% 0%,#FCFDFF 0%,#F5F9FD 100%);padding:6px 4px 0;overflow:hidden;
+  box-shadow:0 12px 26px -26px rgba(15,23,42,.9)}
+.tg-chart svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.tg-tip{position:absolute;transform:translate(-50%,-118%);pointer-events:none;z-index:3;
+  background:#0F172A;color:#fff;border-radius:9px;padding:5px 8px;font-size:11px;font-weight:800;
+  line-height:1.35;white-space:nowrap;box-shadow:0 10px 24px -12px rgba(2,6,23,.6);display:none}
+.tg-tip b{font-size:12px;font-variant-numeric:tabular-nums}
+.tg-tip span{display:block;font-size:10px;font-weight:700;color:#CBD5E1}
+.tg-tip .tg-dot{margin-right:4px;vertical-align:1px}
+.tg-legend{display:flex;gap:11px;flex-wrap:wrap;align-items:center;padding:8px 5px 2px;font-size:11.5px;font-weight:800;color:#475569}
+.tg-legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.tg-legend .tg-legend-r{margin-left:auto;font-size:10.5px;font-weight:700;color:#A3ADBD;font-variant-numeric:tabular-nums}
+.tg-zoom{display:flex;align-items:center;gap:5px;padding:3px 5px 0;font-size:10.5px;font-weight:800;color:#2563EB;
+  font-variant-numeric:tabular-nums}
+.tg-zoom svg{width:12px;height:12px;flex:0 0 auto}
+.tg-zoom.hint{color:#A3ADBD;font-weight:700}
+.tg-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.tg-fold{display:flex;align-items:center;gap:6px;width:100%;min-height:34px;padding:0 10px;border-radius:10px;
+  border:1px solid #E8EDF5;background:#fff;font-family:inherit;font-size:12px;font-weight:800;color:#334155;cursor:pointer}
+.tg-fold b{margin-left:auto;font-size:11px;color:#94A3B8;font-weight:800}
+.tg-tbl-wrap{max-height:236px;overflow:auto;border:1px solid #E8EDF5;border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
+table.tg-tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+table.tg-tbl th,table.tg-tbl td{padding:5px 8px;border-bottom:1px solid #F1F5FA;text-align:right;white-space:nowrap}
+table.tg-tbl th{position:sticky;top:0;background:#F7FAFD;z-index:1;font-size:10.5px;font-weight:900;color:#64748B;letter-spacing:-.01em}
+table.tg-tbl th:first-child,table.tg-tbl td:first-child{text-align:left;color:#475569;font-weight:800}
+table.tg-tbl td.hot{color:#B91C1C;font-weight:900}
+table.tg-tbl tr:nth-child(even) td{background:#FCFDFF}
+table.tg-tbl td.na{color:#CBD5E1}
+.tg-msg{border:1px dashed #CBD5E1;border-radius:12px;background:#F8FAFC;padding:14px 14px;font-size:12.5px;line-height:1.65;color:#475569}
+.tg-msg b{color:#1E293B;font-weight:800}
+.tg-msg.bad{border-color:#FCA5A5;background:#FEF2F2;color:#991B1B}
+.tg-msg code{background:#EEF2F7;border-radius:5px;padding:1px 5px;font-size:11.5px;font-weight:800;color:#334155}
+.tg-load{display:flex;align-items:center;gap:8px;padding:22px 12px;justify-content:center;color:#64748B;font-size:12.5px;font-weight:800}
+.tg-load .spin{width:20px;height:20px;border-radius:50%;border:2.5px solid #E2E8F0;border-top-color:#2563EB;animation:spin .8s linear infinite}
+.tg-info{font-size:11px;line-height:1.6;color:#94A3B8;border-top:1px dashed #E8EDF5;padding-top:8px}
+.tg-info b{color:#64748B;font-weight:800}
+/* 그래프 아래 적용 기준 한 줄 */
+.tg-limnote{display:flex;align-items:flex-start;gap:5px;padding:4px 5px 0;font-size:10.5px;font-weight:800;color:#64748B;
+  line-height:1.5;font-variant-numeric:tabular-nums}
+.tg-limnote .ic{flex:0 0 auto;font-size:11px;line-height:1.35}
+/* ⚙️ 모달 헤더 '적정온도' 버튼 */
+.sheet-h .hact{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;margin-top:1px;
+  border-radius:999px;border:1px solid #DDE5EF;background:#fff;font-family:inherit;font-size:11.5px;font-weight:800;
+  letter-spacing:-.01em;color:#475569;cursor:pointer;white-space:nowrap;
+  transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+.sheet-h .hact:hover{border-color:#C9D6E6;background:#F8FAFD;color:#1E293B}
+.sheet-h .hact:active{transform:scale(.98)}
+.sheet-h .hact.on{background:#162238;border-color:#162238;color:#fff;box-shadow:0 4px 12px -6px rgba(15,23,42,.8)}
+.sheet-h .hact svg{display:block;flex:0 0 auto}
+@media(max-width:520px){
+  .sheet-h .hact{height:29px;padding:0 9px;font-size:11px;gap:4px}
+}
+/* ⚙️ 적정 온도 설정 패널 */
+.tg-cfg{display:flex;flex-direction:column;gap:7px;border:1px solid #DCE6F2;border-radius:14px;background:#FAFCFF;
+  padding:11px 11px 12px;box-shadow:inset 0 0 0 1px #fff}
+.tg-cfg-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:900;color:#1E293B;letter-spacing:-.015em}
+.tg-cfg-h span{font-size:10.5px;font-weight:700;color:#94A3B8;letter-spacing:0;line-height:1.45}
+.tg-cfg-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 8px;padding:8px 9px 9px;
+  border:1px solid #E8EDF5;border-radius:11px;background:#fff}
+.tg-cfg-n{display:flex;align-items:center;gap:5px;min-width:0}
+.tg-cfg-n .tg-tag{margin-left:6px}
+.tg-cfg-n b{font-size:12px;font-weight:800;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-cfg-f{display:flex;align-items:center;gap:10px}
+.tg-cfg-f label{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;color:#64748B;white-space:nowrap}
+.tg-cfg-f .tg-cfg-g{display:inline-flex;align-items:center;gap:3px;position:relative}
+.tg-cfg-f .tg-cfg-g + .tg-cfg-g{padding-left:11px}
+.tg-cfg-f .tg-cfg-g + .tg-cfg-g::before{content:'';position:absolute;left:0;top:50%;width:1px;height:16px;
+  margin-top:-8px;background:#E6ECF4}
+.tg-cfg-f input{width:58px;height:31px;padding:0 7px;border:1px solid #D8E1EC;border-radius:8px;background:#fff;
+  font-family:inherit;font-size:12.5px;font-weight:800;color:#0F172A;text-align:right;font-variant-numeric:tabular-nums;
+  -moz-appearance:textfield}
+.tg-cfg-f input::-webkit-outer-spin-button,.tg-cfg-f input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.tg-cfg-f input:focus{outline:none;border-color:#2563EB;box-shadow:0 0 0 2px rgba(37,99,235,.14)}
+.tg-cfg-f input::placeholder{color:#B6C1D0;font-weight:700}
+.tg-cfg-f i{font-style:normal;font-size:10.5px;font-weight:800;color:#94A3B8}
+.tg-cfg-q{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap}
+.tg-cfg-q button{min-height:26px;padding:0 8px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;
+  font-family:inherit;font-size:10.5px;font-weight:800;color:#475569;cursor:pointer;white-space:nowrap}
+.tg-cfg-q button:hover{background:#EEF4FB;border-color:#CFDCEB;color:#1E293B}
+.tg-cfg-q button:active{transform:scale(.98)}
+.tg-cfg-foot{display:flex;align-items:center;gap:6px;padding-top:1px}
+.tg-cfg-foot .btn{min-height:33px;font-size:12.5px;padding:0 14px}
+.tg-cfg-foot .tg-cfg-tip{margin-left:auto;font-size:10px;font-weight:700;color:#A3ADBD;text-align:right;line-height:1.4}
+@media(max-width:520px){
+  .tg-cfg{padding:10px 9px 11px}
+  .tg-cfg-row{grid-template-columns:1fr;padding:8px;gap:6px}
+  .tg-cfg-f{justify-content:flex-start;gap:10px}
+  .tg-cfg-f input{width:64px;height:32px;font-size:13px}
+  .tg-cfg-foot{flex-wrap:wrap}
+  .tg-cfg-foot .tg-cfg-tip{display:none}
+}
+/* 넓은 화면 — 이름·입력칸·버튼을 한 줄로 */
+@media(min-width:700px){
+  .tg-cfg-row{grid-template-columns:minmax(158px,auto) auto auto 1fr;align-items:center;gap:7px 12px}
+  .tg-cfg-n{min-width:0}
+  .tg-cfg-q{grid-column:auto;justify-content:flex-start}
+  .tg-cfg-h span{flex:1 1 auto}
+}
+/* 하단 액션 버튼 — 같은 폭, 아이콘·글자 가운데 정렬 */
+.sheet-f .tg-fbtn{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:0 8px}
+.sheet-f .tg-fbtn:first-child{margin-left:auto}
+@media(min-width:561px){
+  .sheet-f .tg-fbtn{flex:0 0 auto;min-width:126px;padding:0 16px}
+}
+.sheet-f .tg-fbtn .ic{display:inline-flex;align-items:center;margin:0}
+.sheet-f .tg-fbtn .ic svg{display:block}
+@media(max-width:520px){
+  .tg-seg{width:100%}
+  .tg-seg button{flex:1;padding:0 4px;font-size:11.5px}  .tg-stamp{margin-left:0;width:100%;text-align:right}
+  .tg-sum{grid-template-columns:1fr 1fr;gap:6px}
+  .tg-card{padding:8px 9px 7px;border-radius:12px}
+  .tg-cur b{font-size:19px}
+  .tg-cur i{font-size:9.5px}
+  .tg-stats{gap:1px;margin-top:5px;padding-top:5px}
+  .tg-stats i{font-size:9px}
+  .tg-stats b{font-size:11px}
+  .tg-mini{font-size:10px;gap:6px}  .tg-chip{min-height:28px;font-size:11px;padding:0 9px}
+  .tg-legend{font-size:11px;gap:9px}
+  .sheet-f .tg-fbtn{font-size:13px}
+}
+/* 아주 좁은 폰 — 카드의 기준을 다음 줄로 내려 글자가 깨지지 않게 */
+@media(max-width:400px){
+  .tg-cur{flex-wrap:wrap}
+  .tg-cur .tg-cur-lim{flex:1 1 100%;margin-left:0;font-size:9px;line-height:1.35}
+}
+/* ---------- 🌡️ 온도 기록표 A4 인쇄 (세로 · 왼쪽 펀치 여백 20mm) ---------- */
+#tempPrintArea{display:none}
+@page tempA4{size:A4 portrait;margin:12mm 10mm 12mm 20mm}
+@media print{
+  body.tempt #printArea,body.tempt #reportPrintArea{display:none !important}
+  body.tempt #tempPrintArea{display:block !important;page:tempA4}
+  #tempPrintArea{color:#000;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  .tgp{width:100%;color:#000}
+  .tgp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:4mm;
+    border-bottom:1.5pt solid #111;padding-bottom:1.4mm;margin-bottom:2.2mm}
+  .tgp-t{font-size:15pt;font-weight:800;letter-spacing:-.03em}
+  .tgp-meta{font-size:7.8pt;font-weight:700;color:#334155;text-align:right;line-height:1.4}
+  .tgp-meta b{color:#0F172A;font-weight:800}
+  .tgp-sum{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:2mm}
+  .tgp-sum th,.tgp-sum td{border:.6pt solid #94A3B8;padding:.9mm 1.4mm;font-size:8pt;text-align:right;font-variant-numeric:tabular-nums}
+  .tgp-sum th{background:#E8EEF6 !important;font-weight:800;text-align:center;font-size:7.6pt}
+  .tgp-sum th:first-child,.tgp-sum td:first-child{text-align:left;font-weight:800}
+  .tgp-sum td.hot{color:#B91C1C;font-weight:900}
+  .tgp-sum td.lim{text-align:center;font-size:7.4pt;font-weight:800;color:#475569;font-variant-numeric:tabular-nums}
+  .tgp-chart{border:.6pt solid #CBD5E1;border-radius:1.5mm;padding:1.5mm 1mm .5mm;margin-bottom:1.4mm}
+  .tgp-chart svg{display:block;width:100%;height:auto}
+  .tgp-legend{display:flex;gap:5mm;flex-wrap:wrap;font-size:7pt;font-weight:800;color:#334155;margin-bottom:1.6mm}
+  .tgp-legend span{display:inline-flex;align-items:center;gap:1.2mm}
+  .tgp-legend i{width:2.4mm;height:2.4mm;border-radius:50%;display:inline-block}
+  .tgp-tbl-h{display:flex;align-items:center;justify-content:space-between;gap:3mm;font-size:7.6pt;font-weight:800;color:#334155;margin-bottom:.9mm}
+  .tgp-cols{display:flex;gap:2.5mm;align-items:flex-start}
+  .tgp-col{flex:1;min-width:0}
+  table.tgp-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+  table.tgp-tbl th,table.tgp-tbl td{border:.5pt solid #94A3B8;padding:.55mm 1mm;font-size:6.9pt;text-align:right;font-variant-numeric:tabular-nums;line-height:1.15}
+  table.tgp-tbl th{background:#EEF3F9 !important;font-weight:800;text-align:center;font-size:6.6pt}
+  table.tgp-tbl th:first-child,table.tgp-tbl td:first-child{text-align:left;font-weight:800;color:#334155}
+  table.tgp-tbl td.hot{color:#B91C1C;font-weight:900}
+  table.tgp-tbl td.na{color:#94A3B8}
+  .tgp-foot{margin-top:1.6mm;font-size:6.8pt;color:#475569;line-height:1.45}
+  .tgp-note{font-size:6.8pt;color:#64748B;margin-top:.8mm}
+}
 
 </style>
 </head>
@@ -2164,6 +2408,8 @@ body.wfdragging{cursor:grabbing}
 <div id="printArea" aria-hidden="true"></div>
 <!-- 📋 일일 재고표 인쇄 전용 영역 (화면에서는 숨김, 본문에 rpt 클래스가 있을 때만 보임) -->
 <div id="reportPrintArea" aria-hidden="true"></div>
+<!-- 🌡️ 온도 기록표 인쇄 전용 영역 (화면에서는 숨김, 본문에 tempt 클래스가 있을 때만 보임) -->
+<div id="tempPrintArea" aria-hidden="true"></div>
 
 <!-- ================= 로그인(잠금) 화면 ================= -->
 <div id="lockScreen" class="lock hidden">
@@ -6659,6 +6905,15 @@ body.wfdragging{cursor:grabbing}
   }
 
   var TEMPS_KEY = 'tgd_freezer_temps_v1';
+  /* ⚙️ 센서별 적정 온도 기준 — 이 기기에 저장하고, 재고 백업 JSON에도 함께 담는다(서버·Code.gs는 건드리지 않음) */
+  var TGLIMIT_KEY = 'tgd_freezer_tglimit_v1';
+  var tgLim = { map: {}, savedAt: '' };
+  try {
+    var __limRaw = JSON.parse(localStorage.getItem(TGLIMIT_KEY) || 'null');
+    if (__limRaw && __limRaw.map && typeof __limRaw.map === 'object') {
+      tgLim.map = __limRaw.map; tgLim.savedAt = __limRaw.savedAt || '';
+    }
+  } catch (e) { tgLim = { map: {}, savedAt: '' }; }
   var liveTemps = [];
   try { liveTemps = JSON.parse(localStorage.getItem(TEMPS_KEY) || '[]') || []; } catch (e) { liveTemps = []; }
   function saveLiveTemps(arr) {
@@ -6672,22 +6927,36 @@ body.wfdragging{cursor:grabbing}
   function updateTempBadges() {
     var el = document.getElementById('tempBadges');
     if (!el) return;
-    if (locked || !can('view') || !liveTemps || !liveTemps.length) { el.innerHTML = ''; return; }
+    if (locked || !can('view')) { el.innerHTML = ''; return; }
     /* 표시 순서 — 냉동고를 먼저(왼쪽), 냉장창고는 뒤(오른쪽)에 둔다. 서버가 주는 순서와 상관없이 항상 이 순서 */
-    var list = liveTemps.slice().sort(function (a, b) {
+    var list = (liveTemps || []).filter(function (t) { return t && t.temp != null; }).slice().sort(function (a, b) {
       var fa = String(a.alias || '').indexOf('냉동') >= 0 ? 0 : 1;
       var fb = String(b.alias || '').indexOf('냉동') >= 0 ? 0 : 1;
       return fa - fb;
     });
-    el.innerHTML = list.map(function (t) {
-      if (t.temp == null) return '';
-      var isFreezer = String(t.alias || '').indexOf('냉동') >= 0;
-      var warn = isFreezer ? (t.temp > -18) : (t.temp < -1 || t.temp > 6);
+    var h = list.map(function (t) {
+      var nm = tempDisplayName(t.alias);
+      var isFreezer = tgIsFreezer(nm);
+      var jd = tgJudge(nm, t.temp);
+      var warn = (jd.state === 'over' || jd.state === 'under');
       var cls = warn ? 'warn' : (isFreezer ? 'ok' : 'cool');
       var icon = isFreezer ? '❄️' : '🌡️';
-      return '<span class="tbadge ' + cls + '" title="배터리 ' + (t.power != null ? t.power + '%' : '-') + '">' +
-        icon + ' ' + esc(tempDisplayName(t.alias)) + ' ' + t.temp.toFixed(1) + '°C</span>';
+      return '<button type="button" class="tbadge ' + cls + '" data-act="tempOpen" aria-label="' + esc(nm) + ' ' + t.temp.toFixed(1) + '도 · 온도 기록 그래프 열기"' +
+        ' title="' + esc(nm) + ' ' + t.temp.toFixed(1) + '°C · ' + esc(jd.label) + ' (기준 ' + esc(tgLimitText(nm)) + ') · 배터리 ' + (t.power != null ? t.power + '%' : '-') + ' — 눌러서 온도 기록 그래프 보기">' +
+        icon + ' ' + esc(nm) + ' ' + t.temp.toFixed(1) + '°C' +
+        '<span class="tb-ch" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 20v-5M12 20V8M19 20v-9"/></svg></span></button>';
     }).join('');
+    /* 누르면 그래프가 열린다는 힌트 — 배지 오른쪽에 작은 차트 아이콘,
+       온도 값이 없을 때는 이름표가 있는 칩으로 둔다(기록만 쌓여 있어도 들어갈 수 있게) */
+    var tgIcon = '<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 20v-6M10 20V5M16 20v-8M22 20H2"/></svg></span>';
+    if (!list.length) {
+      /* 온도 값이 없어도 서버(구글 시트)에 연결돼 있으면 기록 그래프로 들어갈 수 있게 둔다 */
+      if (sync.url) {
+        h += '<button type="button" class="tg-open" data-act="tempOpen" title="30분마다 쌓인 냉동실 온도 기록을 그래프·표로 보고 인쇄·엑셀로 받습니다">' +
+          tgIcon + '온도 기록 <i>그래프 ›</i></button>';
+      }
+    }
+    el.innerHTML = h;
   }
 
   function updateSyncBadge() {
@@ -11618,7 +11887,8 @@ body.wfdragging{cursor:grabbing}
     if (dat && dat.ok) {
       var c = dat.counts || {};
       body += '<div class="totalbox" style="margin-top:12px">' + esc(prevMonthLabel(dat.month)) + ' 기록' +
-        '<span class="sp">출고 ' + nf(c.ships || 0) + '건 · 생산 ' + nf(c.prods || 0) + '건 · 요청 ' + nf(c.reqs || 0) + '건 · 스냅샷 ' + nf(c.snaps || 0) + '건</span></div>';
+        '<span class="sp">출고 ' + nf(c.ships || 0) + '건 · 생산 ' + nf(c.prods || 0) + '건 · 요청 ' + nf(c.reqs || 0) + '건 · 스냅샷 ' + nf(c.snaps || 0) + '건' +
+        (c.temps ? ' · 🌡️ 온도 ' + nf(c.temps) + '건' : '') + '</span></div>';
       body += '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">' +
         '<button class="btn btn-sm" data-act="prevCsv" data-m="' + esc(dat.month) + '">⬇ CSV 내려받기</button>' +
         '<button class="btn btn-sm" data-act="prevJson" data-m="' + esc(dat.month) + '">⬇ JSON 내려받기</button></div>';
@@ -11670,6 +11940,8 @@ body.wfdragging{cursor:grabbing}
     openSheet(s);
   }
   function closeSheet() {
+    /* 온도 기록 모달을 닫으면 ⚙️ 적정온도 패널도 접어 둔다(다시 열면 기준 카드부터 보이게) */
+    if (ui.sheet && ui.sheet.type === 'tempgraph') { tempG.limOpen = false; tempG.limDraft = null; }
     ui.sheet = null;
     document.body.style.overflow = '';
     renderSheet();
@@ -11699,11 +11971,13 @@ body.wfdragging{cursor:grabbing}
     else if (ui.sheet.type === 'hist') p = histSheet();
     else if (ui.sheet.type === 'rptmonth') p = monthReportSheet();
     else if (ui.sheet.type === 'dupAsk') p = sheetDupAsk();
+    else if (ui.sheet.type === 'tempgraph') p = tempSheet();
     else p = sheetSlot();
     wrap.innerHTML = '<div class="ov" data-act="closeSheet"></div>' +
-      '<div class="sheet' + (ui.sheet.type === 'confirmReq' || ui.sheet.type === 'reqBoard' || ui.sheet.type === 'prev' || ui.sheet.type === 'dailyRep' || ui.sheet.type === 'update' ? ' wide' : '') + '" role="dialog" aria-modal="true">' +
+      '<div class="sheet' + (ui.sheet.type === 'confirmReq' || ui.sheet.type === 'reqBoard' || ui.sheet.type === 'prev' || ui.sheet.type === 'dailyRep' || ui.sheet.type === 'update' || ui.sheet.type === 'tempgraph' ? ' wide' : '') + '" role="dialog" aria-modal="true">' +
       '<div class="grab"></div>' +
       '<div class="sheet-h"><div class="tt"><h2>' + p.title + '</h2><div class="sm">' + (p.sub || '') + '</div></div>' +
+      (p.head || '') +
       '<button class="iconbtn" data-act="closeSheet" aria-label="닫기">✕</button></div>' +
       '<div class="sheet-b">' + p.body + '</div>' +
       '<div class="sheet-f">' + (p.foot || '<button class="btn btn-block" data-act="closeSheet">닫기</button>') + '</div>' +
@@ -11734,6 +12008,7 @@ body.wfdragging{cursor:grabbing}
     if (ui.sheet.type === 'slot' && ui.sheet.view === 'move') renderMovePreview();
     if (ui.sheet.type === 'wafer' && ui.sheet.view === 'grid') { xgBind(); xgPaint(); }
     if (ui.sheet.type === 'wafer' && ui.sheet.view === 'batchout') renderWaferBatchPrev();
+    if (ui.sheet.type === 'tempgraph') tgBindChart();
   }
 
   /* ---------- 자리 시트 ---------- */
@@ -16343,6 +16618,31 @@ body.wfdragging{cursor:grabbing}
         if (document.body) document.body.classList.add('rotignore');
         return;
 
+      /* 🌡️ 온도 기록 그래프 */
+      case 'tempOpen': tempOpen(); return;
+      case 'tempPeriod': tempOpen(Number(d.v) || 1); return;
+      case 'tempFilter': {
+        /* 스크롤 위치를 지키면서 그래프만 다시 그린다 */
+        var __sb = document.querySelector('#sheetWrap .sheet-b');
+        var __st = __sb ? __sb.scrollTop : 0;
+        var __fv = String(d.v || 'all');
+        tempG.filter = (tempG.filter === __fv && __fv !== 'all') ? 'all' : __fv;
+        tempG.sel = null;
+        renderSheet();
+        var __sb2 = document.querySelector('#sheetWrap .sheet-b');
+        if (__sb2) __sb2.scrollTop = __st;
+        return;
+      }
+      case 'tempReload': tempLoad(tempG.days, true); return;
+      case 'tempTable': tempG.tableOpen = !tempG.tableOpen; renderSheet(); return;
+      case 'tempPrint': tempPrintRun(); return;
+      case 'tempExcel': tempExcel(); return;
+      /* ⚙️ 적정온도 설정 */
+      case 'tempLimits': tgLimToggle(); return;
+      case 'tempLimPreset': tgLimPreset(el); return;
+      case 'tempLimSave': tgLimSave(); return;
+      case 'tempLimReset': tgLimReset(); return;
+
       /* 📋 일일 재고표 */
       case 'rptOpen': rptOpen(''); return;
       case 'rptDay': rptStep(String(d.d || '')); return;
@@ -18825,6 +19125,11 @@ body.wfdragging{cursor:grabbing}
 
   function onInput(e) {
     if (!ui.sheet) return;
+    /* ⚙️ 적정온도 입력칸 — 다시 그려도 값이 날아가지 않게 초안만 담아 둔다 */
+    if (ui.sheet.type === 'tempgraph' && e && e.target && e.target.matches && e.target.matches('input[data-lim]')) {
+      tgLimDraftRead();
+      return;
+    }
     if (ui.sheet.type === 'slot' && ui.sheet.view === 'move') {
       if (!(e && e.target && e.target.id === 'mvLot')) renderMovePreview();
       return;
@@ -19268,6 +19573,1092 @@ body.wfdragging{cursor:grabbing}
   })();
 
   /* =========================================================
+     4-F. 🌡️ 냉동실 온도 기록 — 30분 자동 기록 그래프 · A4 인쇄 · 엑셀
+     · Code.gs action=tempHistory 가 온도기록 탭(+지난달은 백업 탭)을 돌려준다
+     · 그래프는 순수 인라인 SVG (외부 CDN·라이브러리 없음)
+     ========================================================= */
+  var TG_COLORS = ['#2563EB', '#0E7490', '#B45309', '#7C3AED', '#DC2626', '#0891B2'];
+  var TG_PERIODS = [
+    { v: 1, label: '오늘 (24시간)', name: '오늘 24시간', short: '오늘' },
+    { v: 7, label: '최근 7일', name: '최근 7일', short: '7일' },
+    { v: 30, label: '최근 1달 (30일)', name: '최근 1달 30일', short: '1달' }
+  ];
+  var tempG = {
+    days: 1, busy: false, err: '', rows: [], sensors: [], from: '', to: '', serverNow: '',
+    loadedAt: 0, loadedDays: 0, tableOpen: false, chartPoints: [], bucketMin: 30, archivedRows: 0,
+    filter: 'all', sel: null, yRange: null, limOpen: false, limDraft: null
+  };
+
+  function tgPad(v) { return (Number(v) < 10 ? '0' : '') + Number(v); }
+  function tgToday() {
+    var d = new Date();
+    return d.getFullYear() + '-' + tgPad(d.getMonth() + 1) + '-' + tgPad(d.getDate());
+  }
+  function tgPeriodMeta(v) {
+    for (var i = 0; i < TG_PERIODS.length; i++) { if (TG_PERIODS[i].v === v) return TG_PERIODS[i]; }
+    return TG_PERIODS[0];
+  }
+  function tgColor(i) { return TG_COLORS[i % TG_COLORS.length]; }
+  function tgIsFreezer(name) { return String(name || '').indexOf('냉동') >= 0; }
+  function tgTempText(v, deg) {
+    if (v == null || v === '' || isNaN(Number(v))) return '-';
+    return (Math.round(Number(v) * 10) / 10).toFixed(1) + (deg === false ? '' : '°C');
+  }
+
+  /* ---------- ⚙️ 적정 온도 기준 (센서별 최저·최고) ----------
+     · 기본값은 지금까지 쓰던 기준 그대로 — 냉동(이름에 '냉동')은 최고 -18℃만, 냉장·그 외는 -1~6℃
+     · 저장한 값은 이 기기(localStorage)에 남고, [재고 백업] JSON 에도 함께 담긴다
+     · 카드·배지·그래프 기준선·표·A4 인쇄·엑셀이 모두 이 값을 쓴다 */
+  function tgNum(v) {
+    var n = Math.round(Number(v) * 10) / 10;
+    return (Math.abs(n - Math.round(n)) < 0.001) ? String(Math.round(n)) : n.toFixed(1);
+  }
+  function tgLimitDefault(sensor) {
+    if (tgIsFreezer(sensor)) return { min: null, max: -18 };
+    return { min: -1, max: 6 };
+  }
+  function tgLimitOf(sensor) {
+    var k = tempDisplayName(String(sensor == null ? '' : sensor)).trim();
+    var s = tgLim.map ? tgLim.map[k] : null;
+    if (s && (s.min != null || s.max != null)) {
+      return {
+        min: (s.min == null || s.min === '' || isNaN(Number(s.min))) ? null : Number(s.min),
+        max: (s.max == null || s.max === '' || isNaN(Number(s.max))) ? null : Number(s.max),
+        custom: true
+      };
+    }
+    var d = tgLimitDefault(k);
+    d.custom = false;
+    return d;
+  }
+  function tgLimitStoreSave() {
+    tgLim.savedAt = isoNow();
+    try { localStorage.setItem(TGLIMIT_KEY, JSON.stringify({ map: tgLim.map, savedAt: tgLim.savedAt })); } catch (e) {}
+  }
+  /** 한 값의 판정 — 정상 / 기준 초과(넘음) / 기준 미만 / 기준 없음 */
+  function tgJudge(sensor, v) {
+    var L = tgLimitOf(sensor);
+    var out = { min: L.min, max: L.max, state: 'ok', label: '정상' };
+    if (v == null || v === '' || isNaN(Number(v))) { out.state = 'none'; out.label = '기록 없음'; return out; }
+    if (L.min == null && L.max == null) { out.state = 'none'; out.label = '기준 없음'; return out; }
+    var x = Number(v);
+    if (L.max != null && x > L.max + 1e-9) {
+      out.state = 'over';
+      out.label = tgIsFreezer(sensor) ? (tgNum(L.max) + '℃ 넘음') : '기준 초과';
+      return out;
+    }
+    if (L.min != null && x < L.min - 1e-9) {
+      out.state = 'under';
+      out.label = tgIsFreezer(sensor) ? (tgNum(L.min) + '℃ 미만') : '기준 미만';
+      return out;
+    }
+    if (L.min != null && L.max != null && !tgIsFreezer(sensor)) out.label = '정상';
+    return out;
+  }
+  function tgJudgeBad(sensor, v) {
+    var j = tgJudge(sensor, v);
+    return j.state === 'over' || j.state === 'under';
+  }
+  /** '기준 -18℃ 넘으면' / '-1~6℃ 밖이면' — 툴팁·각주용 */
+  function tgLimitText(sensor) {
+    var L = tgLimitOf(sensor);
+    if (L.min == null && L.max == null) return '기준 없음';
+    if (L.min == null) return tgNum(L.max) + '℃ 넘으면';
+    if (L.max == null) return tgNum(L.min) + '℃ 미만이면';
+    return tgNum(L.min) + '~' + tgNum(L.max) + '℃ 밖이면';
+  }
+  /** 요약 카드·그래프 아래에 쓰는 '냉동고A -18℃ 이하 · 냉장창고 -1~6℃' */
+  function tgLimitShort(sensor) {
+    var L = tgLimitOf(sensor);
+    if (L.min == null && L.max == null) return '기준 없음';
+    if (L.min == null) return tgNum(L.max) + '℃ 이하';
+    if (L.max == null) return tgNum(L.min) + '℃ 이상';
+    return tgNum(L.min) + '~' + tgNum(L.max) + '℃';
+  }
+  function tgLimitNote(sensors) {
+    var list = (sensors || []).filter(function (s, i, a) { return a.indexOf(s) === i; });
+    if (!list.length) return '센서별 기준이 아직 없습니다';
+    return list.map(function (s) { return s + ' ' + tgLimitShort(s); }).join(' · ');
+  }
+  /** 그래프에 그릴 기준선 목록 — 같은 값은 한 줄로 묶는다 */
+  function tgLimitLines(sensors) {
+    var seen = {}, out = [];
+    (sensors || []).forEach(function (s) {
+      var L = tgLimitOf(s);
+      [['max', L.max], ['min', L.min]].forEach(function (p) {
+        if (p[1] == null) return;
+        var k = p[0] + ':' + p[1];
+        if (!seen[k]) { seen[k] = { kind: p[0], v: Number(p[1]), sensors: [] }; out.push(seen[k]); }
+        seen[k].sensors.push(s);
+      });
+    });
+    out.sort(function (a, b) { return b.v - a.v; });
+    out.forEach(function (L) {
+      var own = (sensors.length > 1 && L.sensors.length < sensors.length);
+      L.label = (own ? L.sensors.join('·') + ' ' : '기준 ') + tgNum(L.v) + '℃';
+    });
+    return out;
+  }
+  /** 설정 패널에 세울 센서 — 지금 값(liveTemps) + 기록에 있는 센서 + 이미 저장된 센서 */
+  function tgLimitSensors() {
+    var seen = {}, out = [];
+    function push(n) {
+      n = tempDisplayName(String(n == null ? '' : n)).trim();
+      if (!n || seen[n]) return;
+      seen[n] = 1; out.push(n);
+    }
+    (liveTemps || []).forEach(function (t) { if (t && t.alias) push(t.alias); });
+    tgSensorsOf().forEach(push);
+    Object.keys(tgLim.map || {}).forEach(push);
+    out.sort(function (a, b) {
+      var fa = tgIsFreezer(a) ? 0 : 1, fb = tgIsFreezer(b) ? 0 : 1;
+      if (fa !== fb) return fa - fb;
+      return a < b ? -1 : (a > b ? 1 : 0);
+    });
+    return out;
+  }
+  function tgLiveTempOf(sensor) {
+    var nm = tempDisplayName(String(sensor == null ? '' : sensor)).trim();
+    var found = null;
+    (liveTemps || []).forEach(function (t) {
+      if (t && t.temp != null && tempDisplayName(t.alias).trim() === nm) found = Number(t.temp);
+    });
+    return found;
+  }
+  /** 입력 중인 값 — 다시 그려도 지워지지 않게 tempG.limDraft 에 담아 둔다 */
+  function tgLimDraftRead() {
+    if (!tempG.limDraft) tempG.limDraft = {};
+    var rows = document.querySelectorAll('#sheetWrap .tg-cfg-row');
+    Array.prototype.forEach.call(rows, function (r) {
+      var s = r.dataset.s; if (!s) return;
+      var mn = r.querySelector('input[data-lim="min"]'), mx = r.querySelector('input[data-lim="max"]');
+      tempG.limDraft[s] = { min: mn ? mn.value : '', max: mx ? mx.value : '' };
+    });
+  }
+  function tgLimValText(v) {
+    return (v == null || v === '' || isNaN(Number(v))) ? '' : String(v);
+  }
+  function tgLimitRow(s, idx) {
+    var d = (tempG.limDraft && tempG.limDraft[s]) ? tempG.limDraft[s] : tgLimitOf(s);
+    var cur = tgLiveTempOf(s);
+    var jd = tgJudge(s, cur);
+    var tag = (cur == null)
+      ? '<span class="tg-tag muted">지금 값 없음</span>'
+      : (jd.state === 'ok' ? '<span class="tg-tag ok">지금 ' + tgTempText(cur) + ' 정상</span>'
+        : (jd.state === 'none' ? '<span class="tg-tag muted">기준 없음</span>'
+          : '<span class="tg-tag bad">지금 ' + tgTempText(cur) + ' ' + esc(jd.label) + '</span>'));
+    var sv = esc(s);
+    return '<div class="tg-cfg-row" data-s="' + sv + '">' +
+      '<div class="tg-cfg-n"><i class="tg-dot" style="background:' + tgColor(idx) + '"></i><b>' + sv + '</b>' + tag + '</div>' +
+      '<div class="tg-cfg-f">' +
+      '<span class="tg-cfg-g"><label>최저<input type="number" step="0.1" data-lim="min" data-s="' + sv + '" value="' + esc(tgLimValText(d.min)) + '" placeholder="없음" aria-label="' + sv + ' 최저 온도"></label><i>℃</i></span>' +
+      '<span class="tg-cfg-g"><label>최고<input type="number" step="0.1" data-lim="max" data-s="' + sv + '" value="' + esc(tgLimValText(d.max)) + '" placeholder="없음" aria-label="' + sv + ' 최고 온도"></label><i>℃</i></span>' +
+      '</div>' +
+      '<div class="tg-cfg-q">' +
+      '<button type="button" data-act="tempLimPreset" data-s="' + sv + '" data-p="freezer" title="냉동 기본값 — 최고 -18℃, 최저 없음">' + (tgIsFreezer(s) ? '✓ ' : '') + '냉동 기본 -18℃ 이하</button>' +
+      '<button type="button" data-act="tempLimPreset" data-s="' + sv + '" data-p="fridge" title="냉장 기본값 — 최저 -1℃, 최고 6℃">' + (!tgIsFreezer(s) ? '✓ ' : '') + '냉장 기본 -1~6℃</button>' +
+      '</div></div>';
+  }
+  function tgLimitsPanel() {
+    var list = tgLimitSensors();
+    var h = '<div class="tg-cfg" id="tgCfg">';
+    h += '<div class="tg-cfg-h">⚙️ 적정 온도 기준 <span>센서마다 최저·최고를 정하면 카드·배지·그래프 기준선·표·A4 인쇄에 바로 적용됩니다.<br>' +
+      '한 칸만 비우면 그쪽은 검사하지 않습니다(예: 최고만 -18℃).</span></div>';
+    if (!list.length) {
+      h += '<div class="tg-msg">아직 온도 센서가 없습니다.<br>서버에 연결해 온도 기록이 한 번 들어오면 센서 이름이 나타나고, 그때 기준을 정할 수 있습니다.</div>';
+    } else {
+      h += list.map(tgLimitRow).join('');
+    }
+    h += '<div class="tg-cfg-foot">' +
+      '<button type="button" class="btn" data-act="tempLimReset" title="저장된 기준을 지우고 기본값(냉동 -18℃ · 냉장 -1~6℃)으로 되돌립니다">초기화</button>' +
+      '<button type="button" class="btn btn-primary" data-act="tempLimSave" title="입력한 기준을 이 기기에 저장합니다">저장</button>' +
+      '<span class="tg-cfg-tip">저장한 기준은 이 기기와 재고 백업 파일에 함께 남습니다</span>' +
+      '</div></div>';
+    return h;
+  }
+  /** 빠른 버튼 — 그 센서 한 줄의 두 칸을 기본값으로 채운다(저장은 [저장] 버튼) */
+  function tgLimPreset(el) {
+    var s = String(el.dataset.s || '');
+    var p = el.dataset.p === 'fridge' ? 'fridge' : 'freezer';
+    var v = (p === 'fridge') ? { min: '-1', max: '6' } : { min: '', max: '-18' };
+    if (!tempG.limDraft) tempG.limDraft = {};
+    tempG.limDraft[s] = { min: v.min, max: v.max };
+    var row = document.querySelector('#sheetWrap .tg-cfg-row[data-s="' + (window.CSS && CSS.escape ? CSS.escape(s) : s) + '"]');
+    if (row) {
+      var mn = row.querySelector('input[data-lim="min"]'), mx = row.querySelector('input[data-lim="max"]');
+      if (mn) mn.value = v.min;
+      if (mx) mx.value = v.max;
+    }
+    toast(p === 'fridge' ? s + ' — 냉장 기본 -1~6℃ 로 채웠습니다 · [저장]을 눌러 주세요'
+      : s + ' — 냉동 기본 -18℃ 이하로 채웠습니다 · [저장]을 눌러 주세요');
+  }
+  /** [저장] — 입력칸을 읽어 검사한 뒤 localStorage 에 넣고 바로 화면에 적용 */
+  function tgLimSave() {
+    var rows = document.querySelectorAll('#sheetWrap .tg-cfg-row');
+    if (!rows.length) { toast('저장할 센서가 없습니다', true); return false; }
+    var map = {}, bad = '';
+    Array.prototype.forEach.call(rows, function (r) {
+      var s = r.dataset.s; if (!s) return;
+      function val(sel) {
+        var inp = r.querySelector('input[data-lim="' + sel + '"]');
+        var raw = inp ? String(inp.value || '').trim().replace(/[−–—]/g, '-').replace(',', '.') : '';
+        if (raw === '') return null;
+        var n = Number(raw);
+        if (!isFinite(n)) { bad = s + ' — 숫자가 아닌 값이 있습니다'; return null; }
+        if (n < -60 || n > 60) { bad = s + ' — 온도는 -60 ~ 60℃ 사이로 넣어 주세요'; return null; }
+        return Math.round(n * 10) / 10;
+      }
+      var mn = val('min'), mx = val('max');
+      if (mn != null && mx != null && mn >= mx) bad = s + ' — 최저(' + tgNum(mn) + '℃)가 최고(' + tgNum(mx) + '℃)보다 높습니다';
+      map[s] = { min: mn, max: mx };
+    });
+    if (bad) { toast(bad, true); return false; }
+    tgLim.map = map;
+    tgLimitStoreSave();
+    tempG.limDraft = null;
+    tempG.limOpen = false;
+    renderSheet();
+    updateTempBadges();
+    toast('적정온도 기준을 저장했습니다 · ' + tgLimitNote(Object.keys(map)));
+    return true;
+  }
+  /** [초기화] — 저장된 기준을 지워 기본값으로 (냉동 -18℃ · 냉장 -1~6℃) */
+  function tgLimReset() {
+    tgLim.map = {};
+    tgLimitStoreSave();
+    tempG.limDraft = null;
+    renderSheet();
+    updateTempBadges();
+    toast('적정온도 기준을 기본값으로 되돌렸습니다 · 냉동 -18℃ 이하 · 냉장 -1~6℃');
+    return true;
+  }
+  function tgLimToggle() {
+    tempG.limOpen = !tempG.limOpen;
+    if (tempG.limOpen) tempG.limDraft = null;
+    renderSheet();
+    var sb = document.querySelector('#sheetWrap .sheet-b');
+    if (sb && tempG.limOpen) sb.scrollTop = 0;
+    return true;
+  }
+  function tgMsOf(at) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(at || ''));
+    if (!m) return null;
+    return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  }
+  function tgDayMs(dstr) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dstr || ''));
+    if (!m) return null;
+    return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  }
+  function tgMd(ms) {
+    var d = new Date(ms);
+    return (d.getUTCMonth() + 1) + '/' + tgPad(d.getUTCDate());
+  }
+  function tgHm(ms) {
+    var d = new Date(ms);
+    return tgPad(d.getUTCHours()) + ':' + tgPad(d.getUTCMinutes());
+  }
+  function tgDomain() {
+    var to = tempG.to || tgToday();
+    var from = tempG.from || to;
+    var a = tgDayMs(from), b = tgDayMs(to);
+    if (a == null || b == null || b < a) {
+      a = tgDayMs(tgToday()); b = a; from = to = tgToday();
+    }
+    return { start: a, end: b + 86400000, from: from, to: to, days: Math.round((b - a) / 86400000) + 1 };
+  }
+  function tgRangeLabel() {
+    var dom = tgDomain();
+    var p = tgPeriodMeta(tempG.days);
+    if (dom.from === dom.to) return dom.from + ' · ' + p.name;
+    return dom.from + ' ~ ' + dom.to + ' · ' + p.name;
+  }
+  function tgBucketMinFor(days) {
+    if (days === 7) return 180;        /* 7일은 3시간 */
+    if (days === 30) return 360;       /* 1달은 6시간 */
+    return 30;                         /* 오늘은 30분 그대로 */
+  }
+  function tgSensorsOf() {
+    if (tempG.sensors && tempG.sensors.length) return tempG.sensors.slice();
+    var list = [], seen = {};
+    (tempG.rows || []).forEach(function (r) {
+      if (r.sensor && !seen[r.sensor]) { seen[r.sensor] = 1; list.push(r.sensor); }
+    });
+    list.sort(function (a, b) {
+      var fa = tgIsFreezer(a) ? 0 : 1, fb = tgIsFreezer(b) ? 0 : 1;
+      return fa !== fb ? fa - fb : (a < b ? -1 : 1);
+    });
+    return list;
+  }
+  function tgLastAt() {
+    var last = '';
+    (tempG.rows || []).forEach(function (r) { if (r.at > last) last = r.at; });
+    return last;
+  }
+  function tgSummary() {
+    var sensors = tgSensorsOf();
+    return sensors.map(function (s, i) {
+      var min = null, max = null, sum = 0, n = 0, last = null, lastAt = '';
+      (tempG.rows || []).forEach(function (r) {
+        if (r.sensor !== s) return;
+        var v = Number(r.temp);
+        if (isNaN(v)) return;
+        if (min == null || v < min) min = v;
+        if (max == null || v > max) max = v;
+        sum += v; n++;
+        if (!lastAt || r.at >= lastAt) { lastAt = r.at; last = v; }
+      });
+      var jd = tgJudge(s, last);
+      var warn = (jd.state === 'over' || jd.state === 'under');
+      return { sensor: s, color: tgColor(i), min: min, max: max, avg: n ? sum / n : null, last: last, lastAt: lastAt, count: n, warn: warn, judge: jd };
+    });
+  }
+
+  /* ---------- 기간 전환 · 불러오기 ---------- */
+  function tempOpen(days) {
+    if (locked) return false;
+    if (days) tempG.days = (days === 7 || days === 30) ? days : 1;
+    tempG.sel = null;
+    ui.sheet = { type: 'tempgraph' };
+    openSheet(ui.sheet);
+    tempLoad(tempG.days, false);
+    return true;
+  }
+  function tempLoad(days, force) {
+    if (days) tempG.days = (days === 7 || days === 30) ? days : 1;
+    var period = tempG.days;
+    var fresh = tempG.loadedAt && (Date.now() - tempG.loadedAt) < 30000 && !tempG.err && tempG.loadedDays === period;
+    if (!force && fresh) {
+      if (ui.sheet && ui.sheet.type === 'tempgraph') renderSheet();
+      return Promise.resolve({ ok: true, cached: true, rows: tempG.rows.length });
+    }
+    tempG.busy = true; tempG.err = ''; tempG.rows = []; tempG.sensors = [];
+    if (ui.sheet && ui.sheet.type === 'tempgraph') renderSheet();
+    if (!sync.url) {
+      tempG.busy = false; tempG.err = 'no_url';
+      if (ui.sheet && ui.sheet.type === 'tempgraph') renderSheet();
+      return Promise.resolve({ ok: false, error: 'no_url' });
+    }
+    var url = sync.url + (sync.url.indexOf('?') < 0 ? '?' : '&') +
+      'action=tempHistory&days=' + period +
+      '&u=' + encodeURIComponent(workerName()) + '&pin=' + encodeURIComponent((auth && auth.pinHash) || '') +
+      '&ts=' + Date.now();
+    return fetchJson(url, { method: 'GET', cache: 'no-store', redirect: 'follow' }, 25000)
+      .then(function (res) {
+        if (!res || res.ok === false) {
+          var msg = String((res && (res.message || res.error)) || '응답이 없습니다');
+          tempG.err = /알 수 없는 action/i.test(msg) ? 'old_code' : msg;
+          tempG.rows = []; tempG.sensors = [];
+        } else {
+          var rows = [];
+          (res.rows || []).forEach(function (r) {
+            if (!r || r.temp == null || r.temp === '' || isNaN(Number(r.temp))) return;
+            var at = String(r.at || '').replace('T', ' ').slice(0, 16);
+            if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(at)) return;
+            rows.push({
+              at: at, date: String(r.date || at.slice(0, 10)), time: String(r.time || at.slice(11, 16)),
+              sensor: tempDisplayName(r.sensor || ''), temp: Math.round(Number(r.temp) * 10) / 10,
+              hum: (r.hum == null || r.hum === '') ? null : Number(r.hum),
+              power: (r.power == null || r.power === '') ? null : Number(r.power)
+            });
+          });
+          rows.sort(function (a, b) {
+            if (a.at !== b.at) return a.at < b.at ? -1 : 1;
+            return a.sensor < b.sensor ? -1 : (a.sensor > b.sensor ? 1 : 0);
+          });
+          tempG.rows = rows;
+          tempG.sensors = (res.sensors || []).map(function (s) { return tempDisplayName(s); });
+          if (!tempG.sensors.length) tempG.sensors = tgSensorsOf();
+          tempG.from = String(res.from || '');
+          tempG.to = String(res.to || '');
+          tempG.serverNow = String(res.serverNow || '');
+          tempG.archivedRows = Number(res.archivedRows) || 0;
+          tempG.err = '';
+        }
+        tempG.busy = false;
+        tempG.loadedAt = Date.now();
+        tempG.loadedDays = period;
+        if (ui.sheet && ui.sheet.type === 'tempgraph') renderSheet();
+        return { ok: !tempG.err, error: tempG.err, rows: tempG.rows.length };
+      })
+      .catch(function (err) {
+        tempG.busy = false;
+        tempG.err = 'connect';
+        tempG.rows = []; tempG.sensors = [];
+        if (ui.sheet && ui.sheet.type === 'tempgraph') renderSheet();
+        return { ok: false, error: String((err && err.message) || err) };
+      });
+  }
+
+  /* ---------- 시리즈 · 요약 계산 ---------- */
+  function tgSeries(dom, days, only) {
+    var bucketMs = tgBucketMinFor(days || tempG.days) * 60000;
+    tempG.bucketMin = bucketMs / 60000;
+    var allS = tgSensorsOf();
+    var sensors = (only && only.length) ? only : allS;
+    var out = [];
+    sensors.forEach(function (s) {
+      var si = allS.indexOf(s); if (si < 0) si = 0;
+      var buckets = {}, keys = [];
+      (tempG.rows || []).forEach(function (r) {
+        if (r.sensor !== s) return;
+        var ms = tgMsOf(r.at);
+        if (ms == null || ms < dom.start || ms >= dom.end) return;
+        var bi = Math.floor((ms - dom.start) / bucketMs);
+        if (!buckets[bi]) { buckets[bi] = { sum: 0, n: 0, msSum: 0 }; keys.push(bi); }
+        buckets[bi].sum += Number(r.temp); buckets[bi].n++; buckets[bi].msSum += ms;
+      });
+      keys.sort(function (a, b) { return a - b; });
+      var pts = keys.map(function (bi) {
+        var b = buckets[bi];
+        var mean = b.msSum / b.n;
+        var bstart = dom.start + bi * bucketMs;
+        return {
+          x: mean, y: Math.round((b.sum / b.n) * 10) / 10, n: b.n, sensor: s, color: tgColor(si),
+          label: (bucketMs > 30 * 60000)
+            ? (tgMd(bstart) + ' ' + tgPad(new Date(bstart).getUTCHours()) + '시')
+            : (tgMd(mean) + ' ' + tgHm(mean))
+        };
+      });
+      out.push({ sensor: s, color: tgColor(si), points: pts });
+    });
+    return out;
+  }
+  function tgNiceStep(raw) {
+    var steps = [0.2, 0.5, 1, 2, 5, 10, 20];
+    for (var i = 0; i < steps.length; i++) { if (steps[i] >= raw) return steps[i]; }
+    return 20;
+  }
+  function tgYTicks(min, max) {
+    if (min == null || max == null || !isFinite(min) || !isFinite(max)) { min = -20; max = 4; }
+    if (max - min < 0.6) { min = min - 0.4; max = max + 0.4; }
+    var pad = Math.max(0.3, (max - min) * 0.14);
+    var lo = min - pad, hi = max + pad;
+    var step = tgNiceStep((hi - lo) / 6);
+    lo = Math.floor(lo / step) * step;
+    hi = Math.ceil(hi / step) * step;
+    var ticks = [];
+    for (var v = lo; v <= hi + step * 0.001; v += step) ticks.push(Math.round(v * 10) / 10);
+    return { lo: lo, hi: hi, ticks: ticks, step: step };
+  }
+  function tgXTicks(dom) {
+    var ticks = [], i, ms, d;
+    if (dom.days <= 1) {
+      for (i = 0; i <= 24; i += 4) {
+        ticks.push({ x: dom.start + i * 3600000, label: (i === 24 ? '24' : tgPad(i)) + (i === 0 || i === 24 ? '시' : '') });
+      }
+    } else if (dom.days <= 8) {
+      for (i = 0; i < dom.days; i++) {
+        ms = dom.start + i * 86400000;
+        ticks.push({ x: ms + 43200000, label: tgMd(ms) });
+      }
+    } else {
+      for (i = 0; i < dom.days; i += 5) {
+        ms = dom.start + i * 86400000;
+        ticks.push({ x: ms + 43200000, label: tgMd(ms) });
+      }
+      ms = dom.start + (dom.days - 1) * 86400000;
+      ticks.push({ x: ms + 43200000, label: tgMd(ms) });
+    }
+    return ticks;
+  }
+
+  /* ---------- 그래프 (인라인 SVG) ---------- */
+  function tgRgba(hex, a) {
+    var m = /^#?([0-9a-fA-F]{6})$/.exec(String(hex || ''));
+    if (!m) return 'rgba(37,99,235,' + a + ')';
+    var n = parseInt(m[1], 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  /* 화면에서 지금 보고 있는 센서 (전체 / 냉동고만 / 센서 하나) */
+  function tgFilterSensors() {
+    var all = tgSensorsOf();
+    var f = tempG.filter || 'all';
+    if (f === 'all') return all;
+    if (f === 'freezer') {
+      var fr = all.filter(function (s) { return tgIsFreezer(s); });
+      return fr.length ? fr : all;
+    }
+    return all.indexOf(f) >= 0 ? [f] : all;
+  }
+  function tgFilterName() {
+    var f = tempG.filter || 'all';
+    return f === 'all' ? '전체' : (f === 'freezer' ? '냉동고' : f);
+  }
+  /* 센서 필터 칩 — 실제 센서 목록에서 그대로 만든다 */
+  function tgFilterChips() {
+    var all = tgSensorsOf(), f = tempG.filter || 'all';
+    var freezer = all.filter(function (s) { return tgIsFreezer(s); });
+    var h = '<button type="button" class="tg-chip' + (f === 'all' ? ' on' : '') +
+      '" data-act="tempFilter" data-v="all" aria-pressed="' + (f === 'all') + '">전체</button>';
+    if (freezer.length && all.length > 1) {
+      h += '<button type="button" class="tg-chip' + (f === 'freezer' ? ' on' : '') +
+        '" data-act="tempFilter" data-v="freezer" aria-pressed="' + (f === 'freezer') + '">냉동고만</button>';
+    }
+    all.forEach(function (s, i) {
+      var on = (f === s);
+      h += '<button type="button" class="tg-chip' + (on ? ' on' : '') + '" data-act="tempFilter" data-v="' + esc(s) +
+        '" style="--c:' + tgColor(i) + '" aria-pressed="' + on + '">' +
+        '<i class="tg-cdot" style="background:' + tgColor(i) + '"></i>' + esc(s) + '</button>';
+    });
+    return '<div class="tg-chips" role="group" aria-label="센서 선택">' + h + '</div>';
+  }
+  /* 점들을 지나는 매끄러운 선 — 프리치–칼슨 단조 3차 베지어(값이 사이로 튀지 않게) */
+  function tgSmoothPath(pts) {
+    var n = pts.length;
+    if (n < 2) return '';
+    var i, dx = [], d = [], m = [];
+    for (i = 0; i < n - 1; i++) {
+      dx[i] = pts[i + 1].px - pts[i].px;
+      d[i] = dx[i] ? (pts[i + 1].py - pts[i].py) / dx[i] : 0;
+    }
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (i = 1; i < n - 1; i++) m[i] = (d[i - 1] * d[i] <= 0) ? 0 : (d[i - 1] + d[i]) / 2;
+    for (i = 0; i < n - 1; i++) {
+      if (!d[i]) { m[i] = 0; m[i + 1] = 0; continue; }
+      var a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+      if (s > 9) { var t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+    }
+    var p = 'M' + pts[0].px.toFixed(1) + ' ' + pts[0].py.toFixed(1);
+    for (i = 0; i < n - 1; i++) {
+      var hh = dx[i] / 3;
+      p += ' C' + (pts[i].px + hh).toFixed(1) + ' ' + (pts[i].py + m[i] * hh).toFixed(1) +
+        ' ' + (pts[i + 1].px - hh).toFixed(1) + ' ' + (pts[i + 1].py - m[i + 1] * hh).toFixed(1) +
+        ' ' + pts[i + 1].px.toFixed(1) + ' ' + pts[i + 1].py.toFixed(1);
+    }
+    return p;
+  }
+  function tgChartSVG(opts) {
+    opts = opts || {};
+    var vw = (typeof window !== 'undefined' ? Number(window.innerWidth) : 760) || 760;
+    var narrow = !opts.print && vw <= 560;
+    var W = opts.w || (narrow ? Math.max(320, vw - 46) : 760);
+    var H = opts.h || (opts.print ? 236 : (narrow ? 246 : 296));
+    var padL = opts.print ? 32 : (narrow ? 34 : 42), padR = opts.print ? 6 : (narrow ? 10 : 14);
+    var padT = opts.print ? 10 : 15, padB = opts.print ? 22 : 26;
+    var dom = tgDomain();
+    var sensors = opts.allSeries ? tgSensorsOf() : tgFilterSensors();
+    var series = tgSeries(dom, tempG.days, sensors);
+    var all = [];
+    series.forEach(function (se) { se.points.forEach(function (p) { all.push(p); }); });
+    if (!opts.print) tempG.chartPoints = all;
+    var min = null, max = null;
+    all.forEach(function (p) { if (min == null || p.y < min) min = p.y; if (max == null || p.y > max) max = p.y; });
+    var yt = tgYTicks(min, max);
+    if (!opts.print) tempG.yRange = { lo: yt.lo, hi: yt.hi };
+    var pw = W - padL - padR, ph = H - padT - padB;
+    function X(ms) { return padL + (ms - dom.start) / Math.max(1, dom.end - dom.start) * pw; }
+    function Y(v) { return padT + (yt.hi - v) / Math.max(0.001, yt.hi - yt.lo) * ph; }
+    var base = H - padB;
+    var gid = opts.print ? 'tgpG' : 'tgG';
+    var fillOp = series.length > 1 ? 0.14 : 0.26;
+    var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="냉동실 온도 기록 그래프" data-tg-chart="1">';
+    /* 아래로 옅어지는 그라데이션 채움 */
+    h += '<defs>';
+    series.forEach(function (se, i) {
+      h += '<linearGradient id="' + gid + i + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="' + se.color + '" stop-opacity="' + fillOp + '"/>' +
+        '<stop offset="70%" stop-color="' + se.color + '" stop-opacity="' + (fillOp * 0.16).toFixed(3) + '"/>' +
+        '<stop offset="100%" stop-color="' + se.color + '" stop-opacity="0"/>' +
+        '</linearGradient>';
+    });
+    h += '</defs>';
+    /* 가로 눈금 */
+    yt.ticks.forEach(function (v) {
+      var y = Y(v);
+      h += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) +
+        '" stroke="#EDF2F9" stroke-width="1"/>';
+      h += '<text x="' + (padL - 7) + '" y="' + (y + 3.3).toFixed(1) + '" text-anchor="end" font-size="' +
+        (opts.print ? 8 : 9.5) + '" font-weight="700" fill="#94A3B8">' + v + '</text>';
+    });
+    /* 세로 눈금 */
+    tgXTicks(dom).forEach(function (t) {
+      var x = X(t.x);
+      if (x < padL - 1 || x > W - padR + 1) return;
+      var anchor = (x > W - padR - 2) ? 'end' : (x < padL + 2 ? 'start' : 'middle');
+      h += '<line x1="' + x.toFixed(1) + '" y1="' + base + '" x2="' + x.toFixed(1) + '" y2="' + (base + 3) +
+        '" stroke="#CFD9E6" stroke-width="1"/>';
+      h += '<text x="' + x.toFixed(1) + '" y="' + (base + 14) + '" text-anchor="' + anchor + '" font-size="' +
+        (opts.print ? 7.6 : 9.5) + '" font-weight="700" fill="#94A3B8">' + esc(t.label) + '</text>';
+    });
+    /* 0°C 축 */
+    if (yt.lo < 0 && yt.hi > 0) {
+      h += '<line x1="' + padL + '" y1="' + Y(0).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + Y(0).toFixed(1) +
+        '" stroke="#C3CEDD" stroke-width="1" stroke-dasharray="5 4"/>';
+    }
+    /* ⚙️ 적정 온도 기준선 — 센서별로 저장된 최고(빨강)·최저(파랑)를 점선 + 라벨로 */
+    tgLimitLines(sensors).forEach(function (L) {
+      if (L.v <= yt.lo || L.v >= yt.hi) return;
+      var ly = Y(L.v);
+      var lc = (L.kind === 'max') ? '#F87171' : '#60A5FA';
+      h += '<line x1="' + padL + '" y1="' + ly.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + ly.toFixed(1) +
+        '" stroke="' + lc + '" stroke-width="1" stroke-dasharray="5 4"/>';
+      h += '<text x="' + (W - padR) + '" y="' + ((L.kind === 'max') ? (ly - 4) : (ly + 9)).toFixed(1) +
+        '" text-anchor="end" font-size="' + (opts.print ? 7.6 : 8.5) + '" font-weight="800" fill="' + lc +
+        '" opacity=".78" data-tg-lim="' + L.kind + '">' + esc(L.label) + '</text>';
+    });
+    /* 매끄러운 선 + 그라데이션 채움 (끊긴 구간은 따로) */
+    series.forEach(function (se, si) {
+      if (!se.points.length) return;
+      var segs = [], cur = [];
+      se.points.forEach(function (p, idx) {
+        p.px = X(p.x); p.py = Y(p.y);
+        if (idx && (p.x - se.points[idx - 1].x) > tempG.bucketMin * 60000 * 2.6) { segs.push(cur); cur = []; }
+        cur.push(p);
+      });
+      if (cur.length) segs.push(cur);
+      /* 그라데이션 채움은 한 센서만 볼 때 — 여러 센서가 겹치면 선만 그려 화면이 탁해지지 않게 */
+      var yb = base;
+      segs.forEach(function (seg) {
+        var d = tgSmoothPath(seg);
+        if (!d) return;
+        if (!opts.print && series.length === 1) {
+          h += '<path d="' + d + ' L' + seg[seg.length - 1].px.toFixed(1) + ' ' + yb.toFixed(1) +
+            ' L' + seg[0].px.toFixed(1) + ' ' + yb.toFixed(1) + ' Z" fill="url(#' + gid + si + ')" stroke="none"/>';
+        }
+        h += '<path d="' + d + '" fill="none" stroke="' + se.color + '" stroke-width="' +
+          (opts.print ? 1.5 : 2.1) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+      });
+    });
+    /* 점 — 데이터가 적으면 전부, 많으면 첫·끝·최고·최저만 */
+    series.forEach(function (se) {
+      var n = se.points.length;
+      if (!n) return;
+      if (opts.print || n <= 14) {
+        se.points.forEach(function (p) {
+          var big = opts.print ? 1.7 : (n <= 14 ? 2.4 : 2.1);
+          h += '<circle cx="' + p.px.toFixed(1) + '" cy="' + p.py.toFixed(1) + '" r="' + big + '" fill="#fff" stroke="' +
+            se.color + '" stroke-width="' + (opts.print ? 1.1 : 1.5) + '"/>';
+        });
+        return;
+      }
+      var marks = [{ p: se.points[0], k: 'first' }, { p: se.points[n - 1], k: 'last' }];
+      var lo = se.points[0], hi = se.points[0];
+      se.points.forEach(function (p) { if (p.y < lo.y) lo = p; if (p.y > hi.y) hi = p; });
+      if (lo !== se.points[0] && lo !== se.points[n - 1]) marks.push({ p: lo, k: 'min' });
+      if (hi !== se.points[0] && hi !== se.points[n - 1]) marks.push({ p: hi, k: 'max' });
+      marks.forEach(function (mk) {
+        var p = mk.p, r = (mk.k === 'first' || mk.k === 'min') ? 2.9 : 3.3;
+        h += '<circle cx="' + p.px.toFixed(1) + '" cy="' + p.py.toFixed(1) + '" r="' + r + '" fill="' + se.color +
+          '" stroke="#fff" stroke-width="1.5"/>';
+      });
+    });
+    /* 바닥 축 */
+    h += '<line x1="' + padL + '" y1="' + base + '" x2="' + (W - padR) + '" y2="' + base +
+      '" stroke="#E2E8F0" stroke-width="1"/>';
+    h += '<text x="2" y="9" text-anchor="start" font-size="' + (opts.print ? 6.4 : 8) +
+      '" font-weight="800" fill="#94A3B8">°C</text>';
+    /* 터치·선택 표시 (화면 전용) */
+    if (!opts.print) {
+      h += '<g data-tg-sel style="display:none" pointer-events="none">' +
+        '<line data-tg-sel-line x1="0" y1="' + padT + '" x2="0" y2="' + base +
+        '" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3 3"/>' +
+        '<circle data-tg-sel-halo r="7.5" fill="none" stroke-width="1.4" opacity=".4"/>' +
+        '<circle data-tg-sel-dot r="3.6" fill="#fff" stroke-width="2.2"/>' +
+        '</g>';
+    }
+    h += '</svg>';
+    return h;
+  }
+
+  function tgBindChart() {
+    var box = document.querySelector('#sheetWrap .tg-chart');
+    if (!box) return;
+    var svg = box.querySelector('svg[data-tg-chart]');
+    var tip = box.querySelector('.tg-tip');
+    if (!svg || !tip) return;
+    var vb = (svg.getAttribute('viewBox') || '0 0 760 290').split(/\s+/).map(Number);
+    var VW = vb[2] || 760, VH = vb[3] || 290;
+    var pts = tempG.chartPoints || [];
+    var selG = svg.querySelector('[data-tg-sel]');
+    var selLine = svg.querySelector('[data-tg-sel-line]');
+    var selHalo = svg.querySelector('[data-tg-sel-halo]');
+    var selDot = svg.querySelector('[data-tg-sel-dot]');
+    function nearest(ev) {
+      var r = svg.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      var px = (ev.clientX - r.left) / r.width * VW;
+      var py = (ev.clientY - r.top) / r.height * VH;
+      var best = null, bd = 1e9;
+      for (var i = 0; i < pts.length; i++) {
+        var q = pts[i];
+        var dx = q.px - px, dy = q.py - py;
+        var d2 = dx * dx + dy * dy;
+        if (d2 < bd) { bd = d2; best = q; }
+      }
+      return (best && bd <= 26 * 26) ? best : null;
+    }
+    function place(ev, lock) {
+      var p = nearest(ev);
+      if (!p) {
+        tip.style.display = 'none';
+        if (lock && selG) { tempG.sel = null; selG.style.display = 'none'; }
+        return;
+      }
+      if (lock) tempG.sel = { sensor: p.sensor, x: p.x };
+      if (selG) {
+        selG.style.display = '';
+        selLine.setAttribute('x1', p.px.toFixed(1));
+        selLine.setAttribute('x2', p.px.toFixed(1));
+        selHalo.setAttribute('cx', p.px.toFixed(1)); selHalo.setAttribute('cy', p.py.toFixed(1));
+        selDot.setAttribute('cx', p.px.toFixed(1)); selDot.setAttribute('cy', p.py.toFixed(1));
+        selHalo.setAttribute('stroke', p.color);
+        selDot.setAttribute('stroke', p.color);
+      }
+      tip.innerHTML = '<b>' + esc(p.label) + '</b><span><i class="tg-dot" style="background:' + p.color + '"></i>' +
+        esc(p.sensor) + ' · <b style="font-size:12px;font-variant-numeric:tabular-nums">' + tgTempText(p.y) + '</b>' +
+        (p.n > 1 ? ' · ' + p.n + '회 평균' : '') + '</span>';
+      tip.style.left = (p.px / VW * 100).toFixed(2) + '%';
+      tip.style.top = (p.py / VH * 100).toFixed(2) + '%';
+      tip.style.display = 'block';
+    }
+    svg.addEventListener('pointermove', function (e) { place(e, false); });
+    svg.addEventListener('pointerdown', function (e) { place(e, true); });
+    svg.addEventListener('pointerleave', function () { tip.style.display = 'none'; });
+    var hide = function () { tip.style.display = 'none'; };
+    var sb = document.querySelector('#sheetWrap .sheet-b');
+    if (sb && !sb._tgScrollBound) { sb._tgScrollBound = true; sb.addEventListener('scroll', hide, { passive: true }); }
+  }
+
+  /* ---------- 표 (시간대별 피벗) ---------- */
+  function tgPivot(bucketMin) {
+    var dom = tgDomain();
+    var sensors = tgSensorsOf();
+    var bms = bucketMin * 60000;
+    var map = {};
+    function rowOf(ms) {
+      var bi = Math.floor((ms - dom.start) / bms);
+      if (!map[bi]) map[bi] = { bi: bi, msSum: 0, n: 0, vals: {}, sums: {}, counts: {} };
+      return map[bi];
+    }
+    (tempG.rows || []).forEach(function (r) {
+      var ms = tgMsOf(r.at);
+      if (ms == null || ms < dom.start || ms >= dom.end) return;
+      var row = rowOf(ms);
+      row.msSum += ms; row.n++;
+      if (!row.sums[r.sensor]) { row.sums[r.sensor] = 0; row.counts[r.sensor] = 0; }
+      row.sums[r.sensor] += Number(r.temp); row.counts[r.sensor]++;
+    });
+    var keys = Object.keys(map).map(Number).sort(function (a, b) { return a - b; });
+    var out = [];
+    keys.forEach(function (k) {
+      var row = map[k];
+      Object.keys(row.sums).forEach(function (s) { row.vals[s] = Math.round((row.sums[s] / row.counts[s]) * 10) / 10; });
+      out.push({ ms: dom.start + row.bi * bms, vals: row.vals });
+    });
+    return { sensors: sensors, rows: out, bucketMin: bucketMin, dom: dom };
+  }
+
+  /* ---------- 모달 ---------- */
+  function tgPeriodButtons() {
+    return '<div class="tg-seg" role="group" aria-label="조회 기간">' + TG_PERIODS.map(function (p) {
+      return '<button type="button" class="' + (tempG.days === p.v ? 'on' : '') + '" data-act="tempPeriod" data-v="' + p.v + '">' +
+        esc(p.label) + '</button>';
+    }).join('') + '</div>';
+  }
+  function tgLiveLine() {
+    var live = (liveTemps || []).filter(function (t) { return t && t.temp != null; });
+    if (!live.length) return '';
+    return '<div class="tg-mini" style="margin-top:8px;gap:10px;font-size:11px">지금 센서 온도 ' + live.map(function (t) {
+      return '<span>' + esc(tempDisplayName(t.alias)) + ' <b>' + t.temp.toFixed(1) + '°C</b></span>';
+    }).join(' · ') + '</div>';
+  }
+  function tgEmptyMessage() {
+    if (tempG.err === 'no_url') {
+      return '<div class="tg-msg bad"><b>구글 시트 실시간 연동이 아직 없습니다.</b><br>' +
+        '앱 상단 <b>저장·동기화</b>의 서버 주소를 연결하면, 30분마다 쌓인 온도 기록을 여기서 볼 수 있습니다.' + tgLiveLine() + '</div>';
+    }
+    if (tempG.err === 'connect') {
+      return '<div class="tg-msg bad"><b>서버에 연결하지 못했습니다.</b><br>전화·와이파이 상태를 확인한 뒤 <b>[다시 불러오기]</b>를 눌러 주세요.' + tgLiveLine() + '</div>';
+    }
+    if (tempG.err === 'old_code') {
+      return '<div class="tg-msg"><b>Code.gs 업데이트 후부터 온도 기록이 쌓입니다.</b><br>' +
+        '① 스크립트에 새 <code>Code.gs</code>를 붙여넣고 <code>setupAutoTriggers()</code>를 한 번 실행 → ' +
+        '② 웹앱을 새 버전으로 다시 배포하면 이 화면에 기록이 나타납니다.' + tgLiveLine() + '</div>';
+    }
+    if (tempG.err) {
+      return '<div class="tg-msg bad"><b>기록을 불러오지 못했습니다.</b><br>' + esc(tempG.err) + tgLiveLine() + '</div>';
+    }
+    return '<div class="tg-msg"><b>아직 이 기간의 온도 기록이 없습니다.</b><br>' +
+      '<b>Code.gs 업데이트 및 자동 기록 설정 후부터 쌓입니다.</b><br>' +
+      '① 스크립트에 새 <code>Code.gs</code>를 붙여넣고 <code>setupAutoTriggers()</code>를 한 번 실행 → ' +
+      '② 웹앱을 새 버전으로 다시 배포 → ③ 30분마다 센서 온도가 자동으로 기록됩니다.' + tgLiveLine() + '</div>';
+  }
+  function tgStatusTag(s) {
+    var jd = s.judge || tgJudge(s.sensor, s.last);
+    if (jd.state === 'ok') return '<span class="tg-tag ok">정상</span>';
+    if (jd.state === 'none') return '<span class="tg-tag muted">' + esc(jd.label) + '</span>';
+    return '<span class="tg-tag bad" title="' + esc(tgLimitText(s.sensor)) + '">' + esc(jd.label) + '</span>';
+  }
+  function tgSummaryCards() {
+    var sum = tgSummary();
+    if (!sum.length) return '';
+    var f = tempG.filter || 'all';
+    return '<div class="tg-sum">' + sum.map(function (s) {
+      var on = (f === s.sensor) || (f === 'freezer' && tgIsFreezer(s.sensor));
+      return '<button type="button" class="tg-card' + (on ? ' on' : '') + '" data-act="tempFilter" data-v="' +
+        esc(s.sensor) + '" aria-pressed="' + on + '" style="--c:' + s.color + ';background:linear-gradient(180deg,' +
+        tgRgba(s.color, 0.07) + ' 0%,#fff 62%)" title="' + esc(s.sensor) +
+        '만 크게 보기">' +
+        '<span class="tg-card-h"><i class="tg-dot" style="background:' + s.color + '"></i><b>' + esc(s.sensor) + '</b>' +
+        tgStatusTag(s) + '</span>' +
+        '<span class="tg-cur' + (s.warn ? ' warn' : '') + '"><b>' + tgTempText(s.last, false) + '</b><i>°C 현재</i>' +
+        '<i class="tg-cur-lim" title="적정 온도 기준 — ' + esc(tgLimitText(s.sensor)) + '">기준 ' + esc(tgLimitShort(s.sensor)) + '</i></span>' +
+        '<span class="tg-stats">' +
+        '<span><i>최저</i><b' + (tgJudgeBad(s.sensor, s.min) ? ' class="bad"' : '') + '>' + tgTempText(s.min, false) + '</b></span>' +
+        '<span><i>평균</i><b>' + tgTempText(s.avg, false) + '</b></span>' +
+        '<span><i>최고</i><b' + (tgJudgeBad(s.sensor, s.max) ? ' class="bad"' : '') + '>' + tgTempText(s.max, false) + '</b></span>' +
+        '<span><i>기록</i><b>' + nf(s.count) + '회</b></span>' +
+        '</span>' +
+        '</button>';
+    }).join('') + '</div>';
+  }
+  function tgTableHTML() {
+    var pv = tgPivot(tgBucketMinFor(tempG.days));
+    if (!pv.rows.length) return '';
+    var sensors = tgFilterSensors();
+    var isDay = tempG.days >= 30;
+    var head = '<tr><th>' + (isDay ? '일시' : '시간') + '</th>' + sensors.map(function (s) { return '<th>' + esc(s) + '</th>'; }).join('') + '</tr>';
+    var body = pv.rows.map(function (r) {
+      var t = isDay ? (tgMd(r.ms) + ' ' + tgHm(r.ms)) : (tempG.days === 1 ? tgHm(r.ms) : (tgMd(r.ms) + ' ' + tgHm(r.ms)));
+      return '<tr><td>' + esc(t) + '</td>' + sensors.map(function (s) {
+        var v = r.vals[s];
+        if (v == null) return '<td class="na">-</td>';
+        var hot = tgJudgeBad(s, v);
+        return '<td' + (hot ? ' class="hot"' : '') + '>' + tgTempText(v, false) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    return '<div class="tg-tbl-wrap"><table class="tg-tbl"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
+  }
+  function tgChartFoot() {
+    var f = tempG.filter || 'all';
+    var all = tgSensorsOf(), vis = tgFilterSensors();
+    var h = '<div class="tg-legend">' + vis.map(function (s) {
+      return '<span><i class="tg-dot" style="background:' + tgColor(all.indexOf(s)) + '"></i>' + esc(s) + '</span>';
+    }).join('') +
+      '<span class="tg-legend-r">' + (tempG.days === 1 ? '30분 간격' : (tempG.days === 7 ? '3시간 평균' : '6시간 평균')) + '</span></div>';
+    var mag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" ' +
+      'stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
+    if (f !== 'all' && tempG.yRange) {
+      h += '<div class="tg-zoom">' + mag + esc(tgFilterName()) + ' 확대 · 세로축 ' +
+        tgTempText(tempG.yRange.lo, false) + ' ~ ' + tgTempText(tempG.yRange.hi, false) + '℃</div>';
+    } else {
+      h += '<div class="tg-zoom hint">' + mag + '센서를 고르면 그 온도대만 크게 볼 수 있어요</div>';
+    }
+    /* 지금 보고 있는 센서에 실제로 적용되는 기준 — 눈금 밖이라 선이 안 보여도 여기서 확인 */
+    h += '<div class="tg-limnote" data-tg-limnote="1"><span class="ic" aria-hidden="true">⚙️</span><span>적용 기준 — ' +
+      esc(tgLimitNote(vis)) + ' · 빨간 선을 넘으면 빨간 숫자</span></div>';
+    return h;
+  }
+  function tempSheet() {
+    var __known = tgSensorsOf();
+    if (__known.length && tempG.filter !== 'all' && tempG.filter !== 'freezer' &&
+      __known.indexOf(tempG.filter) < 0) tempG.filter = 'all';
+    var body = '<div class="tg">';
+    /* ⚙️ 적정온도 설정 패널 — 헤더 버튼으로 열고 닫는다 */
+    if (tempG.limOpen) body += tgLimitsPanel();
+    body += '<div class="tg-top">' + tgPeriodButtons() +
+      '<span class="tg-stamp">' + (tempG.rows.length ? '마지막 기록 ' + esc(tempG.lastAt || tgLastAt()) : '') + '</span></div>';
+    if (tempG.busy) {
+      body += '<div class="tg-load"><span class="spin"></span>온도 기록 불러오는 중…</div>';
+    } else if (!tempG.rows.length) {
+      body += tgEmptyMessage();
+    } else {
+      body += tgSummaryCards();
+      body += '<div class="tg-panel">' + tgFilterChips() + '</div>';
+      body += '<div class="tg-chart">' + tgChartSVG({}) + '<div class="tg-tip"></div></div>';
+      body += tgChartFoot();
+      body += '<button type="button" class="tg-fold" data-act="tempTable">' +
+        (tempG.tableOpen ? '▾' : '▸') + ' 시간대별 온도 기록 <b>' + nf(tgPivot(tgBucketMinFor(tempG.days)).rows.length) + '줄</b></button>';
+      if (tempG.tableOpen) body += tgTableHTML();
+    }
+    body += '<div class="tg-info">🌡️ <b>30분마다 자동 기록</b> · 이번 달 기록은 <b>온도기록</b> 탭에 보관되고, ' +
+      '<b>매월 1일 새벽 3시 자동 백업</b> 때 지난달 기록이 <b>백업_YYYY-MM</b> 탭으로 함께 옮겨집니다. ' +
+      '[최근 1달] 그래프는 백업된 지난달 기록까지 이어서 보여 줍니다.' +
+      (tempG.serverNow ? '<br>서버 기준 ' + esc(tempG.serverNow) : '') + '</div>';
+    body += '</div>';
+    var foot = '';
+    foot += '<button class="btn tg-fbtn" data-act="tempPrint"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></span>인쇄 (A4)</button>';
+    foot += '<button class="btn tg-fbtn" data-act="tempExcel"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></span>엑셀</button>';
+    foot += '<button class="btn btn-primary tg-fbtn" data-act="tempReload"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v5h-5"/></svg></span>다시 불러오기</button>';
+    return {
+      title: '🌡️ 냉동실 온도 기록',
+      sub: esc(tgRangeLabel()) + (tempG.rows.length ? ' · ' + nf(tempG.rows.length) + '건' : ''),
+      head: '<button type="button" class="hact' + (tempG.limOpen ? ' on' : '') + '" data-act="tempLimits" aria-pressed="' + (!!tempG.limOpen) +
+        '" title="센서별 적정 온도(최저·최고) 기준을 정합니다 — 카드·배지·그래프 기준선·표·A4 인쇄에 바로 쓰입니다">' +
+        '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>' +
+        '적정온도</button>',
+      body: body, foot: foot
+    };
+  }
+  /* ---------- A4 인쇄 ---------- */
+  function tgSplitCols(list, groups) {
+    var n = Math.max(1, groups || 2);
+    var per = Math.ceil(list.length / n);
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(list.slice(i * per, (i + 1) * per));
+    return out.filter(function (g) { return g.length; });
+  }
+  function tgPrintSummaryHTML() {
+    var sum = tgSummary();
+    var h = '<table class="tgp-sum"><thead><tr><th>센서</th><th>적정 기준</th><th>현재</th><th>최저</th><th>최고</th><th>평균</th><th>기록 수</th><th>마지막 기록</th></tr></thead><tbody>';
+    sum.forEach(function (s) {
+      h += '<tr><td>' + esc(s.sensor) + '</td>' +
+        '<td class="lim">' + esc(tgLimitShort(s.sensor)) + '</td>' +
+        '<td' + (s.warn ? ' class="hot"' : '') + '>' + tgTempText(s.last, false) + '</td>' +
+        '<td>' + tgTempText(s.min, false) + '</td><td>' + tgTempText(s.max, false) + '</td>' +
+        '<td>' + tgTempText(s.avg, false) + '</td><td>' + nf(s.count) + '</td><td>' + esc(mdhm(s.lastAt)) + '</td></tr>';
+    });
+    return h + '</tbody></table>';
+  }
+  function tgPrintTableHTML() {
+    if (tempG.days >= 30) {
+      /* 1달 — 일자별 요약(날짜 × 센서 최저/최고/평균) */
+      var sensors = tgSensorsOf();
+      var byDay = {}, days = [];
+      (tempG.rows || []).forEach(function (r) {
+        var d = r.at.slice(0, 10);
+        if (!byDay[d]) { byDay[d] = {}; days.push(d); }
+        var s = byDay[d][r.sensor] || (byDay[d][r.sensor] = { min: null, max: null, sum: 0, n: 0 });
+        var v = Number(r.temp);
+        if (s.min == null || v < s.min) s.min = v;
+        if (s.max == null || v > s.max) s.max = v;
+        s.sum += v; s.n++;
+      });
+      days.sort();
+      var head = '<tr><th rowspan="2" style="width:16mm">날짜</th>' + sensors.map(function (s) {
+        return '<th colspan="3">' + esc(s) + '</th>';
+      }).join('') + '</tr><tr>' + sensors.map(function () { return '<th>최저</th><th>최고</th><th>평균</th>'; }).join('') + '</tr>';
+      var body = days.map(function (d) {
+        return '<tr><td>' + esc(d.slice(5).replace('-', '/')) + '</td>' + sensors.map(function (s) {
+          var x = byDay[d][s];
+          if (!x || !x.n) return '<td class="na">-</td><td class="na">-</td><td class="na">-</td>';
+          var hot = tgJudgeBad(s, x.max);
+          return '<td' + (hot ? ' class="hot"' : '') + '>' + tgTempText(x.min, false) + '</td><td>' + tgTempText(x.max, false) + '</td><td>' + tgTempText(x.sum / x.n, false) + '</td>';
+        }).join('') + '</tr>';
+      }).join('');
+      return '<div class="tgp-tbl-h"><span>📅 일자별 온도 요약 (' + esc(days.length + '일') + ')</span><span>단위 °C · 하루 평균은 그날 기록 전체 평균</span></div>' +
+        '<table class="tgp-tbl"><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+    }
+    var bucket = tempG.days === 1 ? 30 : 180;
+    var pv = tgPivot(bucket);
+    if (!pv.rows.length) return '';
+    var sensors2 = pv.sensors;
+    var groups = tgSplitCols(pv.rows, 2);
+    var head = '<tr><th style="width:15mm">' + (tempG.days === 1 ? '시간' : '일시') + '</th>' + sensors2.map(function (s) { return '<th>' + esc(s) + '</th>'; }).join('') + '</tr>';
+    var cols = groups.map(function (g) {
+      var body = g.map(function (r) {
+        var t = tempG.days === 1 ? tgHm(r.ms) : (tgMd(r.ms) + ' ' + tgHm(r.ms));
+        return '<tr><td>' + esc(t) + '</td>' + sensors2.map(function (s) {
+          var v = r.vals[s];
+          if (v == null) return '<td class="na">-</td>';
+          var hot = tgJudgeBad(s, v);
+          return '<td' + (hot ? ' class="hot"' : '') + '>' + tgTempText(v, false) + '</td>';
+        }).join('') + '</tr>';
+      }).join('');
+      return '<div class="tgp-col"><table class="tgp-tbl"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
+    }).join('');
+    return '<div class="tgp-tbl-h"><span>🕒 시간대별 온도 기록 (' + (tempG.days === 1 ? '30분 간격' : '3시간 간격') + ' · 단위 °C)</span></div>' +
+      '<div class="tgp-cols">' + cols + '</div>';
+  }
+  function tgPrintHTML() {
+    var sum = tgSummary();
+    var at = isoNow().replace('T', ' ').slice(0, 16);
+    var h = '<div class="tgp">';
+    h += '<div class="tgp-head"><div class="tgp-t">태극당 광주공장 냉동실 온도 기록표</div>' +
+      '<div class="tgp-meta"><b>기간</b> ' + esc(tgRangeLabel()) + '<br><b>인쇄</b> ' + esc(at) +
+      ' · ' + esc(workerName() || '-') + ' (' + esc(roleLabel()) + ')<br><b>기록</b> ' + nf(tempG.rows.length) + '건 · Jaalee 온도센서 자동 기록</div></div>';
+    h += tgPrintSummaryHTML();
+    h += '<div class="tgp-chart">' + tgChartSVG({ print: true, w: 760, h: tempG.days === 1 ? 300 : (tempG.days === 7 ? 262 : 236) }) + '</div>';
+    h += '<div class="tgp-legend">' + sum.map(function (s) { return '<span><i style="background:' + s.color + '"></i>' + esc(s.sensor) + '</span>'; }).join('') +
+      '<span style="margin-left:auto;color:#64748B">' + (tempG.days === 1 ? '30분 간격' : (tempG.days === 7 ? '3시간 평균' : '일자별 요약')) + '</span></div>';
+    h += tgPrintTableHTML();
+    h += '<div class="tgp-foot">· 30분마다 자동 기록한 값을 그대로 옮겼습니다(°C). 빨간 숫자는 적정 온도 기준을 벗어난 값입니다.<br>' +
+      '· <b>적정 온도 기준</b> — ' + esc(tgLimitNote(sum.map(function (s) { return s.sensor; }))) + ' (위 그래프의 점선이 같은 기준)<br>' +
+      '· 이번 달 기록은 온도기록 탭에 보관되고, 매월 1일 새벽 3시 자동 백업 때 지난달 기록이 백업_YYYY-MM 탭으로 함께 옮겨집니다.</div>';
+    h += '</div>';
+    return h;
+  }
+  function tempPrintPrepare() {
+    var el = document.getElementById('tempPrintArea');
+    if (!el) return false;
+    el.innerHTML = tgPrintHTML();
+    document.body.classList.add('tempt');
+    return true;
+  }
+  function tempPrintRun() {
+    if (!can('print')) { toast('인쇄 권한이 없습니다', true); return false; }
+    if (!tempG.rows.length) { toast('인쇄할 온도 기록이 없습니다', true); return false; }
+    if (!tempPrintPrepare()) { toast('인쇄 영역을 찾지 못했습니다', true); return false; }
+    setTimeout(function () {
+      try {
+        if (typeof window !== 'undefined' && typeof window.print === 'function') window.print();
+        else { toast('이 브라우저에서는 인쇄를 지원하지 않습니다', true); document.body.classList.remove('tempt'); }
+      } catch (e) {
+        toast('이 브라우저에서는 인쇄 창을 열 수 없습니다', true);
+        document.body.classList.remove('tempt');
+      }
+    }, 90);
+    return true;
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('afterprint', function () {
+      document.body.classList.remove('tempt');
+      var el = document.getElementById('tempPrintArea');
+      if (el) el.innerHTML = '';
+    });
+  }
+
+  /* ---------- 엑셀(.xls HTML 표) 내려받기 ---------- */
+  function tgExcelHTML() {
+    var sum = tgSummary();
+    var at = isoNow().replace('T', ' ').slice(0, 16);
+    var h = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">' +
+      '<head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>' +
+      '<x:Name>냉동실 온도기록</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet>' +
+      '</x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->' +
+      '<style>td,th{border:1px solid #c8d0dc;font-size:10pt;font-family:\'Malgun Gothic\',sans-serif}' +
+      'td.t{mso-number-format:"\\@"}th{background:#eef3f9;font-weight:bold;text-align:center}td.r{text-align:right}td.hot{color:#b91c1c;font-weight:bold}</style></head><body>';
+    h += '<table>';
+    h += '<tr><td colspan="' + Math.max(4, tgSensorsOf().length + 2) + '" style="font-size:14pt;font-weight:bold;border:0">태극당 광주공장 냉동실 온도 기록</td></tr>';
+    h += '<tr><td style="border:0">기간</td><td colspan="3" style="border:0">' + esc(tgRangeLabel()) + '</td></tr>';
+    h += '<tr><td style="border:0">내려받은 시각</td><td colspan="3" style="border:0">' + esc(at) + ' · ' + esc(workerName() || '-') + '</td></tr>';
+    h += '<tr><td style="border:0">기록 수</td><td colspan="3" style="border:0">' + tempG.rows.length + '건 (센서' + sum.length + '개)</td></tr>';
+    h += '<tr><td colspan="5" style="border:0"></td></tr>';
+    h += '<tr><th>센서</th><th>적정 기준(°C)</th><th>현재(°C)</th><th>최저(°C)</th><th>최고(°C)</th><th>평균(°C)</th><th>기록 수</th><th>마지막 기록</th></tr>';
+    sum.forEach(function (s) {
+      h += '<tr><td class="t">' + esc(s.sensor) + '</td><td class="t">' + esc(tgLimitShort(s.sensor)) + '</td>' +
+        '<td class="r' + (s.warn ? ' hot' : '') + '">' + tgTempText(s.last, false) + '</td>' +
+        '<td class="r">' + tgTempText(s.min, false) + '</td><td class="r">' + tgTempText(s.max, false) + '</td>' +
+        '<td class="r">' + tgTempText(s.avg, false) + '</td><td class="r">' + s.count + '</td><td class="t">' + esc(s.lastAt) + '</td></tr>';
+    });
+    h += '<tr><td colspan="5" style="border:0"></td></tr>';
+    h += '<tr><th>일시</th><th>날짜</th><th>시간</th><th>센서</th><th>온도(°C)</th><th>습도(%)</th><th>배터리(%)</th></tr>';
+    tempG.rows.forEach(function (r) {
+      var hot = tgJudgeBad(r.sensor, r.temp);
+      h += '<tr><td class="t">' + esc(r.at) + '</td><td class="t">' + esc(r.date) + '</td><td class="t">' + esc(r.time) + '</td><td class="t">' + esc(r.sensor) + '</td>' +
+        '<td class="r' + (hot ? ' hot' : '') + '">' + tgTempText(r.temp, false) + '</td>' +
+        '<td class="r">' + (r.hum == null ? '' : r.hum) + '</td><td class="r">' + (r.power == null ? '' : r.power) + '</td></tr>';
+    });
+    h += '</table></body></html>';
+    return h;
+  }
+  function tempExcel() {
+    if (!tempG.rows.length) { toast('내려받을 온도 기록이 없습니다', true); return false; }
+    var dom = tgDomain();
+    var suffix = tempG.days === 1 ? '' : (tempG.days === 7 ? '_최근7일' : '_최근30일');
+    var name = '냉동실_온도기록_' + dom.to + suffix + '.xls';
+    try {
+      var ok = download(name, tgExcelHTML(), 'application/vnd.ms-excel');
+      if (ok) toast('온도 기록 엑셀을 내려받았습니다 · ' + tempG.rows.length + '건');
+      return ok;
+    } catch (e) {
+      toast('엑셀 파일을 만들지 못했습니다', true);
+      return false;
+    }
+  }
+
+  /* =========================================================
      12. 내보내기 / 백업
      ========================================================= */
   function download(filename, text, mime) {
@@ -19342,7 +20733,8 @@ body.wfdragging{cursor:grabbing}
   }
 
   function backupJson() {
-    var data = JSON.stringify({ app: 'freezer-inventory', version: VERSION, exportedAt: isoNow(), state: state }, null, 1);
+    var data = JSON.stringify({ app: 'freezer-inventory', version: VERSION, exportedAt: isoNow(), state: state,
+      tempLimits: { map: tgLim.map, savedAt: tgLim.savedAt } }, null, 1);
     download('냉동실_재고백업_' + todayStr() + '_' + hhmm(isoNow()).replace(':', '') + '.json', data, 'application/json');
     toast('백업 파일을 만들었습니다');
   }
@@ -19356,6 +20748,20 @@ body.wfdragging{cursor:grabbing}
     normalizeState(s);
     state = s;
     saveState();
+    /* 백업 파일에 함께 담긴 적정온도 기준도 되살린다 */
+    if (obj && obj.tempLimits && obj.tempLimits.map && typeof obj.tempLimits.map === 'object') {
+      var __m = {};
+      Object.keys(obj.tempLimits.map).forEach(function (k) {
+        var v = obj.tempLimits.map[k] || {};
+        __m[k] = {
+          min: (v.min == null || v.min === '' || isNaN(Number(v.min))) ? null : Number(v.min),
+          max: (v.max == null || v.max === '' || isNaN(Number(v.max))) ? null : Number(v.max)
+        };
+      });
+      tgLim.map = __m;
+      tgLimitStoreSave();
+      updateTempBadges();
+    }
     rerender();
     toast('백업을 복원했습니다');
     return true;
@@ -20294,6 +21700,14 @@ body.wfdragging{cursor:grabbing}
   var UPDATE_SEEN_KEY = 'tgd_seen_update_ver';
   var CHANGELOG = [
     {
+      id: 'v2026-12-06-1', date: '2026-12-06', title: '🌡️ 냉동실 온도 자동 기록 — 30분마다 쌓이고, 눌러서 그래프·인쇄·엑셀',
+      items: [
+        '🌡️ <b>온도 기록 그래프</b> — 상단 온도 배지(냉동고·냉장창고)나 <b>[온도 기록 그래프 ›]</b>를 누르면 센서별 온도가 꺾은선 그래프로 열립니다. <b>오늘(24시간) · 최근 7일 · 최근 1달</b> 버튼으로 기간을 바꾸고, 점을 누르면 그 시각과 온도가 나옵니다.',
+        '🖨️ <b>[인쇄 (A4)]</b> — <b>태극당 광주공장 냉동실 온도 기록표</b> 한 장(세로·왼쪽 펀치 여백 20mm)으로 그래프·센서별 최고/최저/평균·시간대별 기록을 인쇄합니다. <b>[📊 엑셀]</b>로 같은 내용을 엑셀 파일로 받을 수 있습니다.',
+        '⏰ <b>30분마다 자동 기록</b> — Jaalee 센서 값을 <b>온도기록</b> 탭에 남기고, <b>매월 1일 새벽 3시</b>에 지난달 기록을 <b>백업_YYYY-MM</b> 탭으로 함께 옮깁니다(스크립트에서 <b>setupAutoTriggers()</b> 1회 실행).'
+      ]
+    },
+    {
       id: 'v2026-12-05-8', date: '2026-12-05', title: '🍦 문 옆 3자리는 아이스크림 자투리 고정 자리 — 자투리는 문 옆, 54박스는 안쪽',
       items: [
         '🍦 <b>자투리는 문 옆, 54박스는 안쪽</b> — 아이스크림 생산 입고에서 <b>54박스 미만 자투리</b>는 <b>비워진 문 옆 자리</b>나 <b>원래 빈 문 옆 자리</b>에 먼저 들어가고, <b>54박스가 꽉 찬 파렛트</b>는 <b>안쪽 빈 자리</b>부터 씁니다(안쪽이 모자랄 때만 문 옆). 문 옆이 다 차 있으면 자투리는 가까운 안쪽 자리로 들어갑니다.'
@@ -20585,7 +21999,7 @@ body.wfdragging{cursor:grabbing}
         '🍘 <b>전병 현황 탭</b> — 원재료보관실·출하장·믹스보관실·포장 대기·혼합박스를 한 화면에서 관리합니다. ' +
           '품목별 색, 소비기한 선입선출, 4구 종합전병 포장까지 자동입니다.',
         '🍪 <b>모나카과자 탭</b> — 바퀴달린 렉(세척실·믹스보관실·과자제조실)에 과자 P박스를 12박스 기준으로 쌓아 두고 입고·소진·이동을 기록합니다.',
-        '🌡️ <b>실시간 온도</b> — Jaalee 센서로 냉동실·전란냉장고 온도를 상단에 바로 띄웁니다. 냉동실이 -18°C보다 높으면 빨간 경고가 납니다.',
+        '🌡️ <b>실시간 온도</b> — Jaalee 센서로 냉동실·전란냉장고 온도를 상단에 바로 띄웁니다. 온도 기록 그래프의 <b>⚙️ 적정온도</b>에서 센서별 최저·최고 기준을 정하면, 그 기준을 벗어날 때 상단 배지·카드·표·인쇄에 빨간 경고가 납니다.',
         '🚚 <b>출고 예정 표시 · 16파렛트 상차</b> — 출고 예정 파렛트는 배치도와 인쇄에 빨간 테두리로 보이고, 4×4 상차 격자에 끌어다 놓아 화물차 적재를 짭니다.',
         '👥 <b>회원가입 · 사람별 권한</b> — 관리자가 승인하면서 사람마다 입고·출고·자리이동·출고승인·출고요청·인쇄를 따로 켜고 끕니다. 승인 전에는 재고가 전혀 보이지 않습니다.',
         '💬 <b>배차 계산</b> — 실온·상온 파렛트를 넣으면 배차 합계와 톤수를 계산해 문구로 복사해 줍니다. 여러 자리를 한 번에 내보내는 합적 출고도 됩니다.'
@@ -21646,6 +23060,13 @@ body.wfdragging{cursor:grabbing}
       getWafer: function () { return state && state.wafer; },
       waferRenderInPrev: waferRenderInPrev, waferRenderFifoPrev: waferRenderFifoPrev,
       updateTempBadges: updateTempBadges, saveLiveTemps: saveLiveTemps, tempDisplayName: tempDisplayName,
+      /* 🌡️ 온도 기록 그래프 — 테스트·검수용 훅 */
+      tempOpen: tempOpen, tempLoad: tempLoad, tempGraph: function () { return tempG; },
+      tempPrintPrepare: tempPrintPrepare, tempPrintHTML: tgPrintHTML, tempExcel: tempExcel, tempExcelHTML: tgExcelHTML,
+      tempChartSVG: tgChartSVG, tempSummary: tgSummary, tempPivot: tgPivot,
+      tempLimits: function () { return { map: tgLim.map, savedAt: tgLim.savedAt, key: TGLIMIT_KEY }; },
+      tempLimitOf: tgLimitOf, tempLimitSensors: tgLimitSensors, tempLimitLines: tgLimitLines, tempJudge: tgJudge,
+      tempLimitNote: tgLimitNote, tempLimToggle: tgLimToggle, tempLimSave: tgLimSave, tempLimReset: tgLimReset,
       renderSenbeiPrint: renderSenbeiPrint, openSenbeiRequestSheet: openSenbeiRequestSheet,
       setUsers: function (list) { usersCache = list || []; renderBadges(); },
       unlock: function (name, remember) { unlockApp(name == null ? '갈민기' : name, remember !== false); },
