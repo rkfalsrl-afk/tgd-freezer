@@ -1339,6 +1339,22 @@ body.locked{overflow:hidden}
 .mapcard .mapdates{border-top:1px solid #e6ecf4;border-bottom:1px solid #cbd5e1;background:#f2f5f9;padding:7px 12px 0}
 #mapStoryDates .msdt-scroll{flex:1 1 auto;min-width:0}
 #mapStoryDates .msdtbtn{background:#fff}
+/* 📅 과거 날짜 배치도 — 고른 지난 날짜의 마감 스냅샷으로 9열 배치도를 그린다 (2026-12-08 v8.9)
+   · 날짜 탭 바로 아래, 배치도 위에 얇은 안내 띠 하나 · [오늘 실재고로]
+   · 스냅샷이 없는 날은 주황 띠로 "지금 배치도를 표시 중" 이라고 분명히 적는다 */
+.mappast{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;padding:7px 12px;
+  background:#eef2ff;border-bottom:1px solid #c7d2fe;color:#3730a3;
+  font-size:11.5px;font-weight:800;letter-spacing:-.01em;line-height:1.35}
+.mappast.hidden{display:none}
+.tile.pastview{cursor:default}
+.mappast .mpb-t{display:inline-flex;align-items:center;gap:4px;min-width:0}
+.mappast .mpb-t b{font-weight:900}
+.mappast .mpb-sub{color:#4f46e5;font-weight:800;min-width:0}
+.mappast .mpb-go{margin-left:auto}
+.mappast.warn{background:#fff7ed;border-bottom-color:#fed7aa;color:#9a3412}
+.mappast.warn .mpb-sub{color:#c2410c}
+.mappast.warn .mpb-go{background:#fff;border-color:#fdba74;color:#9a3412}
+@media(max-width:520px){.mappast{padding:7px 10px;font-size:11px}.mappast .mpb-sub{font-size:10.5px}}
 .msdtnone{display:flex;align-items:center;flex:1 1 auto;min-width:0;padding:0 2px 7px;
   font-size:11px;font-weight:800;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* [📊 엑셀 내려받기] — 날짜별 입출고를 .xlsx 로 (2026-12-08 v8.8) */
@@ -2412,6 +2428,8 @@ table.tg-tbl td.na{color:#CBD5E1}
       </div>
       <!-- 📅 날짜별 입출고 날짜 탭 — 「냉동실 배치도」 제목 줄과 9열 배치도 사이 (2026-12-08 v8.8) -->
       <div class="msdtabs mapdates" id="mapStoryDates"></div>
+      <!-- 📅 지난 날짜를 고르면 그날 마감 스냅샷으로 배치도를 그린다 — 보기 전용 안내 띠 (2026-12-08 v8.9) -->
+      <div id="mapPastBar" class="mappast hidden"></div>
       <div class="mapscroll">
         <div class="mapflex">
           <div class="map" id="mapGrid" data-density="m"></div>
@@ -8209,6 +8227,8 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (locked || !state) return;
     renderOut();
     renderMapStory();
+    /* 📅 지난 날짜 배치도를 보는 중 — 그날 스냅샷이 도착하면 배치도·칩을 그때 다시 그린다 (v8.9) */
+    if (mapPastOn()) renderMap();
   }
 
   /** 화면을 그릴 때 필요한 만큼만 서버에서 받아 온다 (연속 호출 안전) */
@@ -10364,31 +10384,34 @@ table.tg-tbl td.na{color:#CBD5E1}
   }
 
   function renderMap() {
-    var totals = itemTotals(state, 'pallet');
-    renderChips(totals);
-    renderFilters(totals);
+    var vs = viewState();   /* 📅 지난 날짜를 보는 중이면 그날 마감 스냅샷 재고 (v8.9) */
+    var totals = itemTotals(vs, 'pallet');
+    renderChips(totals, vs);
+    renderFilters(totals, vs);
     renderGrid();
     renderAside();
     renderShelves();
     renderAsideTotals();
     renderMapStory();
+    renderMapPastBar();
     var mapEl = document.getElementById('mapGrid');
     if (mapEl) mapEl.dataset.density = ui.density;
     $$('#dens button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === ui.density); });
     var st = document.getElementById('mapStat');
     if (st) {
-      var pallets = listSlots(state, 'pallet');
+      var pallets = listSlots(vs, 'pallet');
       var used = pallets.filter(function (s) { return !slotIsEmpty(s); }).length;
-      var freeCells = listSlots(state, 'rack').concat(listSlots(state, 'stand'));
+      var freeCells = listSlots(vs, 'rack').concat(listSlots(vs, 'stand'));
       var freeUsed = freeCells.filter(function (s) { return slotLots(s).length || slotContents(s).length; }).length;
       st.textContent = used + '자리 사용 · ' + (pallets.length - used) + '자리 빈 · 얼음 ' + totals.iceCount + '자리' +
         (freeCells.length ? ' · 렉·선반 ' + freeUsed + '/' + freeCells.length + '칸' : '');
     }
   }
 
-  function renderChips(totals) {
+  function renderChips(totals, st) {
     var wrap = document.getElementById('chips');
     if (!wrap) return;
+    st = st || state;
     var groups = {}, order = [];
     totals.rows.forEach(function (r) {
       var g = groups[r.item];
@@ -10397,7 +10420,7 @@ table.tg-tbl td.na{color:#CBD5E1}
       r.slots.forEach(function (s) { g.slots[s] = 1; });
       g.p[r.purpose] = (g.p[r.purpose] || 0) + r.pieces;
     });
-    var pallets = listSlots(state, 'pallet');
+    var pallets = listSlots(st, 'pallet');
     var used = pallets.filter(function (s) { return !slotIsEmpty(s); }).length;
     var totalPieces = totals.rows.reduce(function (a, r) { return a + r.pieces; }, 0);
     var h = '<button class="chip total' + (ui.item === '' && ui.filter === 'all' ? ' on' : '') + '" data-act="filterItem" data-item="">' +
@@ -10427,10 +10450,11 @@ table.tg-tbl td.na{color:#CBD5E1}
     wrap.innerHTML = h;
   }
 
-  function renderFilters(totals) {
+  function renderFilters(totals, st) {
     var wrap = document.getElementById('filters');
     if (!wrap) return;
-    var pallets = listSlots(state, 'pallet');
+    st = st || state;
+    var pallets = listSlots(st, 'pallet');
     var emptyN = pallets.filter(slotIsEmpty).length;
     var cnt = { p3: 0, ecom: 0, ice: 0 };
     pallets.forEach(function (s) {
@@ -10498,6 +10522,7 @@ table.tg-tbl td.na{color:#CBD5E1}
 
   function tileHTML(slot) {
     var id = slot.id;
+    var past = mapPastOn();   /* 📅 지난 날짜 배치도 — 끌기·입고·출고·출고예정 표시 없음 (v8.9) */
     var cs = slotContents(slot);
     if (slotIsEmpty(slot) && !cs.length) {
       var hitE = (ui.filter === 'empty' && matchFilter(slot));
@@ -10511,7 +10536,7 @@ table.tg-tbl td.na{color:#CBD5E1}
         return '<span><b>' + esc(c.name) + '</b><i>' + esc(contentQtyText(c)) + '</i></span>';
       }).join('');
       return '<button class="tile" style="border-color:#a5b4fc;background:#f8faff" data-act="slot" data-id="' + id + '"' +
-        ' data-zone="pallet" draggable="' + (can('move') ? 'true' : 'false') + '">' +
+        ' data-zone="pallet" draggable="' + ((can('move') && !past) ? 'true' : 'false') + '">' +
         '<span class="t-top"><span class="t-id">' + id + '</span><span class="badge gray">물품</span></span>' +
         '<span class="t-item">' + esc(cs[0].name) + (cs.length > 1 ? ' 외' : '') + '</span>' +
         '<span class="t-lots">' + cLines + '</span>' +
@@ -10531,9 +10556,9 @@ table.tg-tbl td.na{color:#CBD5E1}
     var item = names.length ? names.map(shortItem).join('·') : '얼음';
     var dim = matchFilter(slot) ? '' : ' dim';
     var hit = (ui.filter !== 'all' && ui.filter !== 'empty' && matchFilter(slot)) ? ' hit' : '';
-    var shipOut = confirmedShipSlotMap()[id];
-    return '<button class="tile ' + cls + dim + hit + (shipOut ? ' ship-out' : '') + '" data-act="slot" data-id="' + id + '"' +
-      ' data-zone="pallet" draggable="' + (can('move') ? 'true' : 'false') + '">' +
+    var shipOut = past ? null : confirmedShipSlotMap()[id];
+    return '<button class="tile ' + cls + dim + hit + (shipOut ? ' ship-out' : '') + (past ? ' pastview' : '') + '" data-act="slot" data-id="' + id + '"' +
+      ' data-zone="pallet" draggable="' + ((can('move') && !past) ? 'true' : 'false') + '">' +
       '<span class="t-top"><span class="t-id">' + id + '</span>' + badge(purpose) + (shipOut ? '<span class="ship-tag">🚚 출고예정</span>' : '') + '</span>' +
       '<span class="t-item">' + (names.length ? '<i class="idot" style="background:' + itemColor(names[0]) + '"></i>' : '') + esc(item) + '</span>' +
       '<span class="t-lots">' + tileLotLines(slot) + '</span>' +
@@ -10542,13 +10567,107 @@ table.tg-tbl td.na{color:#CBD5E1}
       '</button>';
   }
 
+  /* =========================================================
+     📅 과거 날짜 배치도 (v8.9 · 2026-12-08)
+     ---------------------------------------------------------
+     날짜 탭에서 **지난 날짜**를 고르면 그날 서버(일일스냅샷)에 남은 마감 스냅샷의 slots 로
+     「냉동실 배치도」·7번옆(렉·4단선반)·위쪽 칩·자리 집계를 그린다.
+       · 지금 재고(state.slots·state.lots)는 절대 건드리지 않는다 — 보기만 한다
+       · 스냅샷이 없는 날은 지금 배치도를 그대로 보여 주고 주황 띠로 분명히 알린다
+       · 그 날을 보는 동안에는 칸·렉을 눌러도 입고·출고·이동이 열리지 않는다(토스트 안내)
+       · [오늘]을 누르면 곧바로 지금 재고 배치도로 돌아온다
+     ========================================================= */
+  var mapPast = { date: '', key: '', state: null };   /* 마지막으로 푼 스냅샷 캐시(날짜+저장시각) */
+  /* 지난 날짜를 보는 중에 막을 동작 — 배치도 칸·렉·생산 입고 (재고를 바꾸는 문) */
+  var MAP_PAST_BLOCK = { slot: 1, openProd: 1 };
+
+  /** 지금 고른 날짜가 '지난 날짜'면 YYYY-MM-DD, 오늘·고르지 않음이면 '' */
+  function mapPastDate() {
+    if (!ui.storyPicked) return '';
+    var d = storyDayOf(ui.storyDate);
+    return (/^\d{4}-\d{2}-\d{2}$/.test(d) && d < todayStr()) ? d : '';
+  }
+  function mapPastOn() { return !!mapPastDate(); }
+  function mapPastDay(date) { return ((story && story.days) || {})[date] || null; }
+
+  /** 고른 지난 날짜의 마감 스냅샷 재고 — 없으면 null (지금 재고를 쓰라는 뜻) */
+  function mapPastState() {
+    var d = mapPastDate();
+    if (!d) return null;
+    var day = mapPastDay(d);
+    var snap = (day && day.loaded && day.bundle) ? day.bundle.snapshot : null;
+    if (!snap || !snap.state) { mapPast.date = ''; mapPast.key = ''; mapPast.state = null; return null; }
+    var key = d + '|' + String(snap.at || '') + '|' + String(snap.by || '');
+    if (mapPast.date === d && mapPast.key === key && mapPast.state) return mapPast.state;
+    var st = null;
+    try { st = JSON.parse(String(snap.state)); } catch (e) { st = null; }
+    if (!st || !st.slots) { mapPast.date = ''; mapPast.key = ''; mapPast.state = null; return null; }
+    if (!st.layout) st.layout = (state && state.layout) || null;   /* 옛 스냅샷은 layout 이 없을 수 있다 */
+    mapPast.date = d; mapPast.key = key; mapPast.state = st;
+    return st;
+  }
+
+  /** 배치도·칩·집계가 그릴 재고 — 지난 날짜 스냅샷이 있으면 그것, 아니면 지금 재고 */
+  function viewState() {
+    if (!mapPastOn()) return state;
+    return mapPastState() || state;
+  }
+
+  /** 지난 날짜를 보는 중에 재고를 바꾸려 할 때 — 막고 한 줄로 알린다 */
+  function mapPastBlocked() {
+    if (!mapPastOn()) return false;
+    toast('과거 날짜 보기 중입니다 · 수정하려면 [오늘]을 눌러 주세요', true);
+    return true;
+  }
+
+  /** 배치도 카드 안 안내 띠 — 보기 전용 / 불러오는 중 / 그날 기록 없음 */
+  function renderMapPastBar() {
+    var el = document.getElementById('mapPastBar');
+    if (!el) return;
+    var d = mapPastDate();
+    if (!d) {
+      if (el.className !== 'mappast hidden') el.className = 'mappast hidden';
+      if (el.innerHTML) el.innerHTML = '';
+      return;
+    }
+    var w = storyWeekday(d);
+    var lbl = mapStoryTabText(d) + (w ? ' (' + w + ')' : '');
+    var go = '<button type="button" class="msdtbtn mpb-go" data-act="mapStoryToday" title="오늘 지금 재고 배치도로 돌아갑니다">오늘 실재고로</button>';
+    var snap = mapPastState();
+    var day = mapPastDay(d);
+    var h, cls;
+    if (snap) {
+      var meta = (day && day.bundle && day.bundle.snapshot) || {};
+      h = '<span class="mpb-t">📅 <b>' + esc(lbl) + ' 배치도</b> (보기 전용)</span>' +
+        '<span class="mpb-sub">그날 마감 스냅샷' + (meta.by ? ' · ' + esc(meta.by) : '') +
+        ' · 총 ' + nf(itemTotals(snap, 'pallet').rows.reduce(function (a, r) { return a + r.pieces; }, 0)) + 'ea · 고치기 잠김</span>' + go;
+      cls = 'mappast';
+    } else if (!day || !day.loaded) {
+      if (!storyCanQuery()) {
+        h = '<span class="mpb-t">📅 <b>' + esc(lbl) + '</b> 배치도는 서버 기록에만 있습니다</span>' +
+          '<span class="mpb-sub">서버에 연결되면 그날 배치도로 바뀝니다 · 지금은 현재 배치도</span>' + go;
+      } else {
+        h = '<span class="mpb-t">📅 <b>' + esc(lbl) + ' 배치도</b> 불러오는 중…</span>' +
+          '<span class="mpb-sub">그날 마감 스냅샷을 서버에서 받고 있습니다</span>' + go;
+      }
+      cls = 'mappast warn';
+    } else {
+      h = '<span class="mpb-t">📅 <b>' + esc(lbl) + '</b> 배치도 기록 없음</span>' +
+        '<span class="mpb-sub">이 날짜의 배치도 그림 기록이 없어 현재 배치도를 표시 중입니다</span>' + go;
+      cls = 'mappast warn';
+    }
+    el.className = cls;
+    el.innerHTML = h;
+  }
+
   function renderGrid() {
     var el = document.getElementById('mapGrid');
     if (!el) return;
-    var L = state.layout || { lines: [], rows: [], bands: [], door: null };
+    var st = viewState();
+    var L = st.layout || { lines: [], rows: [], bands: [], door: null };
     var lines = L.lines || [];
     var byKey = {};
-    listSlots(state, 'pallet').forEach(function (s) { byKey[s.line + '@' + s.row] = s; });
+    listSlots(st, 'pallet').forEach(function (s) { byKey[s.line + '@' + s.row] = s; });
     var h = '';
     lines.forEach(function (ln) {
       h += '<div class="mhead"><b>' + esc(ln) + '</b></div>';
@@ -10637,9 +10756,10 @@ table.tg-tbl td.na{color:#CBD5E1}
   function renderAside() {
     var el = document.getElementById('asideArea');
     if (!el || !state) return;
-    var A = (state.layout && state.layout.aside) || asideLayout();
+    var vs = viewState();   /* 📅 지난 날짜를 보는 중이면 그날 스냅샷의 7번옆·렉·4단선반 (v8.9) */
+    var A = (vs.layout && vs.layout.aside) || asideLayout();
     var palletId = (A.pallet && A.pallet.id) || ASIDE.pallet.id;
-    var pallet = state.slots[palletId];
+    var pallet = vs.slots[palletId];
     var levels = (A.rack && A.rack.levels) || ASIDE.rack.levels;
     var lv1 = (levels.filter(function (x) { return x.level === 1; })[0] || {}).ids || ASIDE.rack.levels[1].ids;
     var lv2 = (levels.filter(function (x) { return x.level === 2; })[0] || {}).ids || ASIDE.rack.levels[0].ids;
@@ -10649,13 +10769,13 @@ table.tg-tbl td.na{color:#CBD5E1}
     h += (pallet ? tileHTML(pallet) : asideCell(null));
     h += '<div class="ablock" aria-label="9-1 막음"><b>9-1</b><span>🚫 막음</span></div>';
     for (var i = 0; i < Math.max(lv1.length, lv2.length); i++) {
-      h += asideCell(state.slots[lv1[i]]);
-      h += asideCell(state.slots[lv2[i]]);
+      h += asideCell(vs.slots[lv1[i]]);
+      h += asideCell(vs.slots[lv2[i]]);
     }
     h += '</div>';
     h += '<div class="alab"><b>' + esc(ASIDE.stand.label) + '</b><span>실험용 · 냉동버터 · 폐기</span></div>';
     h += '<div class="agrid agrid-2">' + (((A.stand && A.stand.ids) || []).map(function (id) {
-      return asideCell(state.slots[id]);
+      return asideCell(vs.slots[id]);
     }).join('')) + '</div>';
     el.innerHTML = h;
   }
@@ -16957,7 +17077,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     var items = uniq(lots.map(function (l) { return l.item; }));
     var pur = slotPurpose(slot);
     var pCls = ' fl-' + itemFlavor(items[0] || '') + (pur === 'ecom' ? ' pecom' : (pur === 'mix' ? ' pmix' : ' p3p'));
-    var shipOut = confirmedShipSlotMap()[slot.id];
+    var shipOut = mapPastOn() ? null : confirmedShipSlotMap()[slot.id];
     var h = '<div class="pc' + pCls + (shipOut ? ' pship' : '') + '"><b>' + esc(slot.id) +
       (lots.length > 2 ? ' <i class="pl-more">+' + (lots.length - 2) + '로트</i>' : '') +
       (shipOut ? '<span class="pship-tag">출고예정</span>' : '') + '</b>';
@@ -17113,18 +17233,22 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (ui.printMode === 'rptmonth') return renderMonthReportPrint();
     if (ui.printMode === 'reqslip') return renderReqSlipPrint(el);
     if (ui.tab === 'senbei') return renderSenbeiPrint(el);
-    var t = itemTotals(state, 'pallet');
-    var L = state.layout || {};
+    var vs = viewState();   /* 📅 지난 날짜를 보는 중이면 그날 스냅샷으로 인쇄 (v8.9) */
+    var t = itemTotals(vs, 'pallet');
+    var L = vs.layout || {};
     var lines = L.lines || [];
     var bands = (L.bands && L.bands.length) ? L.bands : [{ label: '', rows: L.rows || [] }];
     var byKey = {};
-    listSlots(state, 'pallet').forEach(function (s) { byKey[s.line + '@' + s.row] = s; });
+    listSlots(vs, 'pallet').forEach(function (s) { byKey[s.line + '@' + s.row] = s; });
     var totalPieces = t.rows.reduce(function (a, r) { return a + r.pieces; }, 0);
     var at = isoNow().replace('T', ' ').slice(0, 16);
+    var pastD = mapPastDate();
 
     var h = '<div class="pr-sheet">';
-    h += '<div class="pr-head"><div class="pr-t">태극당 냉동실 재고 현황</div>' +
+    h += '<div class="pr-head"><div class="pr-t">태극당 냉동실 재고 현황' +
+      (pastD ? ' · ' + esc(mapStoryTabText(pastD)) + ' 배치도(보기 전용)' : '') + '</div>' +
       '<div class="pr-meta">출력 ' + at + ' · 출력자 ' + esc(workerName() || '-') + ' (' + roleLabel() + ')' +
+      (pastD ? ' · 기준 ' + esc(pastD) + ' 마감 스냅샷' : '') +
       ' · 태극당 광주공장 냉동실 · 총 ' + nf(totalPieces) + 'ea</div></div>';
 
     var colW = (100 / Math.max(1, lines.length)).toFixed(2);
@@ -17378,6 +17502,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     var el = tileOf(e.target);
     if (!el) return;
     if (el.classList.contains('empty')) { e.preventDefault(); return; }
+    if (mapPastOn()) { e.preventDefault(); return; }   /* 📅 지난 날짜 배치도 — 끌기 없음 (v8.9) */
     drag.id = el.dataset.id;
     drag.suppressUntil = Date.now() + 500;
     try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', el.dataset.id); } catch (err) {}
@@ -17412,6 +17537,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     var el = tileOf(e.target);
     if (!el) { finishDrag(); return; }
     e.preventDefault();
+    if (mapPastOn()) { finishDrag(); mapPastBlocked(); return; }   /* 📅 지난 날짜 배치도 (v8.9) */
     var from = drag.id, to = el.dataset.id;
     drag.suppressUntil = Date.now() + 500;
     finishDrag();
@@ -17442,6 +17568,7 @@ table.tg-tbl td.na{color:#CBD5E1}
       }
     }
     if (e.pointerType === 'mouse') return;
+    if (mapPastOn()) return;   /* 📅 지난 날짜 배치도 — 길게 눌러 끌기 없음 (v8.9) */
     var el = tileOf(e.target);
     if (!el || el.classList.contains('empty')) return;
     clearTimeout(drag.longTimer);
@@ -17625,6 +17752,9 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (!el) return;
     var act = el.dataset.act;
     var d = el.dataset;
+
+    /* 📅 과거 날짜 배치도를 보는 동안 — 재고를 바꾸는 동작(칸·렉·생산 입고)은 열지 않는다 (v8.9) */
+    if (mapPastOn() && MAP_PAST_BLOCK[act]) { mapPastBlocked(); return; }
 
     /* 잠금 화면에서는 로그인·요청 관련 동작만 허용한다 */
     if (locked && ['lockTab', 'joinSend', 'pendingCheck', 'pendingBack', 'rotIgnore'].indexOf(act) < 0) return;
@@ -19617,7 +19747,7 @@ table.tg-tbl td.na{color:#CBD5E1}
         ui.storyItem = '';
         ui.storyPicked = true;
         renderOut();
-        renderMapStory();
+        renderMap();
         storyEnsure(ui.storyDate);
         return;
       case 'storyItem':
@@ -19643,7 +19773,7 @@ table.tg-tbl td.na{color:#CBD5E1}
         ui.storyDate = storyDayOf(d.v) || todayStr();
         ui.storyPicked = true;
         renderOut();
-        renderMapStory();
+        renderMap();          /* 지난 날짜면 배치도도 그날 스냅샷으로 (v8.9) */
         storyEnsure(ui.storyDate);
         return;
       case 'mapStoryToday':
@@ -19651,7 +19781,7 @@ table.tg-tbl td.na{color:#CBD5E1}
         ui.storyItem = '';
         ui.storyPicked = true;
         renderOut();
-        renderMapStory();
+        renderMap();          /* 오늘 = 지금 재고 배치도로 바로 (v8.9) */
         storyEnsure(ui.storyDate);
         return;
       /* 📊 엑셀 내려받기 — 날짜별 입출고를 진짜 .xlsx 로 (2026-12-08 v8.8) */
@@ -22829,6 +22959,15 @@ table.tg-tbl td.na{color:#CBD5E1}
   var UPDATE_SEEN_KEY = 'tgd_seen_update_ver';
   var CHANGELOG = [
     {
+      id: 'v2026-12-08-9', date: '2026-12-08', title: '📅 지난 날짜를 누르면 그날 배치도 — 12.02 배치도 등록',
+      items: [
+        '📅 <b>지난 날짜 배치도</b> — 「냉동실 배치도」의 날짜 탭에서 <b>지난 날짜</b>를 누르면, 그날 서버에 남은 <b>마감 스냅샷</b>으로 <b>9열 배치도·7번옆(렉·4단선반)·전체 재고 칩</b>까지 그날 재고로 바뀝니다. 배치도 위 파란 띠에 <b>“📅 12.02 배치도 (보기 전용)”</b>이 뜨고, <b>[오늘 실재고로]</b>를 누르면 바로 지금 재고로 돌아옵니다.',
+        '🔒 <b>보기 전용</b> — 지난 날짜를 보는 동안에는 칸·렉을 눌러도 <b>입고·출고·이동·생산 입고</b>가 열리지 않고 <b>“과거 날짜 보기 중입니다 · 수정하려면 [오늘]을 눌러 주세요”</b>로만 알려 줍니다. 인쇄도 제목에 <b>그날 배치도(보기 전용)</b>이라고 적힌 채로 나갑니다.',
+        '📸 <b>12월 2일 배치도 등록</b> — 12월 02일 자재 사진 그대로 1번라인-1(<b>이커머스 54박스</b>), 2·3·4번라인-7(문 옆), 4~7번라인 3p용, 얼음 2자리를 일일스냅샷에 넣었습니다. 이제 <b>12.02 탭</b>에서 그날 배치도를 볼 수 있습니다.',
+        '⚠️ <b>그날 그림 기록이 없는 날</b>은 주황 띠로 <b>“이 날짜의 배치도 그림 기록이 없어 현재 배치도를 표시 중입니다”</b>라고 분명히 적어 줍니다(빈 화면으로 깨지지 않습니다).'
+      ]
+    },
+    {
       id: 'v2026-12-06-1', date: '2026-12-06', title: '🌡️ 냉동실 온도 자동 기록 — 30분마다 쌓이고, 눌러서 그래프·인쇄·엑셀',
       items: [
         '🌡️ <b>온도 기록 그래프</b> — 상단 온도 배지(냉동고·냉장창고)나 <b>[온도 기록 그래프 ›]</b>를 누르면 센서별 온도가 꺾은선 그래프로 열립니다. <b>오늘(24시간) · 최근 7일 · 최근 1달</b> 버튼으로 기간을 바꾸고, 점을 누르면 그 시각과 온도가 나옵니다.',
@@ -24192,6 +24331,8 @@ table.tg-tbl td.na{color:#CBD5E1}
       renderSum: renderSum, renderPrint: renderPrint, openRequestSheet: openRequestSheet, confirmRequest: confirmRequest,
       decideRequest: decideRequest, usersRefresh: usersRefresh, userAction: userAction,
       ui: ui, getState: function () { return state; }, setState: function (s) { state = s; },
+      /* 📅 과거 날짜 배치도 (v8.9) — 검수용 훅 */
+      mapPastDate: mapPastDate, mapPastOn: mapPastOn, mapPastState: mapPastState, viewState: viewState,
       sheetType: function () { return ui.sheet ? ui.sheet.type : ''; }, renderBadges: renderBadges,
       click: onClick, renderAside: renderAside, renderAsideTotals: renderAsideTotals,
       renderSenbei: renderSenbei, renderSenbeiSheet: function () { return senbeiSheet(); },
