@@ -1280,12 +1280,30 @@ body.locked{overflow:hidden}
 .mapside{order:-1;min-width:0}   /* 폰: 날짜별 입출고 카드를 먼저 (배치도는 아래) */
 .mapmain{min-width:0}
 .mapstory{margin:0}
-/* 날짜 고르는 칸 — 폰에서도 한 줄로 낮게 (배치도를 밀지 않게) */
-.storytop{padding:10px 14px 8px}
-.mapstorypick{gap:6px;margin-top:0}
-.mapstorypick label{font-size:11px}
-.mapstorypick input[type=date]{flex:0 1 158px;min-width:0;max-width:172px;min-height:34px;padding:4px 8px;font-size:12.5px;font-weight:700;border-radius:9px}
-.mapstorypick .btn{min-height:34px;padding:0 9px;font-size:12px}
+/* 날짜 탭 — tgd-prod 「원부재료 수불일지」의 엑셀 시트 탭과 같은 모양 (2026-12-08 v8.6)
+   · 변동이 있던 날짜만 탭으로 — 흰 탭(선택)은 아래 표와 이어지고 나머지는 회색 탭
+   · 탭 줄이 넘치면 탭 줄만 옆으로 밀린다(카드 폭·표 폭은 그대로) */
+.msdtabs{display:flex;align-items:flex-end;gap:6px;padding:8px 12px 0;background:#f2f5f9;border-bottom:1px solid #cbd5e1}
+.msdt-scroll{position:relative;display:flex;align-items:flex-end;gap:3px;flex:0 1 auto;min-width:0;
+  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 0}
+.msdt-scroll::-webkit-scrollbar{display:none}
+.msdt{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;line-height:1;min-height:30px;
+  border:1px solid #cbd5e1;border-bottom:0;border-radius:8px 8px 0 0;background:#e9eef5;color:#475569;
+  padding:6px 9px 7px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;
+  white-space:nowrap;cursor:pointer}
+.msdt small{font-size:9px;font-weight:800;color:#94a3b8;letter-spacing:0}
+.msdt.sun{color:#b91c1c}
+.msdt.sat{color:#1d4ed8}
+.msdt:hover{background:#e3eaf3;color:var(--ink)}
+.msdt.on{background:#fff;color:#1e3a8a;border-color:#cbd5e1;box-shadow:inset 0 2px 0 var(--accent);margin-bottom:-1px;z-index:2}
+.msdt.on small{color:var(--accent)}
+.msdt.on.sun,.msdt.on.sat{color:#1e3a8a}
+.msdt.on:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.msdtbtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:29px;
+  border:1px solid #cbd5e1;background:#fff;color:#475569;border-radius:8px;padding:0 8px;
+  font-size:11.5px;font-weight:800;white-space:nowrap;line-height:1}
+.msdtbtn:hover{background:#f1f5f9;border-color:#94a3b8;color:var(--ink)}
+.msdtbtn:active{transform:translateY(1px)}
 /* 변동 없는 날 · 잔량 없음 — 카드 높이를 늘리지 않는 한 줄 */
 .msnone{padding:0 14px 10px;font-size:11px;color:#94a3b8;font-weight:800;letter-spacing:-.01em}
 .msfoot{padding:0 14px 10px;font-size:10px;color:#94a3b8;font-weight:700;line-height:1.4}
@@ -1303,7 +1321,7 @@ body.locked{overflow:hidden}
 .msledger .dlt{display:block;font-size:9.5px;font-weight:800;color:#94a3b8;margin-top:1px;white-space:nowrap}
 .msledger .dlt.up{color:#0369a1}
 .msledger .dlt.dn{color:#c2410c}
-@media(max-width:420px){.mapstorypick input[type=date]{flex:1 1 120px;max-width:none}}
+@media(max-width:520px){.msdtabs{padding:7px 10px 0;gap:4px}.msdt{padding:6px 8px 7px;font-size:11.5px;min-height:29px}.msdtbtn{padding:0 7px;font-size:11px;min-height:28px}}
 @media(min-width:1080px){
   .mapside{order:0}   /* PC: 넓은 9열 배치도 아래에 */
   .msledger th{font-size:10.5px;padding:8px 10px}
@@ -9004,7 +9022,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     reqDest: '', reqMemo: '',
     confirmDelReq: '', confirmDelUser: '', confirmUser: '', permDraft: {},
     cntName: '', cntOther: false, cntGroup: 'ice', cntQty: '1', cntUnit: '박스', cntMemo: '',   /* 렉·선반 물품 입력 */
-    storyDate: todayStr(), storyItem: '', storySnapOpen: true,
+    storyDate: todayStr(), storyItem: '', storySnapOpen: true, storyPicked: false,
     sbItem: '', sbMixOpen: null, sbShipOpen: null, histFilter: null,   /* 전병 탭: 품목 필터 · 믹스보관실/출하장 접기(null=펼침) */
     sbWaitDate: '',                /* 🍘 포장 대기 — 마지막으로 고른 소비기한(다음에도 그 날짜로 채운다) */
     rptDate: todayStr(),          /* 📋 일일 재고표 — 마지막으로 본 날짜 */
@@ -9399,7 +9417,6 @@ table.tg-tbl td.na{color:#CBD5E1}
     var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(iso || ''));
     return m ? (m[2] + '.' + m[3] + ' ' + m[4] + ':' + m[5]) : String(iso || '');
   }
-  function mapStoryDate() { return storyDayOf(ui.storyDate) || todayStr(); }
   function mapStoryEa(purpose, ea) {
     var e = num(ea);
     if (e > 0) return e;
@@ -9505,15 +9522,93 @@ table.tg-tbl td.na{color:#CBD5E1}
     return { rows: rows, ins: ins, outs: outs, all: all, lastAt: lastAt, lastBy: lastBy, workers: uniq(workers) };
   }
 
-  /** 첫 화면(냉동실 탭) 「📅 날짜별 입출고」 — 2026-12-08 사용자 요청으로 간소화.
-      · 남긴 것: 날짜 고르는 칸(📅 날짜 · 오늘 · 새로고침) + 그날 실제 입고·출고가 있던 품목의 수불일지 표
-      · 뺀 것: 날짜 칩, 요약 3칸(입고·출고·작업자), 아래 「시간순 입고·출고」 상세와 펼치기
-      · 변동이 없는 날은 카드 높이를 늘리지 않는 한 줄 안내만 (폰에서 배치도를 밀지 않게) */
+  /** 첫 화면(냉동실 탭) 「📅 날짜별 입출고」 — 2026-12-08 v8.6
+      · tgd-prod 「원부재료 수불일지」와 같은 **엑셀 시트 탭 모양** 날짜 버튼만 쓴다 (달력 칸 없음)
+      · **입고·출고 변동이 있던 날짜만** 탭으로 — 변동 없는 날·같은 수량은 띄우지 않는다
+      · 탭을 누르면 그날 변동 품목의 수불일지 표로 바로 바뀐다
+      · 변동이 하나도 없으면 카드 높이를 늘리지 않는 한 줄 안내만 (폰에서 배치도를 밀지 않게) */
+
+  /* 기기에 기록이 없는 지난 날짜만 확인한다 — 그날 기록을 한 건씩 받아 오되,
+     데이터를 많이 쓰지 않도록 한 번에 이만큼까지만(최근부터) */
+  var MAP_STORY_PROBE_MAX = 15;
+  var mapStory = { shown: '', chg: {}, probed: 0 };
+
+  function storyWeekday(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ''));
+    if (!m) return '';
+    return ['일', '월', '화', '수', '목', '금', '토'][new Date(+m[1], +m[2] - 1, +m[3]).getDay()] || '';
+  }
+  /** 탭 글씨 — `12.08` (tgd-prod 날짜 탭과 같은 표기) */
+  function mapStoryTabText(d) { return (+String(d).slice(5, 7)) + '.' + String(d).slice(8, 10); }
+
+  /** 그날 입고·출고 변동이 있었나 — 표에 그리는 것과 똑같은 기준(되돌림·취소 기록은 빼고) */
+  function mapStoryHasChange(date) {
+    date = storyDayOf(date);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+    function calc() {
+      return mapStoryData(storyBundle(state, date)).rows.some(function (r) {
+        return r.inPieces > 0 || r.outPieces > 0;
+      });
+    }
+    if (storyIsToday(date)) return calc();
+    /* 그날 기록을 다시 받거나(at이 바뀜) 이 기기 기록 수가 바뀌면 다시 계산한다 */
+    var day = story.days[date];
+    var key = (day && day.loaded ? String(day.at || 0) : '-') + '|' +
+      ((state && state.receipts) ? state.receipts.length : 0) + ',' +
+      ((state && state.shipments) ? state.shipments.length : 0);
+    var c = mapStory.chg[date];
+    if (c && c.key === key) return c.has;
+    var has = calc();
+    mapStory.chg[date] = { key: key, has: has };
+    return has;
+  }
+  /** 탭으로 남길 날짜 — 변동이 있던 날만, 최신순 */
+  function mapStoryChangedDates() {
+    return storyAllDates(state).filter(function (d) { return mapStoryHasChange(d); });
+  }
+
+  /** 아직 안 받아 온 지난 날짜를 한 건씩 받아 온다 — 다 받으면 그중 변동 있던 날만 탭으로 남는다 */
+  function mapStoryProbe() {
+    if (!storyCanQuery() || mapStory.probed >= MAP_STORY_PROBE_MAX) return;
+    var host = document.getElementById('mapStory');
+    if (!host || !host.offsetParent) return;   /* 다른 탭을 보고 있으면 받지 않는다 */
+    var pending = (story.dates || []).filter(function (d) {
+      d = storyDayOf(d);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d >= todayStr()) return false;
+      if (story.days[d] && story.days[d].loaded) return false;
+      return !story.busy[d];
+    });
+    if (!pending.length) return;
+    mapStory.probed += 1;
+    storyEnsure(pending[0]);
+  }
+
+  /** 고른 탭이 가로 스크롤 밖으로 밀렸을 때만 보이는 자리로 당긴다 */
+  function mapStoryKeepTabVisible() {
+    var sc = document.getElementById('mapStoryTabs');
+    if (!sc) return;
+    var cur = sc.querySelector('.msdt.on');
+    if (!cur || !sc.clientWidth) return;
+    if (cur.offsetLeft < sc.scrollLeft) sc.scrollLeft = Math.max(0, cur.offsetLeft - 2);
+    else if (cur.offsetLeft + cur.offsetWidth > sc.scrollLeft + sc.clientWidth) sc.scrollLeft = cur.offsetLeft - 2;
+  }
+
   function renderMapStory() {
     var el = document.getElementById('mapStory');
     if (!el) return;
     if (!state || locked || !can('view')) { el.innerHTML = ''; return; }
-    var date = mapStoryDate();
+    var changed = mapStoryChangedDates();
+    /* 직접 고른 날짜(탭·오늘·출고 기록 탭의 달력)만 그대로 보여 준다.
+       처음 열었을 때는 오늘에 변동이 있어야 오늘, 아니면 가장 최근 변동일 */
+    var picked = ui.storyPicked ? storyDayOf(ui.storyDate) : '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(picked) || picked > todayStr()) picked = '';
+    /* 고른 날짜가 있으면 그 날, 없으면 (오늘 변동이 있으면) 오늘, 아니면 가장 최근 변동일 */
+    var date = picked || (changed.indexOf(todayStr()) >= 0 ? todayStr() : (changed[0] || todayStr()));
+    var tabs = changed.slice();
+    if (tabs.indexOf(date) < 0) tabs.push(date);   /* 직접 고른 날짜도 탭으로 보이게 */
+    tabs.sort(storyDateDesc);
+    mapStory.shown = date;
+
     var bundle = storyBundle(state, date);
     var d = mapStoryData(bundle);
     var isToday = storyIsToday(date);
@@ -9525,24 +9620,40 @@ table.tg-tbl td.na{color:#CBD5E1}
 
     var h = '<div class="card storycard mapstory">' +
       '<div class="card-h"><h2>📅 날짜별 입출고</h2>' +
-      '<span class="sp">' + esc(storyDateLabel(date)) + recent + '</span></div>' +
-      '<div class="card-b storytop">' +
-      '<div class="storypick mapstorypick">' +
-      '<label for="mapStoryDatePick">📅 날짜</label>' +
-      '<input id="mapStoryDatePick" type="date" value="' + date + '" max="' + todayStr() + '">' +
-      '<button class="btn btn-sm" data-act="mapStoryToday">오늘</button>' +
-      (sync.url ? '<button class="btn btn-sm" data-act="storyRefresh">새로고침</button>' : '') +
-      '</div>' +
-      (!isToday && bundle.error
-        ? '<div class="note" style="margin:8px 0 0">서버에서 그날 기록을 불러오지 못해 <b>이 기기에 있는 기록만</b> 보여 줍니다.</div>'
-        : ((!isToday && bundle.source === 'local' && storyCanQuery())
-          ? '<div class="note" style="margin:8px 0 0">그날 기록을 서버에서 불러오는 중입니다…</div>'
-          : '')) +
+      '<span class="sp">' + esc(storyDateLabel(date)) + recent + '</span></div>';
+
+    /* 변동이 하나도 없을 때 — 탭 줄 없이 한 줄만 */
+    if (!changed.length && !picked) {
+      el.innerHTML = h + '<div class="msnone">입출고 변동 내역 없음</div></div>';
+      storyEnsure(date);
+      mapStoryProbe();
+      return;
+    }
+
+    var tabH = '';
+    tabs.forEach(function (t) {
+      var on = t === date;
+      var w = storyWeekday(t);
+      var cls = 'msdt' + (on ? ' on' : '') + (w === '일' ? ' sun' : (w === '토' ? ' sat' : ''));
+      tabH += '<button type="button" class="' + cls + '" role="tab" aria-selected="' + (on ? 'true' : 'false') +
+        '" data-act="mapStoryDate" data-v="' + t + '" title="' + esc(storyDateLabel(t)) + (w ? ' (' + w + ')' : '') + '">' +
+        mapStoryTabText(t) + (storyIsToday(t) ? '<small>오늘</small>' : '') + '</button>';
+    });
+    h += '<div class="msdtabs">' +
+      '<div class="msdt-scroll" id="mapStoryTabs" role="tablist" aria-label="날짜별 입출고 날짜">' + tabH + '</div>' +
+      '<button type="button" class="msdtbtn" data-act="mapStoryToday" title="오늘로 이동">오늘</button>' +
+      (sync.url ? '<button type="button" class="msdtbtn" data-act="storyRefresh" title="서버에서 다시 받기">새로고침</button>' : '') +
       '</div>';
+
+    if (!isToday && bundle.error) {
+      h += '<div class="note" style="margin:8px 12px 0">서버에서 그날 기록을 불러오지 못해 <b>이 기기에 있는 기록만</b> 보여 줍니다.</div>';
+    } else if (!isToday && bundle.source === 'local' && storyCanQuery()) {
+      h += '<div class="note" style="margin:8px 12px 0">그날 기록을 서버에서 불러오는 중입니다…</div>';
+    }
 
     if (!rows.length) {
       /* 변동 없는 날 — 한 줄만 (세로로 길어져 배치도를 밀지 않게) */
-      h += '<div class="msnone">' + (isToday ? '오늘 변동 내역 없음' : esc(mmdd(date)) + ' 변동 내역 없음') + '</div>';
+      h += '<div class="msnone">' + (isToday ? '오늘 변동 내역 없음' : esc(mapStoryTabText(date)) + ' 변동 내역 없음') + '</div>';
     } else {
       h += '<div class="tblwrap"><table class="msledger">' +
         '<thead><tr><th>품목</th><th>입고</th><th>출고</th><th>잔량 / 변동</th></tr></thead><tbody>';
@@ -9569,7 +9680,9 @@ table.tg-tbl td.na{color:#CBD5E1}
     }
     h += '</div>';
     el.innerHTML = h;
+    mapStoryKeepTabVisible();
     storyEnsure(date);
+    mapStoryProbe();
   }
 
   function renderMap() {
@@ -18823,6 +18936,7 @@ table.tg-tbl td.na{color:#CBD5E1}
       case 'storyDate':
         ui.storyDate = storyDayOf(d.v) || todayStr();
         ui.storyItem = '';
+        ui.storyPicked = true;
         renderOut();
         renderMapStory();
         storyEnsure(ui.storyDate);
@@ -18837,15 +18951,26 @@ table.tg-tbl td.na{color:#CBD5E1}
         return;
       case 'storyRefresh': {
         story.datesAt = 0;
-        delete story.days[storyDayOf(ui.storyDate)];
+        mapStory.chg = {};
+        mapStory.probed = 0;
+        delete story.days[storyDayOf(mapStory.shown) || storyDayOf(ui.storyDate)];
         renderOut();
         renderMapStory();
-        storyEnsure(storyDayOf(ui.storyDate));
+        storyEnsure(storyDayOf(mapStory.shown) || storyDayOf(ui.storyDate));
         return;
       }
+      /* 📅 날짜별 입출고 — 엑셀 시트 탭을 누르면 그날 표로 바로 바뀐다 */
+      case 'mapStoryDate':
+        ui.storyDate = storyDayOf(d.v) || todayStr();
+        ui.storyPicked = true;
+        renderOut();
+        renderMapStory();
+        storyEnsure(ui.storyDate);
+        return;
       case 'mapStoryToday':
         ui.storyDate = todayStr();
         ui.storyItem = '';
+        ui.storyPicked = true;
         renderOut();
         renderMapStory();
         storyEnsure(ui.storyDate);
@@ -19442,14 +19567,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (tgt && tgt.id === 'storyDatePick') {
       ui.storyDate = storyDayOf(tgt.value) || todayStr();
       ui.storyItem = '';
-      renderOut();
-      renderMapStory();
-      storyEnsure(ui.storyDate);
-      return;
-    }
-    if (tgt && tgt.id === 'mapStoryDatePick') {
-      ui.storyDate = storyDayOf(tgt.value) || todayStr();
-      ui.storyItem = '';
+      ui.storyPicked = true;
       renderOut();
       renderMapStory();
       storyEnsure(ui.storyDate);
