@@ -9567,14 +9567,18 @@ table.tg-tbl td.na{color:#CBD5E1}
     return storyAllDates(state).filter(function (d) { return mapStoryHasChange(d); });
   }
 
-  /** 아직 안 받아 온 지난 날짜를 한 건씩 받아 온다 — 다 받으면 그중 변동 있던 날만 탭으로 남는다 */
+  /** 아직 안 받아 온 지난 날짜를 한 건씩 받아 온다 — 다 받으면 그중 변동 있던 날만 탭으로 남는다.
+      이 기기 기록에 이미 있는 날짜는 받지 않는다(그 기록만으로 변동 여부를 알 수 있다) */
   function mapStoryProbe() {
     if (!storyCanQuery() || mapStory.probed >= MAP_STORY_PROBE_MAX) return;
     var host = document.getElementById('mapStory');
     if (!host || !host.offsetParent) return;   /* 다른 탭을 보고 있으면 받지 않는다 */
+    var localSet = {};
+    storyLocalDates(state).forEach(function (d) { localSet[d] = 1; });
     var pending = (story.dates || []).filter(function (d) {
       d = storyDayOf(d);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d >= todayStr()) return false;
+      if (localSet[d]) return false;
       if (story.days[d] && story.days[d].loaded) return false;
       return !story.busy[d];
     });
