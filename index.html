@@ -9577,13 +9577,18 @@ table.tg-tbl td.na{color:#CBD5E1}
       '</div>';
 
     /* 수불일지 표 — 품목 | 입고 | 출고 | 잔량(변동) */
+    var emptyDay = !moved && !d.all.length;
+    var emptyNote = '<div class="card-b"><div class="empty-note">' +
+      (storyIsToday(date)
+        ? '오늘 아직 입고·출고 기록이 없습니다.<br>배치도에서 출고하거나 <b>＋ 생산 입고</b>를 하면 여기에 쌓입니다.'
+        : esc(mmdd(date)) + '에 입고·출고 기록이 없습니다.') + '</div></div>';
+    if (emptyDay) {
+      /* 그날 기록이 아예 없으면 표·상세를 나누지 않고 한 줄로 깔끔하게 */
+      h += emptyNote;
+    } else {
     h += '<div class="msbody"><div class="msledgerwrap">';
     if (!moved) {
-      h += '<div class="card-b"><div class="empty-note">' +
-        (storyIsToday(date)
-          ? '오늘 아직 입고·출고 기록이 없습니다.<br>배치도에서 출고하거나 <b>＋ 생산 입고</b>를 하면 여기에 쌓입니다.'
-          : esc(mmdd(date)) + '에 입고·출고 기록이 없습니다.') +
-        '</div></div>';
+      h += emptyNote;
     } else {
       h += '<div class="tblwrap"><table class="msledger">' +
         '<thead><tr><th>품목</th><th>입고</th><th>출고</th><th>잔량 / 변동</th></tr></thead><tbody>';
@@ -9637,7 +9642,9 @@ table.tg-tbl td.na{color:#CBD5E1}
           (open ? '접기' : '자세히 펼치기 · ' + nf(d.all.length) + '건') + '</button></div>';
       }
     }
-    h += '</div></div></div>';
+    h += '</div></div>';
+    }
+    h += '</div>';
     el.innerHTML = h;
     storyEnsure(date);
   }
