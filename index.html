@@ -23423,6 +23423,26 @@ table.tg-tbl td.na{color:#CBD5E1}
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm);
     else arm();
+
+    /* 안드로이드 크롬·PWA 의 History Manipulation Intervention —
+       사용자 터치 없이 로드 때만 쌓은 pushState 항목은 첫 뒤로가기에서 건너뛰어져
+       바로 앱이 꺼질 수 있다. 첫 터치·클릭 순간에 가드 항목이 없으면
+       사용자 제스처가 있는 상태로 한 번 더 쌓아 정상 히스토리로 만든다. */
+    var gestureArmed = false;
+    function armByGesture() {
+      if (off || gestureArmed) return;
+      gestureArmed = true;
+      try {
+        if (history.state && history.state._exitGuard) return;   /* 이미 가드가 있으면 그대로 */
+        push();
+        lastAt = 0;
+      } catch (e) {}
+    }
+    try {
+      if (window.PointerEvent) window.addEventListener('pointerdown', armByGesture, { once: true, capture: true });
+      else window.addEventListener('touchstart', armByGesture, { once: true, capture: true });
+      window.addEventListener('click', armByGesture, { once: true, capture: true });
+    } catch (e) {}
   }
 
   if (typeof module !== 'undefined' && module.exports) {
