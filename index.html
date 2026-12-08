@@ -1280,14 +1280,15 @@ body.locked{overflow:hidden}
 .mapside{order:-1;min-width:0}   /* 폰: 날짜별 입출고 카드를 먼저 (배치도는 아래) */
 .mapmain{min-width:0}
 .mapstory{margin:0}
-.mapstory .storybar{padding-bottom:4px}
-.msums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
-.msums .c{padding:9px 10px;min-width:0}
-.msums .c + .c{border-left:1px solid var(--line2)}
-.msums .l{font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap}
-.msums .n{font-size:17px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.3}
-.msums .n .u{font-size:10px;font-weight:800;color:var(--muted);margin-left:1px}
-.msums .s{font-size:9.5px;color:#94a3b8;font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 날짜 고르는 칸 — 폰에서도 한 줄로 낮게 (배치도를 밀지 않게) */
+.storytop{padding:10px 14px 8px}
+.mapstorypick{gap:6px;margin-top:0}
+.mapstorypick label{font-size:11px}
+.mapstorypick input[type=date]{flex:0 1 158px;min-width:0;max-width:172px;min-height:34px;padding:4px 8px;font-size:12.5px;font-weight:700;border-radius:9px}
+.mapstorypick .btn{min-height:34px;padding:0 9px;font-size:12px}
+/* 변동 없는 날 · 잔량 없음 — 카드 높이를 늘리지 않는 한 줄 */
+.msnone{padding:0 14px 10px;font-size:11px;color:#94a3b8;font-weight:800;letter-spacing:-.01em}
+.msfoot{padding:0 14px 10px;font-size:10px;color:#94a3b8;font-weight:700;line-height:1.4}
 .msledger{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .msledger th{font-size:10px;font-weight:800;color:var(--muted);padding:7px 6px;border-bottom:1px solid var(--line2);text-align:right;background:#fbfcfe;white-space:nowrap}
 .msledger th:first-child{text-align:left}
@@ -1302,34 +1303,11 @@ body.locked{overflow:hidden}
 .msledger .dlt{display:block;font-size:9.5px;font-weight:800;color:#94a3b8;margin-top:1px;white-space:nowrap}
 .msledger .dlt.up{color:#0369a1}
 .msledger .dlt.dn{color:#c2410c}
-.msbody{display:flex;flex-direction:column}
-.msledgerwrap{min-width:0}
-.mstl{min-width:0}
-.tlhdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 6px;border-top:1px solid var(--line2)}
-.tlhdr h3{font-size:12px;font-weight:900;letter-spacing:-.01em;margin:0}
-.tlhdr .sp{font-size:10.5px;font-weight:800;color:var(--muted)}
-.msline{display:flex;flex-direction:column;gap:1px;padding:8px 14px;border-top:1px solid var(--line2)}
-.msline:first-child{border-top:0}
-.msline .h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.msline .kind{font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:6px;letter-spacing:-.01em}
-.msline.in .kind{background:#e0f2fe;color:#0369a1}
-.msline.out .kind{background:#ffedd5;color:#c2410c}
-.msline .ts{font-size:10.5px;font-weight:800;color:#64748b;font-variant-numeric:tabular-nums}
-.msline .by{font-size:10.5px;font-weight:800;color:#94a3b8}
-.msline .b1{font-size:12px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.msline .b1 .q{color:var(--ink2)}
-.msline .b2{font-size:10.5px;color:#64748b;font-weight:600;line-height:1.45;word-break:keep-all}
-.msmore{padding:10px 14px 12px}
-.mapstory .btn-block{min-height:34px;font-size:12px;font-weight:800}
-@media(max-width:520px){.msums .n{font-size:15px}}
+@media(max-width:420px){.mapstorypick input[type=date]{flex:1 1 120px;max-width:none}}
 @media(min-width:1080px){
-  .msbody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
   .mapside{order:0}   /* PC: 넓은 9열 배치도 아래에 */
-  .mstl{border-left:1px solid var(--line2)}
-  .mstl .tlhdr{border-top:0}
   .msledger th{font-size:10.5px;padding:8px 10px}
   .msledger td{font-size:12px;padding:9px 10px}
-  .msline{padding:9px 16px}
 }
 .sumgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .sumcell{padding:11px 10px;min-width:0}
@@ -9026,7 +9004,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     reqDest: '', reqMemo: '',
     confirmDelReq: '', confirmDelUser: '', confirmUser: '', permDraft: {},
     cntName: '', cntOther: false, cntGroup: 'ice', cntQty: '1', cntUnit: '박스', cntMemo: '',   /* 렉·선반 물품 입력 */
-    storyDate: todayStr(), storyItem: '', storySnapOpen: true, mapStoryOpen: false,
+    storyDate: todayStr(), storyItem: '', storySnapOpen: true,
     sbItem: '', sbMixOpen: null, sbShipOpen: null, histFilter: null,   /* 전병 탭: 품목 필터 · 믹스보관실/출하장 접기(null=펼침) */
     sbWaitDate: '',                /* 🍘 포장 대기 — 마지막으로 고른 소비기한(다음에도 그 날짜로 채운다) */
     rptDate: todayStr(),          /* 📋 일일 재고표 — 마지막으로 본 날짜 */
@@ -9458,7 +9436,7 @@ table.tg-tbl td.na{color:#CBD5E1}
       }
       return r;
     }
-    var ins = [], outs = [], lastAt = '', workers = [];
+    var ins = [], outs = [], lastAt = '', lastBy = '', workers = [];
     (bundle.receipts || []).forEach(function (r) {
       if (r.undoneAt) return;
       var pcs = Math.max(0, Math.round(num(r.pieces)));
@@ -9467,7 +9445,7 @@ table.tg-tbl td.na{color:#CBD5E1}
       var rowIn = rowOf(r.item, purpose, r.eaPerBox);
       rowIn.inPieces += pcs;
       if (String(r.at || '') >= String(rowIn.lastAt || '')) { rowIn.lastAt = String(r.at || ''); rowIn.lastBy = String(r.by || ''); rowIn.lastKind = 'in'; }
-      if (String(r.at || '') > lastAt) lastAt = String(r.at || '');
+      if (String(r.at || '') >= lastAt) { lastAt = String(r.at || ''); lastBy = String(r.by || ''); }
       if (r.by) workers.push(String(r.by));
       ins.push({
         at: String(r.at || ''), by: String(r.by || ''), item: String(r.item || ''), purpose: purpose,
@@ -9497,7 +9475,7 @@ table.tg-tbl td.na{color:#CBD5E1}
           dest: String(r.dest || ''), memo: String(r.memo || ''), consume: !!r.consume
         });
       });
-      if (String(r.at || '') > lastAt) lastAt = String(r.at || '');
+      if (String(r.at || '') >= lastAt) { lastAt = String(r.at || ''); lastBy = String(r.by || ''); }
       if (r.by) workers.push(String(r.by));
     });
 
@@ -9524,9 +9502,13 @@ table.tg-tbl td.na{color:#CBD5E1}
       return d !== 0 ? d : String(a.item).localeCompare(String(b.item), 'ko');
     });
     var all = ins.concat(outs).sort(function (a, b) { return a.at < b.at ? -1 : (a.at > b.at ? 1 : 0); });
-    return { rows: rows, ins: ins, outs: outs, all: all, lastAt: lastAt, workers: uniq(workers) };
+    return { rows: rows, ins: ins, outs: outs, all: all, lastAt: lastAt, lastBy: lastBy, workers: uniq(workers) };
   }
 
+  /** 첫 화면(냉동실 탭) 「📅 날짜별 입출고」 — 2026-12-08 사용자 요청으로 간소화.
+      · 남긴 것: 날짜 고르는 칸(📅 날짜 · 오늘 · 새로고침) + 그날 실제 입고·출고가 있던 품목의 수불일지 표
+      · 뺀 것: 날짜 칩, 요약 3칸(입고·출고·작업자), 아래 「시간순 입고·출고」 상세와 펼치기
+      · 변동이 없는 날은 카드 높이를 늘리지 않는 한 줄 안내만 (폰에서 배치도를 밀지 않게) */
   function renderMapStory() {
     var el = document.getElementById('mapStory');
     if (!el) return;
@@ -9534,65 +9516,37 @@ table.tg-tbl td.na{color:#CBD5E1}
     var date = mapStoryDate();
     var bundle = storyBundle(state, date);
     var d = mapStoryData(bundle);
-    var open = !!ui.mapStoryOpen;
-    var dates = storyAllDates(state);
-    var chips = dates.slice(0, 6);
-    if (chips.indexOf(date) < 0) chips.unshift(date);
-    var moved = d.rows.length;
-    var workersTxt = d.workers.length > 2
-      ? d.workers[0] + ' 외 ' + (d.workers.length - 1) + '명'
-      : d.workers.join(' · ');
+    var isToday = storyIsToday(date);
+    /* 그날 입고·출고가 실제로 있던 품목만 — 변동 0인 줄은 그리지 않는다 */
+    var rows = d.rows.filter(function (r) { return r.inPieces > 0 || r.outPieces > 0; });
+    var recent = d.lastAt
+      ? ' · 최근 ' + esc(storyStamp(d.lastAt)) + (d.lastBy ? ' ' + esc(d.lastBy) : (d.workers.length ? ' ' + esc(d.workers[0]) : ''))
+      : '';
 
     var h = '<div class="card storycard mapstory">' +
       '<div class="card-h"><h2>📅 날짜별 입출고</h2>' +
-      '<span class="sp">' + esc(storyDateLabel(date)) + ' 수불일지' +
-      (d.lastAt ? ' · 최근 ' + esc(storyStamp(d.lastAt)) + (d.workers.length ? ' ' + esc(d.workers[0]) : '') : '') +
-      '</span></div>' +
-      '<div class="card-b" style="padding-bottom:8px">' +
-      '<div class="storybar">';
-    chips.forEach(function (x) {
-      h += '<button class="f' + (x === date ? ' on' : '') + '" data-act="storyDate" data-v="' + x + '">' +
-        esc(storyDateLabel(x)) + '</button>';
-    });
-    h += '</div>' +
-      '<div class="storypick"><label for="mapStoryDatePick">📅 다른 날짜</label>' +
+      '<span class="sp">' + esc(storyDateLabel(date)) + recent + '</span></div>' +
+      '<div class="card-b storytop">' +
+      '<div class="storypick mapstorypick">' +
+      '<label for="mapStoryDatePick">📅 날짜</label>' +
       '<input id="mapStoryDatePick" type="date" value="' + date + '" max="' + todayStr() + '">' +
+      '<button class="btn btn-sm" data-act="mapStoryToday">오늘</button>' +
       (sync.url ? '<button class="btn btn-sm" data-act="storyRefresh">새로고침</button>' : '') +
-      '</div>';
-    if (!storyIsToday(date) && bundle.error) {
-      h += '<div class="note" style="margin-top:8px">서버에서 그날 기록을 불러오지 못해 <b>이 기기에 있는 기록만</b> 보여 줍니다.</div>';
-    } else if (!storyIsToday(date) && bundle.source === 'local' && storyCanQuery()) {
-      h += '<div class="note" style="margin-top:8px">그날 기록을 서버에서 불러오는 중입니다…</div>';
-    }
-    h += '</div>';
-
-    /* 요약 — 건수 · 품목 · 작업자(마지막 입력 시각) */
-    h += '<div class="msums">' +
-      '<div class="c"><div class="l">입고</div><div class="n">' + nf(d.ins.length) +
-      '<span class="u">건</span></div><div class="s">' + nf(d.ins.filter(function (x) { return x.item; }).length ? uniq(d.ins.map(function (x) { return x.item; })).length : 0) + '품목</div></div>' +
-      '<div class="c"><div class="l">출고</div><div class="n">' + nf(d.outs.length) +
-      '<span class="u">건</span></div><div class="s">' + nf(uniq(d.outs.map(function (x) { return x.item; })).length) + '품목</div></div>' +
-      '<div class="c"><div class="l">작업자</div><div class="n">' + nf(d.workers.length) +
-      '<span class="u">명</span></div><div class="s">' + esc(workersTxt || '기록 없음') + '</div></div>' +
+      '</div>' +
+      (!isToday && bundle.error
+        ? '<div class="note" style="margin:8px 0 0">서버에서 그날 기록을 불러오지 못해 <b>이 기기에 있는 기록만</b> 보여 줍니다.</div>'
+        : ((!isToday && bundle.source === 'local' && storyCanQuery())
+          ? '<div class="note" style="margin:8px 0 0">그날 기록을 서버에서 불러오는 중입니다…</div>'
+          : '')) +
       '</div>';
 
-    /* 수불일지 표 — 품목 | 입고 | 출고 | 잔량(변동) */
-    var emptyDay = !moved && !d.all.length;
-    var emptyNote = '<div class="card-b"><div class="empty-note">' +
-      (storyIsToday(date)
-        ? '오늘 아직 입고·출고 기록이 없습니다.<br>배치도에서 출고하거나 <b>＋ 생산 입고</b>를 하면 여기에 쌓입니다.'
-        : esc(mmdd(date)) + '에 입고·출고 기록이 없습니다.') + '</div></div>';
-    if (emptyDay) {
-      /* 그날 기록이 아예 없으면 표·상세를 나누지 않고 한 줄로 깔끔하게 */
-      h += emptyNote;
-    } else {
-    h += '<div class="msbody"><div class="msledgerwrap">';
-    if (!moved) {
-      h += emptyNote;
+    if (!rows.length) {
+      /* 변동 없는 날 — 한 줄만 (세로로 길어져 배치도를 밀지 않게) */
+      h += '<div class="msnone">' + (isToday ? '오늘 변동 내역 없음' : esc(mmdd(date)) + ' 변동 내역 없음') + '</div>';
     } else {
       h += '<div class="tblwrap"><table class="msledger">' +
         '<thead><tr><th>품목</th><th>입고</th><th>출고</th><th>잔량 / 변동</th></tr></thead><tbody>';
-      d.rows.forEach(function (r) {
+      rows.forEach(function (r) {
         var inTxt = mapStoryQty(r.inPieces, r.ea, r.purpose);
         var outTxt = mapStoryQty(r.outPieces, r.ea, r.purpose);
         var restTxt = r.rest == null ? '' : mapStoryQty(r.rest, r.ea, r.purpose);
@@ -9609,40 +9563,9 @@ table.tg-tbl td.na{color:#CBD5E1}
           '</tr>';
       });
       h += '</tbody></table></div>';
-      if (!storyIsToday(date) && !(bundle.snapshot)) {
-        h += '<div class="card-b" style="padding-top:0"><div class="note">그날 마감 재고가 남아 있지 않아 <b>잔량은 —</b>로 둡니다. 입고·출고는 서버 기록 그대로입니다.</div></div>';
+      if (!isToday && !bundle.snapshot) {
+        h += '<div class="msfoot">그날 마감 재고가 없어 잔량은 — 로 둡니다 · 입고·출고는 서버 기록 그대로</div>';
       }
-    }
-    h += '</div><div class="mstl">';
-
-    /* 시간순 상세 — 누가 · 언제 · 몇 박스 · 어느 자리 */
-    var rowsShow = open ? d.all : d.all.slice(0, MAP_STORY_ROWS);
-    h += '<div class="tlhdr"><h3>🕘 시간순 입고·출고</h3>' +
-      '<span class="sp">' + nf(d.all.length) + '건' + (workersTxt ? ' · ' + esc(workersTxt) : '') + '</span></div>';
-    if (!d.all.length) {
-      h += '<div class="card-b" style="padding-top:2px"><div class="msmpty">그날 입고·출고한 내역이 없습니다.</div></div>';
-    } else {
-      rowsShow.forEach(function (x) {
-        var isIn = d.ins.indexOf(x) >= 0;
-        h += '<div class="msline ' + (isIn ? 'in' : 'out') + '">' +
-          '<div class="h"><span class="kind">' + (isIn ? '입고' : (x.consume ? '사용·소진' : '출고')) + '</span>' +
-          '<span class="ts">' + esc(storyStamp(x.at) || '--:--') + '</span>' +
-          (x.by ? '<span class="by">' + esc(x.by) + '</span>' : '') + '</div>' +
-          '<div class="b1">' + esc(x.item || '품목 미지정') + badge(x.purpose) +
-          (x.qty ? '<span class="q">' + esc(x.qty) + '</span>' : '') + '</div>' +
-          (isIn
-            ? (x.loc ? '<div class="b2">📍 위치 ' + x.loc + '</div>' : '')
-            : '<div class="b2">' + [x.dest ? '🚚 ' + esc(x.dest) : '',
-                x.loc ? '📤 ' + x.loc : '', x.memo ? esc(x.memo) : ''].filter(Boolean).join(' · ') + '</div>') +
-          (isIn && x.note ? '<div class="b2">' + esc(x.note) + '</div>' : '') +
-          '</div>';
-      });
-      if (d.all.length > MAP_STORY_ROWS) {
-        h += '<div class="msmore"><button class="btn btn-block btn-sm" data-act="mapStoryMore">' +
-          (open ? '접기' : '자세히 펼치기 · ' + nf(d.all.length) + '건') + '</button></div>';
-      }
-    }
-    h += '</div></div>';
     }
     h += '</div>';
     el.innerHTML = h;
@@ -18920,9 +18843,12 @@ table.tg-tbl td.na{color:#CBD5E1}
         storyEnsure(storyDayOf(ui.storyDate));
         return;
       }
-      case 'mapStoryMore':
-        ui.mapStoryOpen = !ui.mapStoryOpen;
+      case 'mapStoryToday':
+        ui.storyDate = todayStr();
+        ui.storyItem = '';
+        renderOut();
         renderMapStory();
+        storyEnsure(ui.storyDate);
         return;
       case 'csv': exportCsv(); return;
       case 'backup': if (!can('backup')) return; backupJson(); return;
