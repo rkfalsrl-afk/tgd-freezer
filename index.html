@@ -1277,7 +1277,7 @@ body.locked{overflow:hidden}
 .storypick input[type=date]{flex:1;min-width:130px;max-width:190px;min-height:38px;padding:6px 9px;font-size:13px;font-weight:700}
 /* 첫 화면(냉동실 탭) — 넓은 9열 배치도는 그대로 두고, 바로 아래에 날짜별 입출고(수불일지형) */
 .maprow{display:flex;flex-direction:column;gap:12px}
-.mapside{order:-1;min-width:0}   /* 폰: 날짜별 입출고 카드를 먼저 (배치도는 아래) */
+.mapside{min-width:0}   /* 폰·PC 모두 날짜별 입출고는 배치도 **아래** (2026-12-08 v8.8) */
 .mapmain{min-width:0}
 .mapstory{margin:0}
 /* 날짜 탭 — tgd-prod 「원부재료 수불일지」의 엑셀 시트 탭과 같은 모양 (2026-12-08 v8.6)
@@ -1333,6 +1333,20 @@ body.locked{overflow:hidden}
 .mshbtn:disabled{opacity:.55;background:#f8fafc;color:#94a3b8;border-color:#e2e8f0}
 .mshbtn:active{transform:translateY(1px)}
 .mshbtn.locked{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+/* 날짜 탭 줄 — 「냉동실 배치도」 카드 안, 제목 줄과 9열 배치도 사이 (2026-12-08 v8.8)
+   · PC·폰 모두 이 자리 하나만 쓴다(아래 📅 카드에는 탭 줄이 없다)
+   · 폰에서는 탭만 옆으로 밀리고 페이지 폭은 넘치지 않는다 */
+.mapcard .mapdates{border-top:1px solid #e6ecf4;border-bottom:1px solid #cbd5e1;background:#f2f5f9;padding:7px 12px 0}
+#mapStoryDates .msdt-scroll{flex:1 1 auto;min-width:0}
+#mapStoryDates .msdtbtn{background:#fff}
+.msdtnone{display:flex;align-items:center;flex:1 1 auto;min-width:0;padding:0 2px 7px;
+  font-size:11px;font-weight:800;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* [📊 엑셀 내려받기] — 날짜별 입출고를 .xlsx 로 (2026-12-08 v8.8) */
+.mshbtn.xls{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
+.mshbtn.xls:hover{background:#dbeafe;border-color:#60a5fa;color:#1e40af}
+.mshbtn.xls .xls-t{display:inline}
+@media(max-width:520px){.mshbtn.xls .xls-t{display:none}}
+@media(max-width:520px){.mapcard .mapdates{padding:7px 10px 0}}
 .msdt .lk{font-size:9.5px;line-height:1;font-style:normal}
 .msdt.lkd{background:#fdf6e6;color:#92400e}
 .msdt.on.lkd{background:#fffdf4;color:#1e3a8a}
@@ -1361,7 +1375,6 @@ body.locked{overflow:hidden}
 .mldates button.on{background:#eff6ff;border-color:#3b82f6;color:#1d4ed8}
 @media(max-width:520px){.msdtabs{padding:7px 10px 0;gap:4px}.msdt{padding:6px 8px 7px;font-size:11.5px;min-height:29px}.msdtbtn{padding:0 7px;font-size:11px;min-height:28px}.mshbtn{padding:0 6px;font-size:10.5px;min-height:26px}}
 @media(min-width:1080px){
-  .mapside{order:0}   /* PC: 넓은 9열 배치도 아래에 */
   .msledger th{font-size:10.5px;padding:8px 10px}
   .msledger td{font-size:12px;padding:9px 10px}
 }
@@ -2397,6 +2410,8 @@ table.tg-tbl td.na{color:#CBD5E1}
           <button data-v="l">크게</button>
         </div>
       </div>
+      <!-- 📅 날짜별 입출고 날짜 탭 — 「냉동실 배치도」 제목 줄과 9열 배치도 사이 (2026-12-08 v8.8) -->
+      <div class="msdtabs mapdates" id="mapStoryDates"></div>
       <div class="mapscroll">
         <div class="mapflex">
           <div class="map" id="mapGrid" data-density="m"></div>
@@ -7794,6 +7809,8 @@ table.tg-tbl td.na{color:#CBD5E1}
     return list.sort(storyDateDesc);
   }
   function storyDateDesc(a, b) { return a < b ? 1 : (a > b ? -1 : 0); }
+  /** 오래된 날 왼쪽 → 최신 날 오른쪽 (화면 탭·엑셀 시트 순서, 2026-12-08 v8.8) */
+  function storyDateAsc(a, b) { return a < b ? -1 : (a > b ? 1 : 0); }
 
   /** 날짜 칩에 보여 줄 날짜: 이 기기 기록 + 서버에 저장된 지난 날짜 + 직접 입력한 날짜 */
   function storyAllDates(st) {
@@ -9606,7 +9623,8 @@ table.tg-tbl td.na{color:#CBD5E1}
       · tgd-prod 「원부재료 수불일지」와 같은 **엑셀 시트 탭 모양** 날짜 버튼만 쓴다 (달력 칸 없음)
       · **입고·출고 변동이 있던 날짜만** 탭으로 — 변동 없는 날·같은 수량은 띄우지 않는다
       · 탭을 누르면 그날 변동 품목의 수불일지 표로 바로 바뀐다
-      · 변동이 하나도 없으면 카드 높이를 늘리지 않는 한 줄 안내만 (폰에서 배치도를 밀지 않게) */
+      · 변동이 하나도 없으면 카드 높이를 늘리지 않는 한 줄 안내만 */
+  /* 2026-12-08 v8.8 — 머리에 [📊 엑셀 내려받기] · 탭은 오래된 날 왼쪽부터 · 폰에서도 배치도 아래 */
 
   /* 기기에 기록이 없는 지난 날짜만 확인한다 — 그날 기록을 한 건씩 받아 오되,
      데이터를 많이 쓰지 않도록 한 번에 이만큼까지만(최근부터) */
@@ -9981,20 +9999,273 @@ table.tg-tbl td.na{color:#CBD5E1}
     else if (cur.offsetLeft + cur.offsetWidth > sc.scrollLeft + sc.clientWidth) sc.scrollLeft = cur.offsetLeft - 2;
   }
 
+  /* =========================================================
+     📊 엑셀 내려받기 — 「📅 날짜별 입출고」를 진짜 .xlsx 로 (2026-12-08 v8.8)
+     ---------------------------------------------------------
+     · 화면 탭과 **같은 날짜·같은 순서**(오래된 날 왼쪽 → 최신 날 오른쪽)로 시트 탭을 하나씩 만든다.
+     · 칸: 품목 · 규격 · 입고(박스) · 출고(박스) · 잔량(박스) · 변동(박스) · 최근 시각 · 작업자
+     · 🔒 고정한 날짜는 시트 머리에 「고정됨」으로 적는다.
+     · SheetJS·CDN 같은 바깥 라이브러리를 쓰지 않고 zip+xlsx 를 직접 만든다 → 인터넷이 없어도(PWA 오프라인) 된다.
+     ========================================================= */
+  function xColName(i) {
+    var s = '', n = i + 1;
+    while (n > 0) { var r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); }
+    return s;
+  }
+  function xEsc(v) {
+    return esc(String(v == null ? '' : v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, ' '));
+  }
+  var _xTab = null;
+  function xCrc32(u8) {
+    if (!_xTab) {
+      _xTab = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        _xTab[n] = c >>> 0;
+      }
+    }
+    var x = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) x = _xTab[(x ^ u8[i]) & 0xFF] ^ (x >>> 8);
+    return (x ^ 0xFFFFFFFF) >>> 0;
+  }
+  /* zip(무압축 저장) — xlsx 는 zip 꾸러미다 */
+  function xZip(files) {
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+    files.forEach(function (f) {
+      var name = enc.encode(f.name);
+      var data = (f.data instanceof Uint8Array) ? f.data : enc.encode(String(f.data));
+      var crc = xCrc32(data);
+      var lh = new Uint8Array(30 + name.length), lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true); lv.setUint16(10, 0, true); lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+      lv.setUint16(26, name.length, true); lv.setUint16(28, 0, true);
+      lh.set(name, 30);
+      parts.push(lh, data);
+      var ch = new Uint8Array(46 + name.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, 0, true); cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+      cv.setUint16(28, name.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true); cv.setUint32(42, offset, true);
+      ch.set(name, 46);
+      central.push(ch);
+      offset += lh.length + data.length;
+    });
+    var cdSize = central.reduce(function (a, c) { return a + c.length; }, 0);
+    var eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(4, 0, true); ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true); ev.setUint16(20, 0, true);
+    var total = parts.concat(central, [eocd]);
+    var size = total.reduce(function (a, x) { return a + x.length; }, 0);
+    var out = new Uint8Array(size), at = 0;
+    total.forEach(function (x) { out.set(x, at); at += x.length; });
+    return out;
+  }
+  function xNum(v) { return Math.round(num(v) * 100) / 100; }
+  function xSheetXml(sheet) {
+    var cols = (sheet.widths || []).length
+      ? '<cols>' + sheet.widths.map(function (w, i) {
+          return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
+        }).join('') + '</cols>' : '';
+    var rows = (sheet.rows || []).map(function (cells, ri) {
+      var cs = (cells || []).map(function (c, ci) {
+        if (c == null) return '';
+        var ref = xColName(ci) + (ri + 1);
+        var o = (typeof c === 'object') ? c : { v: c };
+        var st = (o.s == null) ? (typeof o.v === 'number' ? 4 : 3) : o.s;
+        if (o.v === '' || o.v == null) return '<c r="' + ref + '" s="' + st + '"/>';
+        if (typeof o.v === 'number' && isFinite(o.v)) return '<c r="' + ref + '" s="' + st + '"><v>' + xNum(o.v) + '</v></c>';
+        return '<c r="' + ref + '" t="inlineStr" s="' + st + '"><is><t xml:space="preserve">' + xEsc(o.v) + '</t></is></c>';
+      }).join('');
+      return '<row r="' + (ri + 1) + '">' + cs + '</row>';
+    }).join('');
+    var fz = +sheet.freezeAt || 0;
+    var view = fz
+      ? '<sheetView workbookViewId="0"><pane ySplit="' + fz + '" topLeftCell="A' + (fz + 1) + '" activePane="bottomLeft" state="frozen"/></sheetView>'
+      : '<sheetView workbookViewId="0"/>';
+    var merges = (sheet.merges || []).length
+      ? '<mergeCells count="' + sheet.merges.length + '">' +
+        sheet.merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>'
+      : '';
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      + '<sheetViews>' + view + '</sheetViews>'
+      + '<sheetFormatPr defaultRowHeight="15"/>' + cols + '<sheetData>' + rows + '</sheetData>' + merges
+      + '</worksheet>';
+  }
+  function xBuildXlsx(sheets) {
+    var list = (sheets || []).filter(function (x) { return x && x.name; });
+    var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      + '<fonts count="3"><font><sz val="10"/><name val="맑은 고딕"/></font>'
+      + '<font><b/><sz val="10"/><name val="맑은 고딕"/></font>'
+      + '<font><b/><sz val="13"/><name val="맑은 고딕"/></font></fonts>'
+      + '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+      + '<fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/><bgColor indexed="64"/></patternFill></fill></fills>'
+      + '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'
+      + '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right>'
+      + '<top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border></borders>'
+      + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+      + '<cellXfs count="6">'
+      + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>'
+      + '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+      + '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'
+      + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'
+      + '<xf numFmtId="4" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+      + '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>'
+      + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    var overrides = list.map(function (x, i) {
+      return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+    }).join('');
+    var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+      + '<Default Extension="xml" ContentType="application/xml"/>'
+      + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+      + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+      + overrides + '</Types>';
+    var rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+      + '</Relationships>';
+    var wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      + '<sheets>' + list.map(function (x, i) {
+          return '<sheet name="' + xEsc(x.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>';
+        }).join('') + '</sheets></workbook>';
+    var wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + list.map(function (x, i) {
+          return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>';
+        }).join('')
+      + '<Relationship Id="rId' + (list.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+      + '</Relationships>';
+    var files = [
+      { name: '[Content_Types].xml', data: ct },
+      { name: '_rels/.rels', data: rootRels },
+      { name: 'xl/workbook.xml', data: wb },
+      { name: 'xl/_rels/workbook.xml.rels', data: wbRels },
+      { name: 'xl/styles.xml', data: styles }
+    ];
+    list.forEach(function (x, i) { files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: xSheetXml(x) }); });
+    return xZip(files);
+  }
+  function xDownload(name, bytes) {
+    try {
+      var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- 「📅 날짜별 입출고」 → 시트 1장 ---------- */
+  function xBoxes(pieces, ea) {
+    var e = num(ea) || 100;
+    return Math.round((Math.max(0, num(pieces)) / e) * 100) / 100;
+  }
+  function xSpecText(r) {
+    if (isSenbeiPurpose(r.purpose)) return '전병';
+    if (r.purpose === WAFER_PURPOSE) return '모나카과자';
+    return '1박스 ' + nf(r.ea) + 'ea';
+  }
+  /** 기록 시각 — `2026-12-08 10:35` (엑셀에서 연도가 보이게) */
+  function xWhenText(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(iso || ''));
+    return m ? (m[1] + '-' + m[2] + '-' + m[3] + ' ' + m[4] + ':' + m[5]) : String(iso || '');
+  }
+  /** 엑셀에 담을 날짜 — 화면 탭과 같은 기준(변동이 있던 날 + 손으로 채운 날), 오래된 날 왼쪽 */
+  function xlDates() {
+    var list = [], set = {};
+    function put(d) {
+      d = storyDayOf(d);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || set[d]) return;
+      set[d] = 1; list.push(d);
+    }
+    mapStoryChangedDates().forEach(put);
+    mlDates().forEach(function (d) { if (mlHasRows(d)) put(d); });
+    return list.sort(storyDateAsc);
+  }
+  function xlSheet(date) {
+    var bundle = storyBundle(state, date);
+    var d = mapStoryData(bundle);
+    var rows = d.rows.filter(mapStoryRowShown);
+    var lk = mlLocked(date);
+    var w = storyWeekday(date);
+    var out = [];
+    out.push([{ v: '냉동실 날짜별 입출고 · ' + mapStoryTabText(date) + (w ? ' (' + w + ')' : ''), s: 2 }]);
+    out.push([{ v: date + (w ? ' (' + w + ')' : '') + ' · 태극당 광주공장 냉동실 · 1박스 기준' + (lk ? ' · 🔒 고정됨' : ''), s: 5 }]);
+    out.push([]);
+    out.push([{ v: '품목', s: 1 }, { v: '규격', s: 1 }, { v: '입고(박스)', s: 1 }, { v: '출고(박스)', s: 1 },
+      { v: '잔량(박스)', s: 1 }, { v: '변동(박스)', s: 1 }, { v: '최근 시각', s: 1 }, { v: '작업자', s: 1 }]);
+    rows.forEach(function (r) {
+      out.push([
+        { v: r.item + (r.manual ? ' (직접 입력)' : ''), s: 3 },
+        { v: xSpecText(r), s: 3 },
+        { v: xBoxes(r.inPieces, r.ea), s: 4 },
+        { v: xBoxes(r.outPieces, r.ea), s: 4 },
+        r.rest == null ? { v: '', s: 4 } : { v: xBoxes(r.rest, r.ea), s: 4 },
+        { v: r.delta ? xBoxes(Math.abs(r.delta), r.ea) * (r.delta > 0 ? 1 : -1) : 0, s: 4 },
+        { v: xWhenText(r.lastAt), s: 3 },
+        { v: r.lastBy || (d.workers.length ? d.workers[0] : ''), s: 3 }
+      ]);
+    });
+    if (!rows.length) out.push([{ v: '입출고 변동 내역 없음', s: 3 }]);
+    return {
+      name: mapStoryTabText(date), rows: out, widths: [30, 14, 11, 11, 11, 11, 18, 12],
+      freezeAt: 4, merges: ['A1:H1', 'A2:H2']
+    };
+  }
+  /** [📊 엑셀 내려받기] — 오래된 날 왼쪽 → 최신 날 오른쪽으로 시트 탭을 만든다 */
+  function xlExport() {
+    var dates = xlDates();
+    if (!dates.length) { toast('내려받을 날짜 기록이 없습니다 — [＋ 날짜 추가]로 먼저 채워 주세요', true); return false; }
+    var bytes = null;
+    try { bytes = xBuildXlsx(dates.map(xlSheet)); } catch (e) { bytes = null; }
+    if (!bytes || !bytes.length) { toast('엑셀 파일을 만들지 못했습니다', true); return false; }
+    var months = uniq(dates.map(function (d) { return d.slice(0, 7); }));
+    var name = '냉동실_날짜별_입출고_' + (months.length === 1 ? months[0] : todayStr().replace(/-/g, '')) + '.xlsx';
+    var ok = xDownload(name, bytes);
+    if (!ok) { toast('엑셀 파일을 만들지 못했습니다', true); return false; }
+    toast('📊 엑셀을 내려받았습니다 — 날짜 ' + dates.length + '장 (' +
+      mapStoryTabText(dates[0]) + '~' + mapStoryTabText(dates[dates.length - 1]) + ')');
+    return true;
+  }
+
   function renderMapStory() {
     var el = document.getElementById('mapStory');
     if (!el) return;
-    if (!state || locked || !can('view')) { el.innerHTML = ''; return; }
-    var changed = mapStoryChangedDates();
+    var dstrip = document.getElementById('mapStoryDates');
+    if (!state || locked || !can('view')) {
+      el.innerHTML = '';
+      if (dstrip) { dstrip.innerHTML = ''; dstrip.style.display = 'none'; }
+      return;
+    }
+    if (dstrip) dstrip.style.display = '';
+    /* 날짜 탭 줄에 붙는 단추 — [오늘] [＋ 날짜 추가] [새로고침] */
+    function stripBtns() {
+      return '<button type="button" class="msdtbtn" data-act="mapStoryToday" title="오늘로 이동">오늘</button>' +
+        '<button type="button" class="msdtbtn" data-act="mlEdit" data-v="" title="지난 날짜 입출고 직접 입력">＋ 날짜 추가</button>' +
+        (sync.url ? '<button type="button" class="msdtbtn" data-act="storyRefresh" title="서버에서 다시 받기">새로고침</button>' : '');
+    }
+    /* 오래된 날 왼쪽 → 최신 날 오른쪽 (12.02 … 12.08 오늘) */
+    var changed = mapStoryChangedDates().sort(storyDateAsc);
     /* 직접 고른 날짜(탭·오늘·출고 기록 탭의 달력)만 그대로 보여 준다.
        처음 열었을 때는 오늘에 변동이 있어야 오늘, 아니면 가장 최근 변동일 */
     var picked = ui.storyPicked ? storyDayOf(ui.storyDate) : '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(picked) || picked > todayStr()) picked = '';
     /* 고른 날짜가 있으면 그 날, 없으면 (오늘 변동이 있으면) 오늘, 아니면 가장 최근 변동일 */
-    var date = picked || (changed.indexOf(todayStr()) >= 0 ? todayStr() : (changed[0] || todayStr()));
+    var date = picked || (changed.indexOf(todayStr()) >= 0 ? todayStr()
+      : (changed.length ? changed[changed.length - 1] : todayStr()));   /* 오름차순이라 마지막이 가장 최근 */
     var tabs = changed.slice();
     if (tabs.indexOf(date) < 0) tabs.push(date);   /* 직접 고른 날짜도 탭으로 보이게 */
-    tabs.sort(storyDateDesc);
+    tabs.sort(storyDateAsc);   /* 오래된 날 왼쪽 → 최신 날 오른쪽 (12.02 … 12.08 오늘) */
     mapStory.shown = date;
 
     var bundle = storyBundle(state, date);
@@ -10012,6 +10283,8 @@ table.tg-tbl td.na{color:#CBD5E1}
       (lkOn ? ' <span class="msltag">🔒 고정됨</span>' : '') + '</h2>' +
       '<span class="sp">' + esc(storyDateLabel(date)) + recent + '</span>' +
       '<div class="mshbtns">' +
+      '<button type="button" class="mshbtn xls" data-act="mlXlsx" title="화면에 탭으로 있는 날짜별 입출고를 엑셀(.xlsx) 파일로 받습니다">' +
+        '📊 엑셀<span class="xls-t"> 내려받기</span></button>' +
       '<button type="button" class="mshbtn" data-act="mlEdit" data-v="' + date + '"' + (lkOn ? ' disabled' : '') +
         ' title="이 날짜 입고·출고·잔량을 손으로 적기">' + (lkOn ? '🔒 수정 잠김' : '✏️ 수정') + '</button>' +
       '<button type="button" class="mshbtn' + (lkOn ? ' locked' : '') + '" data-act="mlLock" data-v="' + date + '"' +
@@ -10019,10 +10292,10 @@ table.tg-tbl td.na{color:#CBD5E1}
         (lkOn ? '🔒 고정됨' : '🔒 고정') + '</button>' +
       '</div></div>';
 
-    /* 변동이 하나도 없을 때 — 탭 줄 없이 한 줄만 (그래도 날짜 추가는 여기서) */
+    /* 변동이 하나도 없을 때 — 배치도 카드의 탭 줄에는 안내 + 단추만, 아래 카드는 한 줄 안내 */
     if (!changed.length && !picked) {
-      el.innerHTML = h + '<div class="msnone">입출고 변동 내역 없음' +
-        '<button type="button" class="mshbtn" data-act="mlEdit" data-v="">＋ 날짜 추가</button></div></div>';
+      if (dstrip) dstrip.innerHTML = '<span class="msdtnone">변동 있는 날짜가 없습니다</span>' + stripBtns();
+      el.innerHTML = h + '<div class="msnone">입출고 변동 내역 없음 — 위 <b>[＋ 날짜 추가]</b>로 지난 날짜를 채울 수 있습니다</div></div>';
       storyEnsure(date);
       mapStoryProbe();
       return;
@@ -10039,12 +10312,10 @@ table.tg-tbl td.na{color:#CBD5E1}
         mapStoryTabText(t) + (lkd ? '<i class="lk" aria-label="고정됨">🔒</i>' : '') +
         (storyIsToday(t) ? '<small>오늘</small>' : '') + '</button>';
     });
-    h += '<div class="msdtabs">' +
+    /* 날짜 탭은 「냉동실 배치도」 카드 안(제목 줄 바로 아래)에 그린다 — 아래 표 카드와 중복 없음 */
+    if (dstrip) dstrip.innerHTML =
       '<div class="msdt-scroll" id="mapStoryTabs" role="tablist" aria-label="날짜별 입출고 날짜">' + tabH + '</div>' +
-      '<button type="button" class="msdtbtn" data-act="mapStoryToday" title="오늘로 이동">오늘</button>' +
-      '<button type="button" class="msdtbtn" data-act="mlEdit" data-v="" title="지난 날짜 입출고 직접 입력">＋ 날짜 추가</button>' +
-      (sync.url ? '<button type="button" class="msdtbtn" data-act="storyRefresh" title="서버에서 다시 받기">새로고침</button>' : '') +
-      '</div>';
+      stripBtns();
 
     if (lkOn) {
       h += '<div class="msnone" style="padding-top:8px">🔒 고정된 날짜입니다 — 고치려면 위 <b>🔒 고정됨</b>을 눌러 고정을 풀어 주세요</div>';
@@ -19383,6 +19654,11 @@ table.tg-tbl td.na{color:#CBD5E1}
         renderMapStory();
         storyEnsure(ui.storyDate);
         return;
+      /* 📊 엑셀 내려받기 — 날짜별 입출고를 진짜 .xlsx 로 (2026-12-08 v8.8) */
+      case 'mlXlsx': {
+        xlExport();
+        return;
+      }
       /* 📅 지난 날짜 추가·수정 · 🔒 시트 고정 (2026-12-08 v8.7) */
       case 'mlEdit': {
         mlOpenSheet(d.v || '');
@@ -23893,6 +24169,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     /* 📅 지난 날짜 직접 입력 · 🔒 시트 고정 (v8.7) — 배치도(state.slots)는 건드리지 않는다 */
     ledger: {
       of: mlOf, rows: mlRows, locked: mlLocked, dates: mlDates, has: mlHasRows,
+    xlsx: xlExport, xlsxDates: xlDates, xlsxSheet: xlSheet, xlsxBytes: function () { return xBuildXlsx(xlDates().map(xlSheet)); },
       write: mlWrite, setLock: mlSetLock, merge: mlMerge, open: mlOpenSheet,
       sheet: mlSheet, save: mlSaveFromSheet, readForm: mlReadForm,
       maxDates: function () { return ML_MAX_DATES; }, maxRows: function () { return ML_MAX_ROWS; },

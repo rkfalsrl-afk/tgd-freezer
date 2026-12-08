@@ -13,7 +13,7 @@
    ========================================================= */
 'use strict';
 
-var CACHE_NAME = 'tgd-freezer-v8.7-20261208';
+var CACHE_NAME = 'tgd-freezer-v8.8-20261208';
 var CACHE_PREFIX = 'tgd-freezer-';   // 같은 github.io 출처의 다른 앱 캐시는 지우지 않는다
 
 var BASE = self.location.href.replace(/sw\.js(\?.*)?$/, '');
