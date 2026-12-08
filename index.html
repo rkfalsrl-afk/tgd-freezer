@@ -23077,12 +23077,50 @@ table.tg-tbl td.na{color:#CBD5E1}
     }
   };
 
+  /* =========================================================
+     모바일 뒤로가기 2번 종료 가드
+     - 열린 창(시트)이 있으면 그것만 닫는다
+     - 없으면 첫 뒤로가기는 막고 '한 번 더 누르면 나갑니다'
+     - 2초 안에 두 번째 뒤로가기가 오면 그대로 나간다
+     ========================================================= */
+  function installExitGuard() {
+    var GAP = 2000;
+    var lastAt = 0;
+    var off = false;
+    function push() { try { history.pushState({ _exitGuard: 1 }, '', location.href); } catch (e) {} }
+    window.addEventListener('popstate', function () {
+      if (off) return;
+      if (ui.sheet) {
+        try { closeSheet(); } catch (e) {}
+        lastAt = 0;
+        push();
+        return;
+      }
+      var now = Date.now();
+      if (lastAt && now - lastAt < GAP) {
+        off = true;
+        lastAt = 0;
+        try { history.back(); } catch (e) {}
+        return;
+      }
+      lastAt = now;
+      try { toast('한 번 더 누르면 나갑니다'); } catch (e) {}
+      push();
+    });
+    function arm() {
+      try { if (!(history.state && history.state._exitGuard)) push(); } catch (e) {}
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm);
+    else arm();
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = Core;
   } else {
     global.FreezerCore = Core;
     startIconDecor();
     init();
+    installExitGuard();
   }
 })(typeof window !== 'undefined' ? window : this);
 
