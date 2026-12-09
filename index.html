@@ -4608,11 +4608,20 @@ table.tg-tbl td.na{color:#CBD5E1}
     /* 현장에서 고른 LOT 번호(1~5) — 없으면 0(표기 생략) */
     var lotNo = Math.max(0, Math.min(99, Math.round(num(opt.lot))));
     var moves = [], mainLot = null, waitSlotId = '', promo = null;
-    /* 잔량 로트에 먼저 채운다 — 고른 칸의 잔량이면 그대로, 포장 대기 잔량이면 한 박스가 되며 자동 포장 */
+    /* 잔량 채우기 — 포장 대기 잔량(예: 27.5.23 2패키지)은 그대로 두고,
+       오늘 소비기한 새 로트(예: 27.6.8 8패키지)를 따로 넣는다. 한 박스가 되면 혼합박스에
+       두 날짜가 두 줄로 나란히 남는다(같은 품목·같은 소비기한·같은 LOT일 때만 senbeiPutLot 이 한 로트로 합친다).
+       고른 칸의 잔량은 그 자리에서 한 박스를 완성하는 것이라 예전처럼 그 로트에 더한다. */
     if (fillPlan) {
-      setPieces(fillPlan.lot, lotPieces(fillPlan.lot) + fillPlan.fill);
-      moves.push({ slotId: fillPlan.slot.id, lotId: fillPlan.lot.id, pieces: fillPlan.fill, created: false, part: 'fill' });
-      if (fillPlan.slot.id !== slot.id) waitSlotId = fillPlan.slot.id;
+      if (fillPlan.wait) {
+        var rFill = senbeiPutLot(s, fillPlan.slot, item, date, fillPlan.fill, fillPlan.eaPerBox, null, lotNo);
+        if (rFill) moves.push({ slotId: fillPlan.slot.id, lotId: rFill.lot.id, pieces: fillPlan.fill, created: rFill.created, part: 'fill' });
+        waitSlotId = fillPlan.slot.id;
+      } else {
+        setPieces(fillPlan.lot, lotPieces(fillPlan.lot) + fillPlan.fill);
+        moves.push({ slotId: fillPlan.slot.id, lotId: fillPlan.lot.id, pieces: fillPlan.fill, created: false, part: 'fill' });
+        if (fillPlan.slot.id !== slot.id) waitSlotId = fillPlan.slot.id;
+      }
     }
     if (plan.fullPieces > 0) {
       var r1 = senbeiPutLot(s, slot, item, date, plan.fullPieces, plan.eaPerBox, null, lotNo);
@@ -15281,7 +15290,7 @@ table.tg-tbl td.na{color:#CBD5E1}
         '</span></label>' +
         '<div class="wfmix-sub">' + (fillPrev.wait ? '포장 대기' : esc(senbeiSlotName(fillPrev.slot))) + '의 잔량 <b>' + nf(fillPrev.rem) + SENBEI_UNIT + '</b>를 먼저 채웁니다' +
         (fillPrev.wait
-          ? (full ? ' — 한 박스가 되면 혼합박스로 포장됩니다' : ' — ' + nf(fillPrev.need - fillPrev.fill) + SENBEI_UNIT + ' 더 모이면 1박스가 됩니다')
+          ? (full ? ' — 한 박스가 되면 혼합박스로 포장됩니다 (소비기한이 다르면 두 줄로 표시)' : ' — ' + nf(fillPrev.need - fillPrev.fill) + SENBEI_UNIT + ' 더 모이면 1박스가 됩니다')
           : ' — 그 칸에서 1박스로 완성됩니다') + '.</div>';
     }
     return h;
