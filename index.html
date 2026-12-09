@@ -4592,10 +4592,28 @@ table.tg-tbl td.na{color:#CBD5E1}
       item: item, boxes: opt.boxes, ea: opt.ea, eaPerBox: opt.eaPerBox, slotId: opt.slotId, mix: opt.mix
     });
     if (plan.pieces <= 0) return { ok: false, error: '수량을 입력해 주세요.' };
+    /* 기존 잔량 박스 채우기 — 오늘 생산분에서 (1박스 − 잔량)만큼 먼저 채워 1박스를 완성한다.
+       채운 양만큼 남은 수량으로 박스·자투리를 다시 계산한다(생산기록은 오늘 전체 수량 그대로). */
+    var totalPieces = plan.pieces;
+    var fillPlan = (opt.fillRemainder === false) ? null
+      : senbeiFillPlanLive(s, s.slots[opt.slotId] || slot, item, plan.eaPerBox, totalPieces);
+    if (fillPlan) {
+      var restPc = totalPieces - fillPlan.fill;
+      plan = senbeiInPlan(s, {
+        item: item, boxes: Math.floor(restPc / plan.eaPerBox), ea: restPc % plan.eaPerBox,
+        eaPerBox: plan.eaPerBox, slotId: opt.slotId, mix: opt.mix
+      });
+    }
     var date = String(opt.date || '').trim() || senbeiExpiryDefault();
     /* 현장에서 고른 LOT 번호(1~5) — 없으면 0(표기 생략) */
     var lotNo = Math.max(0, Math.min(99, Math.round(num(opt.lot))));
     var moves = [], mainLot = null, waitSlotId = '', promo = null;
+    /* 잔량 로트에 먼저 채운다 — 고른 칸의 잔량이면 그대로, 포장 대기 잔량이면 한 박스가 되며 자동 포장 */
+    if (fillPlan) {
+      setPieces(fillPlan.lot, lotPieces(fillPlan.lot) + fillPlan.fill);
+      moves.push({ slotId: fillPlan.slot.id, lotId: fillPlan.lot.id, pieces: fillPlan.fill, created: false, part: 'fill' });
+      if (fillPlan.slot.id !== slot.id) waitSlotId = fillPlan.slot.id;
+    }
     if (plan.fullPieces > 0) {
       var r1 = senbeiPutLot(s, slot, item, date, plan.fullPieces, plan.eaPerBox, null, lotNo);
       if (r1) { mainLot = r1.lot; moves.push({ slotId: slot.id, lotId: r1.lot.id, pieces: r1.pieces, created: r1.created, part: 'boxes' }); }
@@ -4622,7 +4640,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     var promoMix = !!(promoSlotId && promo.made[0].zone === 'senbei_mixbox');
     var rec = {
       id: nextId(s, 'rec', 'R'), at: opt.at || isoNow(), item: item, purpose: SENBEI_PURPOSE,
-      date: date, eaPerBox: plan.eaPerBox, pieces: plan.pieces, by: opt.by || workerName(),
+      date: date, eaPerBox: plan.eaPerBox, pieces: totalPieces, by: opt.by || workerName(),
       lot: lotNo || 0,
       /* 이후 생산일보(시트)로 그대로 올릴 수 있게 — 낱개·입고 위치까지 남긴다 */
       ea: plan.pieces % plan.eaPerBox, slotId: slot.id,
@@ -4634,12 +4652,20 @@ table.tg-tbl td.na{color:#CBD5E1}
       mixed: !!(promoSlotId && senbeiSlotMixed(s.slots[promoSlotId])),
       moves: moves, undoneAt: null, unit: SENBEI_UNIT
     };
+    if (fillPlan) {
+      rec.fill = {
+        slotId: fillPlan.slot.id, lotId: fillPlan.lot.id, rem: fillPlan.rem,
+        need: fillPlan.need, fill: fillPlan.fill, rest: fillPlan.rest, eaPerBox: fillPlan.eaPerBox
+      };
+      rec.note = '기존 잔량 채우기 ' + fillPlan.rem + '+' + fillPlan.fill + SENBEI_UNIT + ' = 1박스 완성' +
+        (fillPlan.rest ? ' · 나머지 ' + fmtSenbei(fillPlan.rest, fillPlan.eaPerBox) : '');
+    }
     s.receipts.unshift(rec);
     if (!Array.isArray(s.customSenbeiItems)) s.customSenbeiItems = [];
     if (SENBEI_ITEMS.map(function (x) { return x.name; }).indexOf(item) < 0 && s.customSenbeiItems.indexOf(item) < 0) s.customSenbeiItems.push(item);
     touch(s);
     return { ok: true, record: rec, lot: mainLot, slotId: slot.id, waitSlotId: waitSlotId,
-      fourGuOnly: !!plan.fourGuOnly,
+      fourGuOnly: !!plan.fourGuOnly, fill: fillPlan,
       mixBoxes: rec.mixBoxes, mixBoxSlotId: rec.mixBoxSlotId, packBoxes: rec.packBoxes, packBoxSlotId: rec.packBoxSlotId,
       waitLeft: promo ? promo.left : plan.leftover,
       mixed: rec.mixed, plan: plan };
@@ -5292,6 +5318,33 @@ table.tg-tbl td.na{color:#CBD5E1}
     var w2 = senbeiWaitSlot(s, item, false);
     var after = (w2 ? senbeiSlotItemPieces(w2, item, ea) : 0) + add;
     return { kind: 'single', eaPerBox: ea, after: after, boxes: Math.floor(after / ea), left: after % ea };
+  }
+  /** 기존 잔량 박스 채우기 — 같은 품목의 '1박스 못 채운 잔량' 로트를 오늘 생산분으로 1박스까지 채운다.
+      · 넣을 칸에 잔량 로트가 있으면 그 로트 → 없으면 포장 대기(자투리가 쌓이는 곳) 순으로 본다.
+      · 오늘 생산분이 모자라면 있는 만큼만 채운다. 4구 계열은 세트 규칙이 따로라 건드리지 않는다.
+      · 채운 양은 오늘 생산기록(pieces)에서 빠지지 않는다 — 기록은 실제 생산량 그대로. */
+  function senbeiFillPlanLive(s, slot, item, ea, pieces) {
+    if (!ea || num(pieces) <= 0) return null;
+    if (senbeiIs4guItem(item)) return null;
+    var w = senbeiWaitSlot(s, item, false);
+    var cands = [];
+    if (slot && slot.id !== (w && w.id)) cands.push(slot);
+    if (w) cands.push(w);
+    for (var i = 0; i < cands.length; i++) {
+      var lots = senbeiLotsOf(cands[i]).filter(function (l) {
+        return l && l.item === item && lotEa(l) === ea && lotPieces(l) > 0 && lotPieces(l) % ea > 0;
+      }).sort(cmpLot);
+      if (!lots.length) continue;
+      var lot = lots[0];
+      var rem = lotPieces(lot) % ea;
+      var fill = Math.min(ea - rem, num(pieces));
+      if (fill <= 0) continue;
+      return {
+        slot: cands[i], lot: lot, rem: rem, need: ea - rem, fill: fill,
+        rest: num(pieces) - fill, eaPerBox: ea, wait: cands[i] === w
+      };
+    }
+    return null;
   }
   /** 전병 입고 계획 — 박스는 고른 칸으로, 자투리 패키지는 포장 대기로.
       4구 종류(4구옛·김·잣·땅콩)는 **박스로 넣어도 칸에 바로 넣지 않고** 전부 포장 대기(세트)로 보낸다.
@@ -15059,6 +15112,8 @@ table.tg-tbl td.na{color:#CBD5E1}
     if ((el = document.getElementById('prodSbSlot')) && el.value) d.slotId = el.value;
     var mx = document.getElementById('prodSbMerge');
     if (mx) d.mix = !!mx.checked;
+    var fv = document.getElementById('prodSbFill');
+    if (fv) d.fillRemainder = !!fv.checked;
     d.eaPerBox = senbeiEaPerBox(d.item);
     return d;
   }
@@ -15118,6 +15173,20 @@ table.tg-tbl td.na{color:#CBD5E1}
     plan.date = d.date;
     renderProdSenbeiMixBox(d.item ? plan : null);
     var pieces = plan.pieces;
+    /* 기존 잔량 박스 채우기 — 같은 품목의 잔량이 있으면 기본 체크 */
+    var fillPrev = null;
+    if (d.item && pieces > 0) {
+      fillPrev = senbeiFillPlanLive(state, state.slots[d.slotId], d.item, ea, pieces);
+      if (fillPrev && d.fillRemainder !== false) {
+        var restPrev = pieces - fillPrev.fill;
+        plan = senbeiInPlan(state, {
+          item: d.item, boxes: Math.floor(restPrev / ea), ea: restPrev % ea,
+          eaPerBox: ea, slotId: d.slotId, mix: d.mix
+        });
+        plan.date = d.date;
+        renderProdSenbeiMixBox(plan);
+      }
+    }
     if (!d.item) { el.innerHTML = '<div class="warn">품목을 선택해 주세요.</div>'; return; }
     if (pieces <= 0) { el.innerHTML = '<div class="note">수량을 입력하면 입고 미리보기가 나옵니다. (1박스 = ' + ea + SENBEI_UNIT + ')</div>'; return; }    var slot = state.slots[d.slotId];
     var before = slot ? senbeiSlotPieces(slot) : 0;
@@ -15149,6 +15218,15 @@ table.tg-tbl td.na{color:#CBD5E1}
             : ' (1박스까지 <b>' + nf(plan.eaPerBox - plan.promoLeft) + SENBEI_UNIT + '</b> 남았습니다)')) + '</div>';
     }
     if (!d.date) h += '<div class="note" style="margin-top:8px">소비기한을 넣으면 <b>선입선출 순서</b>가 정확해집니다.</div>';
+    if (fillPrev) {
+      var fillOn = d.fillRemainder !== false;
+      h += '<label class="wfmix" style="margin-top:8px"><input type="checkbox" id="prodSbFill"' + (fillOn ? ' checked' : '') + '>' +
+        '<span class="mx-tx">기존 잔량 박스 채우기 — <b>' + nf(fillPrev.rem) + SENBEI_UNIT + ' + 오늘 ' + nf(fillPrev.fill) + SENBEI_UNIT +
+        '</b> = <b>1박스(' + fillPrev.eaPerBox + SENBEI_UNIT + ') 완성</b>' +
+        (fillPrev.rest ? ' · 나머지 <b>' + esc(fmtSenbei(fillPrev.rest, ea)) + '</b>' : '') + '</span></label>' +
+        '<div class="wfmix-sub">' + (fillPrev.wait ? '포장 대기' : esc(senbeiSlotName(fillPrev.slot))) + '의 잔량 <b>' + nf(fillPrev.rem) + SENBEI_UNIT + '</b>을 먼저 채웁니다' +
+        (fillPrev.wait ? ' — 한 박스가 되면 혼합박스로 포장됩니다' : ' — 그 칸에서 1박스로 완성됩니다') + '.</div>';
+    }
     el.innerHTML = h;
   }
 
@@ -15163,7 +15241,8 @@ table.tg-tbl td.na{color:#CBD5E1}
       date: String((d && d.date) || ''),
       boxes: Math.max(0, num(d && d.boxes)), ea: Math.max(0, Math.round(num(d && d.ea))),
       lot: Math.max(0, Math.min(99, Math.round(num(d && d.lot)))),
-      slotId: String((d && d.slotId) || ''), mix: !(d && d.mix === false)
+      slotId: String((d && d.slotId) || ''), mix: !(d && d.mix === false),
+      fillRemainder: !(d && d.fillRemainder === false)
     };
   }
   function sbRowPieces(r) {
@@ -15190,7 +15269,8 @@ table.tg-tbl td.na{color:#CBD5E1}
       var sid = (sim.slots[r.slotId] && isSenbeiSlot(sim.slots[r.slotId])) ? r.slotId : senbeiDefaultSlotId();
       var res = senbeiReceipt(sim, {
         item: r.item, date: r.date, boxes: r.boxes, ea: r.ea, eaPerBox: senbeiEaPerBox(r.item),
-        slotId: sid, mix: r.mix !== false, lot: r.lot, by: workerName()
+        slotId: sid, mix: r.mix !== false, lot: r.lot, by: workerName(),
+        fillRemainder: r.fillRemainder !== false
       });
       return { row: r, res: res };
     });
@@ -20312,7 +20392,8 @@ table.tg-tbl td.na{color:#CBD5E1}
       var sid = (state.slots[r.slotId] && isSenbeiSlot(state.slots[r.slotId])) ? r.slotId : senbeiDefaultSlotId();
       var res = senbeiReceipt(state, {
         item: r.item, date: r.date, boxes: r.boxes, ea: r.ea, eaPerBox: senbeiEaPerBox(r.item),
-        slotId: sid, mix: r.mix !== false, lot: r.lot, by: workerName()
+        slotId: sid, mix: r.mix !== false, lot: r.lot, by: workerName(),
+        fillRemainder: r.fillRemainder !== false
       });
       if (res.ok) recs.push(res);
     });
@@ -24161,7 +24242,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     senbeiSlotPieces: senbeiSlotPieces, senbeiReceiptPlan: senbeiInPlan,
     senbeiSlotName: senbeiSlotName, senbeiZoneList: senbeiZoneList,
     senbeiPutLot: senbeiPutLot, senbeiInPlan: senbeiInPlan, senbeiPackPreview: senbeiPackPreview,
-    senbeiWaitSlot: senbeiWaitSlot, senbeiWaitCounts: senbeiWaitCounts,
+    senbeiWaitSlot: senbeiWaitSlot, senbeiWaitCounts: senbeiWaitCounts, senbeiFillPlanLive: senbeiFillPlanLive,
     senbeiPromoteWaiting: senbeiPromoteWaiting, senbeiPromote4GuSets: senbeiPromote4GuSets,
     senbeiNormalSlotPick: senbeiNormalSlotPick,
     senbei4guParts: senbei4guParts, senbei4guWaitParts: senbei4guWaitParts, senbeiTrimParts: senbeiTrimParts,
