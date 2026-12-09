@@ -4044,8 +4044,48 @@ table.tg-tbl td.na{color:#CBD5E1}
       to.contents = [];
     });
     rec.undoneAt = isoNow();
+    /* 🔄 시트 「생산기록」 메모에도 '되돌림'이 남아야 생산일보 집계에서 그날 생산이 바로 빠진다.
+       먼저 시트로 보낼 행을 대기열에 넣고 → 앱 목록(state.receipts)에서는 지운다. */
+    var sheetNote = queueUndoneReceipt_(rec);
+    markReceiptGone_(state, rec.id);
     touch(state);
-    return { ok: true };
+    return { ok: true, sheet: sheetNote };
+  }
+
+  /* ---------- 🔄 되돌린 입고 → 시트 「생산기록」 · 앱 목록 ----------
+     · 이미 시트에 올라간 기록이면 같은 기록ID로 '되돌림' 메모 행을 다시 올린다 →
+       서버 appendReceipts_ 가 그 줄의 메모만 '되돌림'으로 바꾼다(줄이 늘지 않는다).
+     · 아직 못 올린 기록(대기 큐에만 있음)이면 그 행을 빼기만 한다 — 시트에 없던 기록이다.
+     · 어느 쪽인지 알 수 없으면(예: 다른 기기에서 올린 기록) 되돌림 행을 올린다 —
+       시트에 있던 줄이면 메모만 바뀌고, 없던 기록이면 집계에서 빠지는 표시로만 남는다. */
+  function queueUndoneReceipt_(rec) {
+    if (!rec || !rec.id) return 'skip';
+    var wasQueued = false;
+    sync.queuedRecs = (sync.queuedRecs || []).filter(function (r) {
+      if (r && String(r[0]) === String(rec.id)) { wasQueued = true; return false; }
+      return true;
+    });
+    if (wasQueued && !sync.sent[rec.id]) { syncSave(); return 'dropped'; }
+    var row = receiptRowOf(rec);
+    var have = (sync.queuedRecs || []).filter(function (r) { return r && String(r[0]) === String(rec.id); })[0];
+    if (have) have[9] = row[9];
+    else sync.queuedRecs.push(row);
+    syncSave();
+    return 'queued';
+  }
+
+  /* 되돌려 지운 입고는 앱 목록에서 지우고 그 ID를 기억한다 — 이 기기에 남은 사본이나 서버·다른 기기의
+     상태가 다시 올려도 살아나지 않게(출고요청 deletedRequests 와 같은 방식, 최근 200건) */
+  var KEEP_GONE_RECEIPTS = 200;
+  function markReceiptGone_(s, id) {
+    if (!s || !id) return;
+    var keep = (s.deletedReceipts || []).filter(function (x) { return x && String(x) !== String(id); });
+    keep.push(String(id));
+    if (keep.length > KEEP_GONE_RECEIPTS) keep = keep.slice(-KEEP_GONE_RECEIPTS);
+    s.deletedReceipts = keep;
+    var gone = {};
+    keep.forEach(function (x) { gone[x] = 1; });
+    s.receipts = (s.receipts || []).filter(function (r) { return r && !gone[String(r.id)]; });
   }
 
   /* ---------- 🔁 중복 입고 확인 ----------
@@ -4303,6 +4343,16 @@ table.tg-tbl td.na{color:#CBD5E1}
     });
     s.shipments = s.shipments || [];
     s.receipts = s.receipts || [];
+    /* 🔄 되돌려 지운 입고 ID — 기기에 남은 사본·서버 상태가 다시 올려도 목록에 살아나지 않게 */
+    s.deletedReceipts = (Array.isArray(s.deletedReceipts) ? s.deletedReceipts : [])
+      .map(function (x) { return String(x == null ? '' : x); })
+      .filter(function (x) { return !!x; });
+    if (s.deletedReceipts.length) {
+      if (s.deletedReceipts.length > KEEP_GONE_RECEIPTS) s.deletedReceipts = s.deletedReceipts.slice(-KEEP_GONE_RECEIPTS);
+      var goneRec = {};
+      s.deletedReceipts.forEach(function (x) { goneRec[x] = 1; });
+      s.receipts = s.receipts.filter(function (r) { return r && !goneRec[String(r.id)]; });
+    }
     s.shipRequests = s.shipRequests || [];
     s.side = s.side || [];
     s.customItems = s.customItems || [];
@@ -7068,7 +7118,7 @@ table.tg-tbl td.na{color:#CBD5E1}
   }
 
   function syncSave() {
-    pruneSent();
+    try { pruneSent(); } catch (e) {}
     try {
       localStorage.setItem(SYNC_KEY, JSON.stringify({
         url: sync.url, lastVersion: sync.lastVersion, lastAt: sync.lastAt,
@@ -7081,6 +7131,7 @@ table.tg-tbl td.na{color:#CBD5E1}
   function syncPendingRows() { return (sync.queued || []).length + (sync.queuedRecs || []).length; }
 
   function pruneSent() {
+    if (!state) return;   /* 아직 상태를 읽기 전(첫 화면) — 정리할 것도 없다 */
     var keep = {};
     (state.shipments || []).forEach(function (r) {
       var n = r.parts.length;
@@ -7249,21 +7300,26 @@ table.tg-tbl td.na{color:#CBD5E1}
   }
 
   /* ---------- 생산 기록 → 시트 행 (생산기록 탭) ---------- */
+  /** 생산기록 한 건 → 시트 「생산기록」 행(A~J) — 되돌림·자리 분할·비고는 메모 한 칸에 담는다 */
+  function receiptRowOf(rec) {
+    var eaPerBox = num(rec.eaPerBox) || P(rec.purpose).eaPerBox || 100;
+    var q = piecesToBoxEa(num(rec.pieces), eaPerBox);
+    var memo = [];
+    if (rec.undoneAt) memo.push('되돌림');
+    if ((rec.moves || []).length > 1) memo.push(rec.moves.length + '개 자리 분할');
+    if (rec.note) memo.push(String(rec.note));
+    return [
+      rec.id, String(rec.at || '').replace('T', ' '), rec.by || workerName(),
+      receiptSlotLabel(rec), rec.item || '', P(rec.purpose).label, rec.date || '',
+      q.boxes, q.ea, memo.join(' · ')
+    ];
+  }
+
   function collectReceiptRows() {
     var rows = [];
     (state.receipts || []).forEach(function (rec) {
       if (!rec || !rec.id || sync.sent[rec.id]) return;
-      var eaPerBox = num(rec.eaPerBox) || P(rec.purpose).eaPerBox || 100;
-      var q = piecesToBoxEa(num(rec.pieces), eaPerBox);
-      var memo = [];
-      if (rec.undoneAt) memo.push('되돌림');
-      if ((rec.moves || []).length > 1) memo.push(rec.moves.length + '개 자리 분할');
-      if (rec.note) memo.push(String(rec.note));
-      rows.push([
-        rec.id, String(rec.at || '').replace('T', ' '), rec.by || workerName(),
-        receiptSlotLabel(rec), rec.item || '', P(rec.purpose).label, rec.date || '',
-        q.boxes, q.ea, memo.join(' · ')
-      ]);
+      rows.push(receiptRowOf(rec));
     });
     return rows;
   }
@@ -7320,6 +7376,17 @@ table.tg-tbl td.na{color:#CBD5E1}
     var incoming = normalizeState(s);
     incoming.shipments = sortRecords(mergeRecords(incoming.shipments, state.shipments));
     incoming.receipts = sortRecords(mergeRecords(incoming.receipts, state.receipts));
+    /* 🔄 되돌려 지운 입고는 서버·이 기기 어느 쪽에 남아 있어도 목록에 다시 넣지 않는다 */
+    var goneRecs = {};
+    (incoming.deletedReceipts || []).concat((state && state.deletedReceipts) || []).forEach(function (id) {
+      var k = String(id == null ? '' : id);
+      if (k) goneRecs[k] = 1;
+    });
+    var goneList = Object.keys(goneRecs);
+    if (goneList.length) {
+      incoming.deletedReceipts = goneList.slice(-KEEP_GONE_RECEIPTS);
+      incoming.receipts = incoming.receipts.filter(function (r) { return r && !goneRecs[String(r.id)]; });
+    }
     incoming.shipRequests = (incoming.shipRequests || []).slice();
     /* 지운 요청 ID는 이 기기·서버 어느 쪽이 기억해도 살아나지 않게 한다 */
     var goneReq = {}, mergedGone = [];
@@ -7451,13 +7518,25 @@ table.tg-tbl td.na{color:#CBD5E1}
         if (mineCh) conflict.push(id);
         else adopt.push(id);
       });
+      /* 🔄 되돌려 지운 입고는 서버가 다시 보내 와도 살아나지 않게 — 지운 ID를 서버 것과 합쳐 두고
+         그 기록은 빼고 올린다(이 기기가 먼저 올려도 서버 목록에 남지 않는다) */
+      var goneRecs = {};
+      ((state.deletedReceipts || []).concat(srv.deletedReceipts || [])).forEach(function (id) {
+        var k = String(id == null ? '' : id);
+        if (k) goneRecs[k] = 1;
+      });
+      var goneList = Object.keys(goneRecs);
+      if (goneList.length) {
+        state.deletedReceipts = goneList.slice(-KEEP_GONE_RECEIPTS);
+        state.receipts = (state.receipts || []).filter(function (r) { return r && !goneRecs[String(r.id)]; });
+      }
       /* 기록(append 로그)은 양쪽 다 보존 — 중복 키만 제거 */
       ['receipts', 'shipments', 'shipRequests'].forEach(function (k) {
         var mineL = Array.isArray(state[k]) ? state[k] : [];
         var srvL = Array.isArray(srv[k]) ? srv[k] : [];
         var have = {};
         mineL.forEach(function (r) { if (r && r.id) have[r.id] = 1; });
-        var add = srvL.filter(function (r) { return r && r.id && !have[r.id]; });
+        var add = srvL.filter(function (r) { return r && r.id && !have[r.id] && !(k === 'receipts' && goneRecs[String(r.id)]); });
         if (!add.length) return;
         if (k === 'receipts') state[k] = mineL.concat(add).sort(function (x, y) { return String(y.at || '') < String(x.at || '') ? -1 : 1; });
         else state[k] = mineL.concat(add);
@@ -20241,7 +20320,7 @@ table.tg-tbl td.na{color:#CBD5E1}
       case 'undoReceipt': {
         var u = undoReceipt(state, d.id);
         if (!u.ok) { toast(u.error, true); return; }
-        rerender(); toast('입고를 되돌렸습니다');
+        rerender(); toast('입고를 되돌렸습니다 · 입고기록에서도 지웠습니다');
         return;
       }
     }
