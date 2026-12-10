@@ -427,7 +427,9 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
 .badge.sb-gray{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
 .tabbar .tab-emoji{font-size:19px;line-height:1.05}
 .sbzone .card-h h2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.sb-grid{display:grid;gap:6px}
+/* 칸 카드를 격자에 놓는다 — 줄 높이는 내용에 맞춰 자동으로 늘어나고(로트 10~20줄도 그대로),
+   카드는 자기 내용만큼만 차지한다(옆 칸이 늘어나 빈 상자가 되거나 겹치지 않게) */
+.sb-grid{display:grid;gap:6px;grid-auto-rows:auto;align-items:start}
 .sb-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sb-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* 전병 보관실 배치 — 원재료보관실(왼쪽) | 🚪 미닫이문(가운데 세로) | 출하장(오른쪽) */
@@ -448,7 +450,7 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
   font-size:11px;font-weight:800;padding:8px 0}
 .sb-doorv .sb-door-ic{font-size:15px;line-height:1}
 .sb-doorv .sb-door-tx{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.2em;line-height:1.1}
-.sbc{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;min-height:98px;
+.sbc{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;height:auto;min-height:98px;
   border-radius:11px;border:1.5px solid var(--sb-bd,#99f6e4);background:var(--sb-bg,#fff);
   padding:8px 9px;overflow:hidden;cursor:grab}
 /* 품목 색 — 냉동실 3P(주황)·이커머스(보라) 타일과 같은 방식:
@@ -460,13 +462,13 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
 .sbc.ship-out{border:2.5px solid #ef4444 !important;box-shadow:0 0 0 2px rgba(239,68,68,.22)}
 .sbc.dragging{opacity:.4;transform:scale(.96)}
 .sbc.dropok{outline:3px solid var(--accent);outline-offset:1px}
-.sbc-top{display:flex;align-items:center;gap:4px;width:100%;min-width:0}
+.sbc-top{display:flex;align-items:center;gap:4px;width:100%;min-width:0;flex-wrap:wrap;row-gap:1px}
 .sbc-id{font-size:12px;font-weight:800;color:#0f172a;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sbc-zone{margin-left:auto;font-size:8.5px;font-weight:800;color:var(--sb-ink,#0f766e);background:rgba(255,255,255,.85);border:1px solid var(--sb-bd,#99f6e4);border-radius:999px;padding:0 5px;white-space:nowrap}
 .sbc-top .ship-tag{margin-left:auto}
 .sbc-plus{font-size:17px;color:#cbd5e1;line-height:1}
 .sbc-sub{font-size:11px;color:#94a3b8;font-weight:700}
-.sbc-item{font-size:13.5px;font-weight:900;letter-spacing:-.03em;color:#0f172a;line-height:1.15}
+.sbc-item{font-size:13.5px;font-weight:900;letter-spacing:-.03em;color:#0f172a;line-height:1.15;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .sbc-item b{font-weight:900}
 .sbc-item .sep{color:#94a3b8;font-weight:800;margin:0 2px;font-size:12px}
 .sbc-lots{display:flex;flex-direction:column;gap:2px;width:100%}
@@ -477,7 +479,7 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
 .sbc-lots .sl .dt{font-size:9.5px;font-weight:800;color:#64748b;flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sbc-lots .sl i{font-style:normal;font-size:12px;font-weight:900;color:inherit;flex:0 0 auto;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sbc-lots .sl.more{font-size:10.5px;font-weight:700;color:#94a3b8}
-.sbc-sum{margin-top:auto;padding-top:3px;border-top:1px dashed rgba(15,23,42,.14);font-size:12.5px;font-weight:900;color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25}
+.sbc-sum{margin-top:auto;padding-top:3px;border-top:1px dashed rgba(15,23,42,.14);font-size:12.5px;font-weight:900;color:inherit;font-variant-numeric:tabular-nums;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25}
 /* 품목 색 점 — 흰색(모나카)·검정처럼 밝고 어두운 색도 테두리로 또렷하게 */
 .idot{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(15,23,42,.38);margin-right:4px;vertical-align:-1px;flex:0 0 auto}
 .sbc-note{font-size:9px;font-weight:700;color:#0369a1;background:#e0f2fe;border-radius:5px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -591,7 +593,7 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
 .mg-h span{margin-left:auto;font-size:9px;font-weight:800;color:#64748b;background:#f1f5f9;border-radius:999px;padding:0 5px;white-space:nowrap}
 .mg-lot{display:flex;align-items:baseline;gap:4px;font-size:10.5px;line-height:1.35;font-weight:700;color:#475569}
 .mg-lot b{font-weight:900;white-space:nowrap;flex:0 0 auto}
-.mg-lot span{color:#64748b;font-size:10px;font-variant-numeric:tabular-nums;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-lot span{color:#64748b;font-size:10px;font-variant-numeric:tabular-nums;flex:1 1 auto;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .mg-lot i{font-style:normal;margin-left:auto;font-weight:900;color:#0f172a;white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 auto}
 .mg-lot.empty{color:#94a3b8;font-weight:700}
 .mg-sum{margin-top:5px;padding-top:4px;border-top:1px dashed rgba(15,23,42,.12);font-size:12px;font-weight:900;color:#0f172a;font-variant-numeric:tabular-nums}
@@ -610,6 +612,15 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
   .sbc-lots .sl i{font-size:11.5px}
   .tabbar button{font-size:9.5px}
   .tabbar .tab-emoji{font-size:17px}
+}
+/* 아주 좁은 폰(≤380px): 품목·소비기한·수량이 한 줄에 들어가게 조금 줄인다
+   — '4구땅콩 27.5.11 3박스 2패키지'도 줄바꿈 없이, 잘림 없이 (v9.5) */
+@media(max-width:380px){
+  .sbc-lots .sl{gap:2px}
+  .sbc-lots .sl b{font-size:10px}
+  .sbc-lots .sl .dt{font-size:8.5px;letter-spacing:-.02em}
+  .sbc-lots .sl i{font-size:10.5px;letter-spacing:-.02em}
+  .sbc-sum{font-size:11.5px}
 }
 @media(max-width:640px){
   /* 좁은 화면: 원재료보관실 ↓ 미닫이문(가로 띠) ↓ 출하장 — 두 방 사이에 문이 놓인다 */
@@ -4753,11 +4764,14 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (senbeiIs4guItem(item) && kinds.every(senbeiIs4guItem)) return true;  /* 4구끼리는 함께 */
     return false;
   }
-  /** 🚚 출하장 칸 — 현장에서는 전병 종류가 달라도 한 파렛트에 혼적해 상차한다.
-      (원재료보관실·믹스보관실은 그대로 한 품목만 — v9.4 사용자 확정) */
+  /** 🚚 출하장 · 🏠 원재료실 칸 — 현장에서는 전병 종류가 달라도 한 파렛트에 혼적해 쌓아 둔다.
+      (출하장은 v9.4, 원재료실은 v9.5 사용자 확정 · 믹스보관실은 그대로 한 품목만) */
   function senbeiIsShipSlot(slot) { return !!(slot && slot.zone === 'senbei_ship'); }
-  /** 이 칸에 그 품목을 **합쳐도** 되는가 — 출하장은 품목이 달라도 되고, 나머지는 같은 품목(4구끼리)만 */
-  function senbeiMergeAccepts(slot, item) { return senbeiIsShipSlot(slot) || senbeiSlotAccepts(slot, item); }
+  function senbeiIsRawSlot(slot) { return !!(slot && slot.zone === 'senbei_raw'); }
+  /** 품목이 달라도 한 칸에 혼적할 수 있는 보관 칸 — 🚚 출하장 · 🏠 원재료실 */
+  function senbeiIsMixedZone(slot) { return senbeiIsShipSlot(slot) || senbeiIsRawSlot(slot); }
+  /** 이 칸에 그 품목을 **합쳐도** 되는가 — 출하장·원재료실은 품목이 달라도 되고, 나머지는 같은 품목(4구끼리)만 */
+  function senbeiMergeAccepts(slot, item) { return senbeiIsMixedZone(slot) || senbeiSlotAccepts(slot, item); }
   /** 이 칸의 전병을 저 칸으로 통째로 합칠 수 없는 로트 — 하나라도 안 되면 합치기 불가(자리 맞바꾸기만) */
   function senbeiMergeBlockedLots(from, to) {
     return senbeiLotsOf(from).filter(function (l) { return !senbeiMergeAccepts(to, l.item); });
@@ -4800,8 +4814,8 @@ table.tg-tbl td.na{color:#CBD5E1}
     return senbeiMixBoxItems(slot).map(function (n) { return senbeiShort(n); }).join('·');
   }
   /** 한 칸의 전병을 다른 칸으로 통째로 옮긴다 — 이미 재고가 있는 칸을 고르면 합쳐 '혼합' 칸이 된다
-   *  · 🚚 출하장 칸은 품목이 달라도 혼적한다(김 칸에 잣 혼합박스도 합침 — v9.4)
-   *  · 원재료보관실·믹스보관실은 같은 품목(4구끼리)만 합치고, 다르면 자리 맞바꾸기만 */
+   *  · 🚚 출하장 · 🏠 원재료실 칸은 품목이 달라도 혼적한다(김 칸에 잣 혼합박스도 합침 — v9.4·v9.5)
+   *  · 믹스보관실은 같은 품목(4구끼리)만 합치고, 다르면 자리 맞바꾸기만 */
   function senbeiMergeInto(s, fromId, toId) {
     if (!can('move') && !can('in')) return { ok: false, error: '이동 권한이 없습니다.', code: 'forbidden' };
     var from = s.slots[fromId], to = s.slots[toId];
@@ -4811,10 +4825,11 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (senbeiMixBoxItemMismatch(from, to)) {
       return { ok: false, code: 'mixbox_same_only', error: '혼합박스는 같은 전병끼리만 합칠 수 있습니다 — 다른 전병은 자리 맞바꾸기만 됩니다.' };
     }
-    /* 일반 전병은 품목이 다르면 한 칸에 못 쌓는다 (4구 계열끼리만 예외) — 🚚 출하장 칸만 품목이 달라도 혼적한다 */
+    /* 일반 전병은 품목이 다르면 한 칸에 못 쌓는다 (4구 계열끼리만 예외)
+       — 🚚 출하장 · 🏠 원재료실 칸만 품목이 달라도 혼적한다 (v9.4·v9.5) */
     var badKind = senbeiMergeBlockedLots(from, to)[0];
     if (badKind) {
-      return { ok: false, code: 'diff_item', error: '품목이 다른 전병은 한 칸에 쌓지 않습니다 — ' + senbeiShort(badKind.item) + '은(는) ' + slotDisplayId(to.id) + '에 넣을 수 없습니다. 빈 칸이나 같은 품목 칸, 출하장 칸을 골라 주세요.' };
+      return { ok: false, code: 'diff_item', error: '품목이 다른 전병은 한 칸에 쌓지 않습니다 — ' + senbeiShort(badKind.item) + '은(는) ' + slotDisplayId(to.id) + '에 넣을 수 없습니다. 빈 칸이나 같은 품목 칸, 출하장·원재료실 칸을 골라 주세요.' };
     }
     var lots = senbeiLotsOf(from).slice();
     if (!lots.length) return { ok: false, error: '옮길 전병이 없습니다.' };
@@ -5044,8 +5059,8 @@ table.tg-tbl td.na{color:#CBD5E1}
       boxes += b;
       if (p > 0) parts.push({ name: senbeiShort(g.item), p: p });
     });
-    var head = parts.slice(0, 2).map(function (x) { return x.name + ' ' + nf(x.p); }).join(' · ') +
-      (parts.length > 2 ? ' 외 ' + (parts.length - 2) : '');
+    /* 합친 칸은 품목마다 남은 패키지를 하나도 숨기지 않고 다 적는다(…대신 줄바꿈) — v9.5 */
+    var head = parts.map(function (x) { return x.name + ' ' + nf(x.p); }).join(' · ');
     if (!boxes) return head ? '혼합 ' + head + SENBEI_UNIT : '0박스';
     return nf(boxes) + '박스' + (head ? ' + ' + head + SENBEI_UNIT : '');
   }
@@ -13933,7 +13948,8 @@ table.tg-tbl td.na{color:#CBD5E1}
     var isMixBox = slot.zone === 'senbei_mixbox';
     var others = senbeiSlots(state).filter(function (s) { return s.id !== slot.id; });
     var empties = others.filter(function (s) { return slotIsEmpty(s); });
-    /* 혼합박스 보관 칸끼리는 같은 전병끼리만 · 원재료보관실 칸도 같은 품목만 — 합칠 수 없는 칸은 목록에서 뺐다 */
+    /* 혼합박스 보관 칸끼리는 같은 전병끼리만 — 그 밖에 합칠 수 없는 칸은 목록에서 뺐다
+       (🚚 출하장·🏠 원재료실 칸은 품목이 달라도 합칠 수 있어 목록에 그대로 남는다 — v9.4·v9.5) */
     var filledAll = others.filter(function (s) { return !slotIsEmpty(s); });
     var blockedFilled = filledAll.filter(function (s) {
       return isMixBox ? senbeiMixBoxItemMismatch(slot, s) : senbeiMergeBlockedLots(slot, s).length > 0;
@@ -13942,7 +13958,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     var lots = senbeiLotsOf(slot);
     var body = '<div class="note">이 칸의 전병(<b>' + senbeiSlotQtyText(slot) +
       '</b>)을 통째로 옮깁니다.<br>빈 칸은 그대로 옮기고, <b>이미 전병이 있는 칸</b>을 고르면 그 칸에 합쳐 <b>혼합</b> 칸이 됩니다 — ' +
-      '<b>출하장 칸은 품목이 달라도</b> 혼적되고, 원재료보관실·믹스보관실은 <b>같은 품목</b>끼리만 합칩니다.' +
+      '<b>출하장·원재료실 칸은 품목이 달라도</b> 혼적되고, 믹스보관실은 <b>같은 품목</b>끼리만 합칩니다.' +
       (blockedFilled.length ? '<br>합칠 수 없어 <b>목록에서 뺀 칸</b>: ' +
         esc(uniq(blockedFilled.map(function (s) { return s.zone === 'senbei_mixbox' ? senbeiSlotName(s) + ' ' + senbeiMixBoxItemText(s) : senbeiSlotName(s); })).join(', ')) + '.' : '') + '</div>';
     if (!others.length) {
@@ -13993,8 +14009,9 @@ table.tg-tbl td.na{color:#CBD5E1}
     }
     var fromNm = senbeiSlotName(from), toNm = senbeiSlotName(to);
     var mixBlocked = senbeiMixBoxItemMismatch(from, to);
-    /* 출하장은 품목이 달라도 혼적 — 나머지 칸은 품목이 다르면 합칠 수 없다(자리 맞바꾸기만) */
+    /* 출하장·원재료실은 품목이 달라도 혼적 — 믹스보관실은 품목이 다르면 합칠 수 없다(자리 맞바꾸기만) */
     var diffBlocked = !mixBlocked && senbeiMergeBlockedLots(from, to).length > 0;
+    var toZoneLabel = (senbeiZoneDef(to.zone) || {}).label || '이';
     var fromItems = uniq(senbeiLotsOf(from).map(function (l) { return String(l.item || ''); }));
     var toItems = uniq(senbeiLotsOf(to).map(function (l) { return String(l.item || ''); }));
     var diffFlavor = fromItems.some(function (n) { return toItems.indexOf(n) < 0; });
@@ -14015,28 +14032,28 @@ table.tg-tbl td.na{color:#CBD5E1}
         '<div class="warn" style="margin-top:10px;line-height:1.55">🔒 혼합박스는 같은 전병끼리만 합칠 수 있습니다.<br>' +
         '<b>' + esc(fromNm) + '</b>(' + esc(senbeiMixBoxItemText(from)) + ') 와 <b>' + esc(toNm) + '</b>(' + esc(senbeiMixBoxItemText(to)) + ') 는 품목이 달라 ' +
         '<b>1파렛트로 합칠 수 없고, 자리 맞바꾸기만</b> 됩니다.' +
-        '<div style="margin-top:5px;font-weight:600;color:#7f1d1d">출하장 · 원재료보관실 · 믹스보관실 파렛트에 올릴 때는 품목이 달라도 혼적할 수 있습니다.</div></div>';
+        '<div style="margin-top:5px;font-weight:600;color:#7f1d1d">🚚 <b>출하장·원재료실 칸</b>에 담으면 품목이 달라도 한 파렛트로 합칠 수 있습니다.</div></div>';
     } else if (diffBlocked) {
       body +=
-        '<div class="warn" style="margin-top:10px;line-height:1.55">🔒 품목이 다른 전병은 원재료보관실 칸에 같이 쌓지 않습니다.<br>' +
+        '<div class="warn" style="margin-top:10px;line-height:1.55">🔒 <b>' + esc(toZoneLabel) + '</b> 칸은 품목이 다른 전병을 한 칸에 쌓지 않습니다.<br>' +
         '<b>' + esc(fromNm) + '</b>(' + esc(fromItems.map(senbeiShort).join('·')) + ') 와 <b>' + esc(toNm) + '</b>(' + esc(toItems.map(senbeiShort).join('·')) + ') 는 품목이 달라 ' +
         '<b>1파렛트로 합칠 수 없고, 자리 맞바꾸기만</b> 됩니다.' +
-        '<div style="margin-top:5px;font-weight:600;color:#7f1d1d">🚚 <b>출하장 칸</b>으로 옮기면 품목이 달라도 한 파렛트에 혼적할 수 있습니다.</div></div>';
+        '<div style="margin-top:5px;font-weight:600;color:#7f1d1d">🚚 <b>출하장·원재료실 칸</b>으로 옮기면 품목이 달라도 한 파렛트에 혼적할 수 있습니다.</div></div>';
     } else {
       body +=
         '<div class="note" style="margin-top:10px">' +
         '· <b>여기에 합치기</b> — <b>' + esc(fromNm) + '</b>의 전병을 <b>' + esc(toNm) + '</b>로 모두 옮겨 <b>1파렛트</b>에 합칩니다. ' +
         '같은 품목·같은 소비기한은 수량을 더하고, 다르면 각각 로트로 남겨 <b>소비기한 빠른 순</b>으로 놓습니다.<br>' +
         '· <b>자리 맞바꾸기</b> — 두 칸의 전병을 서로 바꿉니다.' +
-        (senbeiIsShipSlot(to) && diffFlavor
-          ? '<br>· 🚚 <b>출하장</b>이라 품목이 달라도 한 파렛트에 혼적합니다 — ' + esc(fromItems.filter(function (n) { return toItems.indexOf(n) < 0; }).map(senbeiShort).join('·')) +
+        (senbeiIsMixedZone(to) && diffFlavor
+          ? '<br>· ' + (senbeiIsRawSlot(to) ? '🏠 <b>원재료실</b>' : '🚚 <b>출하장</b>') + '이라 품목이 달라도 한 파렛트에 혼적합니다 — ' + esc(fromItems.filter(function (n) { return toItems.indexOf(n) < 0; }).map(senbeiShort).join('·')) +
             '도 각각 로트로 남아 <b>소비기한 빠른 순</b>으로 놓입니다.'
           : '') +
         '</div>';
     }
     var foot = blocked
       ? '<button class="btn" data-act="closeSheet" style="flex:0 0 auto">취소</button>' +
-        '<button class="btn" data-act="sbMergeGo" disabled title="' + (mixBlocked ? '혼합박스는 같은 전병끼리만 합칠 수 있습니다' : '품목이 다른 전병은 원재료보관실 칸에 쌓지 않습니다 — 출하장 칸에 합치세요') + '" style="flex:1.4;font-size:13.5px">여기에 합치기 (1파렛트)</button>' +
+        '<button class="btn" data-act="sbMergeGo" disabled title="' + (mixBlocked ? '혼합박스는 같은 전병끼리만 합칠 수 있습니다' : '품목이 다른 전병은 ' + esc(toZoneLabel) + ' 칸에 쌓지 않습니다 — 출하장·원재료실 칸에 합치세요') + '" style="flex:1.4;font-size:13.5px">여기에 합치기 (1파렛트)</button>' +
         '<button class="btn btn-primary" data-act="sbMergeSwap" style="flex:1">자리 맞바꾸기</button>'
       : '<button class="btn" data-act="closeSheet" style="flex:0 0 auto">취소</button>' +
         '<button class="btn" data-act="sbMergeSwap" style="flex:1">자리 맞바꾸기</button>' +
@@ -23244,6 +23261,15 @@ table.tg-tbl td.na{color:#CBD5E1}
      ========================================================= */
   var UPDATE_SEEN_KEY = 'tgd_seen_update_ver';
   var CHANGELOG = [
+    {
+      id: 'v2026-12-10-2', date: '2026-12-10', title: '🏠 원재료실도 품목이 달라도 같이 합치기 — 김·잣·땅콩 3가지 이상도 한 칸에',
+      items: [
+        '🏠 <b>원재료실 칸도 품목이 달라도 합칩니다</b> — 김 전병이 있는 <b>원재료실-1</b>에 잣 <b>혼합박스</b>를 끌어다 놓으면 <b>여기에 합치기</b>가 됩니다(출하장과 같습니다). <b>김·잣·땅콩·옛</b>처럼 <b>3가지 이상</b>을 한 칸에 합쳐도 품목마다 로트로 남아 <b>소비기한 빠른 순</b>으로 놓입니다.',
+        '🏷️ <b>카드에 품목·소비기한·수량이 한 줄도 빠짐없이</b> — 로트가 4~5줄로 늘어도 카드가 세로로 늘어나며 <b>모든 품목·날짜·수량</b>이 잘리지 않고 다 보이고, 맨 아래 합계도 <b>“외 2”</b>처럼 줄이지 않고 <b>품목마다 남은 패키지</b>를 다 적습니다.',
+        '📦 <b>합친 칸도 그대로 다 됩니다</b> — 3가지 이상 섞인 칸도 <b>통째 이동·자리 맞바꾸기·출고·합적 출고·출고 취소·출고 요청</b>에서 품목을 잃지 않고, 박스 수 합계도 맞습니다.',
+        '🔒 <b>믹스보관실은 그대로</b> — 임시/비상 칸인 <b>믹스보관실</b>은 예전처럼 <b>같은 품목끼리만</b> 합치고, 다르면 자리 맞바꾸기만 됩니다.'
+      ]
+    },
     {
       id: 'v2026-12-10-1', date: '2026-12-10', title: '🚚 출하장은 품목이 달라도 혼적 — 잣 박스를 김 칸에 합치기',
       items: [
