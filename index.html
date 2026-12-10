@@ -15678,6 +15678,9 @@ table.tg-tbl td.na{color:#CBD5E1}
           : '3p용 로트 · 1박스 = <b>100ea</b>');
     }
     var h = '';
+    /* 품목이 섞인 칸(🚚 출하장 혼적)은 미리보기 줄에도 품목을 적는다 */
+    var mixedFlavor = uniq(slotLots(f.slot).filter(function (l) { return l && !l.ice; })
+      .map(function (l) { return String(l.item || ''); })).length > 1;
     if (!f.pieces) {
       h = '<div class="note">수량을 입력하세요. 남은 재고 ' + qtyTextOf(plan.avail || 0, f.ea, f.refLot.purpose) + '</div>';
     } else if (!plan.ok) {
@@ -15687,7 +15690,8 @@ table.tg-tbl td.na{color:#CBD5E1}
         '<span class="sm" style="font-weight:600">' + nf(plan.pieces) + qtyUnitOf(f.refLot.purpose) + (isEcom ? ' · ' + nf(casesOf(plan.pieces)) + '케이스' : '') + '</span>' +
         '<span class="sp" style="color:#64748b">출고 후 ' + (Math.round((slotBoxEq(f.slot, f.ea) - plan.pieces / f.ea) * 100) / 100) + '박스</span></div>';
       h += '<div style="margin-top:7px">' + plan.parts.map(function (p) {
-        return '<div class="kv"><span class="badge ' + (isSenbeiPurpose(p.purpose) ? 'senbei' : p.purpose) + '">' + P(p.purpose).badge + '</span>' +
+        var badgeTx = (isSenbeiPurpose(p.purpose) && mixedFlavor) ? senbeiShort(p.item) : P(p.purpose).badge;
+        return '<div class="kv"><span class="badge ' + (isSenbeiPurpose(p.purpose) ? 'senbei' : p.purpose) + '">' + esc(badgeTx) + '</span>' +
           '<span>' + (mmdd(p.date) || '날짜없음') + '</span><b>' + qtyTextOf(p.pieces, p.eaPerBox, p.purpose) + '</b> 차감</div>';
       }).join('') + '</div>';
       if (plan.parts.length > 1) h += '<div class="note" style="margin-top:6px">선입선출 순서로 ' + plan.parts.length + '개 로트에서 차감됩니다.</div>';
@@ -16793,10 +16797,14 @@ table.tg-tbl td.na{color:#CBD5E1}
         d.boxes = q.boxes; d.ea = q.ea;
         d.slotId = slot.id;
         d.pickedKeys = [slot.id];
+        /* 품목이 섞인 칸(출하장 혼적)은 로트 내역에도 품목 이름을 붙인다 — 승인 화면에서 김·잣을 구분 */
+        var mixedFlavor = uniq(ls.map(function (l) { return String(l.item || ''); })).length > 1;
         d.pickedMap['sb::' + slot.id] = {
           mapKey: 'sb::' + slot.id, key: slot.id, item: ls[0].item, slotId: slot.id, slotLabel: senbeiSlotName(slot),
           purpose: SENBEI_PURPOSE, eaPerBox: d.eaPerBox, pieces: samePieces,
-          date: ls[0].date || '', lotDetails: ls.map(function (l) { return (l.date ? sbDate(l.date) : '기한없음') + ' ' + fmtSenbei(lotPieces(l), lotEa(l)); })
+          date: ls[0].date || '', lotDetails: ls.map(function (l) {
+            return (mixedFlavor ? senbeiShort(l.item) + ' ' : '') + (l.date ? sbDate(l.date) : '기한없음') + ' ' + fmtSenbei(lotPieces(l), lotEa(l));
+          })
         };
       }
     }
