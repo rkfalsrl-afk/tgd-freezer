@@ -1877,6 +1877,25 @@ body.wfdragging{cursor:grabbing}
 @media (max-width:430px){
   .wf-fold{font-size:10px;padding:0 6px;min-height:28px}
 }
+/* ---------- 📋 재고표(요약) 탭 카드 접기 (v9.7) ----------
+   카드 머리 오른쪽 끝에 [접기 ▲ / 펼치기 ▼]. 접혀도 제목과 요약 배지(.sp)는 남는다.
+   본문은 .card-h 바깥 자식이므로 통째로 숨긴다 — 안쪽 구조를 건드리지 않는다. */
+.sum-fold{min-height:30px;padding:0 8px;font-size:11px;font-weight:900;border-radius:9px;
+  white-space:nowrap;flex:0 0 auto;margin-left:2px;background:#fff;color:#475569}
+.sum-fold:hover{border-color:#cbd5e1;background:#f8fafc;color:var(--ink)}
+.card.sumcard .card-h{flex-wrap:nowrap}
+.card.sumcard .card-h h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.sumcard .card-h .sp{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.sumfolded .card-h{border-bottom:0}
+.card.sumfolded > *:not(.card-h){display:none}
+@media (max-width:430px){
+  .sum-fold{font-size:10px;padding:0 6px;min-height:28px}
+  .card.sumcard .card-h{padding:11px 12px;gap:6px}
+}
+/* 접어 둔 카드도 인쇄에서는 내용이 빠지지 않게 그대로 찍는다 */
+@media print{
+  .card.sumfolded > *:not(.card-h){display:block !important}
+}
 
 /* 표(줄·칸)로 세운 렉 — 엑셀 표처럼 줄 머리 + 칸 머리
    칸은 절대 줄어들지 않는다(min 64px). 칸이 많아 가로로 넘칠 때만 카드 안에서 옆으로 밀어 본다. */
@@ -9493,8 +9512,8 @@ table.tg-tbl td.na{color:#CBD5E1}
   /** 동작 전 상태를 잠시 들고 있는다(관리자·로그인 상태만) */
   function histPre(act) {
     if (!histIsAdmin() || !state || locked) return null;
-    /* 되돌리기 자체는 이력에 또 쌓지 않는다(histUndo가 자기 로그를 남긴다) */
-    if (/^histUndoAsk$/.test(String(act || ''))) return null;
+    /* 되돌리기·카드 접기는 이력에 또 쌓지 않는다(접기는 재고를 바꾸지 않는다) */
+    if (/^(histUndoAsk|sumFold)$/.test(String(act || ''))) return null;
     try { return { act: String(act || ''), at: isoNow(), json: JSON.stringify(state) }; } catch (e) { return null; }
   }
   /** 동작 후 — 바뀐 칸·추가된 기록만 골라 이력에 남긴다(바뀐 게 없으면 null) */
@@ -11366,9 +11385,9 @@ table.tg-tbl td.na{color:#CBD5E1}
   }
 
   /** 품목 · 소비기한별 재고표 — 탭과 품목·관리에서 같이 씁니다 */
-  function senbeiSummaryCard(t) {
+  function senbeiSummaryCard(t, foldKey) {
     t = t || senbeiTotals(state);
-    var h = '<div class="card sec"><div class="card-h"><h2>🍘 전병 재고 요약</h2><span class="sp">총 ' + nf(t.totalPieces) + SENBEI_UNIT + '</span></div>' +
+    var h = '<div class="card sec' + sumCardClass(foldKey) + '"' + (foldKey ? ' data-sumk="' + esc(foldKey) + '"' : '') + '><div class="card-h"><h2>🍘 전병 재고 요약</h2><span class="sp">총 ' + nf(t.totalPieces) + SENBEI_UNIT + '</span>' + sumFoldBtn(foldKey) + '</div>' +
       '<div class="tblwrap"><table class="tbl"><thead><tr><th>품목</th><th>1박스</th><th>박스</th><th>패키지</th><th>총 패키지</th><th>원재료</th><th>출하장</th><th>믹스</th><th>대기</th><th>혼합박스</th><th>자리</th></tr></thead><tbody>';
     if (!t.rows.length) h += '<tr><td colspan="11" style="text-align:center;color:#94a3b8;padding:20px">전병 재고 없음</td></tr>';
     t.rows.forEach(function (r) {
@@ -11919,8 +11938,8 @@ table.tg-tbl td.na{color:#CBD5E1}
     });
     var pending = list.filter(function (r) { return r.status === 'pending' || r.status === 'confirmed'; });
     var done = list.filter(function (r) { return r.status !== 'pending' && r.status !== 'confirmed'; }).slice(0, 8);
-    var h = '<div class="card"><div class="card-h"><h2>📤 출고 요청</h2><span class="sp">' +
-      (pending.length ? '대기 ' + pending.length + '건' : '대기 없음') + '</span></div>';
+    var h = '<div class="card' + sumCardClass('req') + '" data-sumk="req"><div class="card-h"><h2>📤 출고 요청</h2><span class="sp">' +
+      (pending.length ? '대기 ' + pending.length + '건' : '대기 없음') + '</span>' + sumFoldBtn('req') + '</div>';
     if (can('request')) {
       h += '<div class="card-b" style="padding-bottom:10px"><button class="btn btn-soft btn-block" data-act="reqNew">＋ 출고 요청</button></div>';
     }
@@ -12014,8 +12033,8 @@ table.tg-tbl td.na{color:#CBD5E1}
   function usersCard() {
     var users = usersCache || [];
     var pendingN = users.filter(function (u) { return u.status === 'pending'; }).length;
-    var h = '<div class="card sec" id="usersCard"><div class="card-h"><h2>👤 사용자 권한</h2><span class="sp">' +
-      (sync.url ? (pendingN ? '승인 대기 ' + pendingN + '명' : '승인 대기 없음') : '시트 연동 필요') + '</span></div>' +
+    var h = '<div class="card sec' + sumCardClass('users') + '" id="usersCard" data-sumk="users"><div class="card-h"><h2>👤 사용자 권한</h2><span class="sp">' +
+      (sync.url ? (pendingN ? '승인 대기 ' + pendingN + '명' : '승인 대기 없음') : '시트 연동 필요') + '</span>' + sumFoldBtn('users') + '</div>' +
       '<div class="card-b"><div class="note">관리자만 승인·삭제·권한 변경을 할 수 있습니다. 사람마다 <b>입고·출고·자리이동·출고승인·출고요청·인쇄·입고기록</b>을 따로 켜고 끌 수 있고, <b>승인 전에는 그 사람 화면에 재고가 전혀 보이지 않습니다.</b><br><b>입고기록</b>은 품목·관리 탭의 <b>최근 입고</b> 목록을 볼 수 있는 권한입니다(기본은 관리자만).<br><b>' + wfIcon(13) + ' 모나카과자</b>는 따로 <b>없음 / 보기 / 수정</b> 3단계로 줍니다 — 기본은 <b>없음</b>(탭이 안 보임)이고, <b>보기</b>는 재고·렉만 볼 수 있고, <b>수정</b>은 입고·소진·이동·줄/렉 편집까지 할 수 있습니다.</div>' +
       (sync.url ? '<div style="display:flex;gap:7px;margin-top:9px"><button class="btn" data-act="usersRefresh">사용자 목록 새로고침</button></div>' : '') +
       '</div><div class="list">';
@@ -12064,6 +12083,38 @@ table.tg-tbl td.na{color:#CBD5E1}
     return h;
   }
 
+  /* =========================================================
+     📋 재고표(요약) 탭 카드 접기 — 이 기기에 접힌 카드를 기억한다 (v9.7)
+     ---------------------------------------------------------
+     · 카드 머리 오른쪽 끝에 [접기 ▲ / 펼치기 ▼]. 접혀도 제목·요약 배지(.sp)는 남는다.
+     · 상태는 이 브라우저(localStorage)에만 남는다 — 기기·사람마다 따로이고 재고 데이터와는 무관하다.
+     · 모나카과자 방 접기(ui.wfFold)와 같은 [접기 ▲ / 펼치기 ▼] 모양을 쓴다.
+     ========================================================= */
+  var SUM_FOLD_KEY = 'tgd_freezer_sum_fold_v1';
+  function sumFoldMap() {
+    var m = null;
+    try { m = JSON.parse(localStorage.getItem(SUM_FOLD_KEY) || 'null'); } catch (e) { m = null; }
+    return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+  }
+  function sumFolded(k) { return !!(k && sumFoldMap()[k]); }
+  function sumFoldSet(k, on) {
+    if (!k) return;
+    var m = sumFoldMap();
+    if (on) m[k] = 1; else delete m[k];
+    try { localStorage.setItem(SUM_FOLD_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  /** 카드 뿌리에 붙는 표시 — 접기 키가 있는 카드만 sumcard(한 줄 머리), 접혀 있으면 sumfolded */
+  function sumCardClass(k) { return k ? (' sumcard' + (sumFolded(k) ? ' sumfolded' : '')) : ''; }
+  /** 카드 머리 오른쪽 끝 버튼 — 접기 키가 없으면 아무것도 그리지 않는다(다른 탭에서 같은 카드를 쓸 때) */
+  function sumFoldBtn(k) {
+    if (!k) return '';
+    var f = sumFolded(k);
+    return '<button type="button" class="btn btn-sm sum-fold" data-act="sumFold" data-k="' + esc(k) + '"' +
+      ' aria-expanded="' + (f ? 'false' : 'true') + '"' +
+      ' title="' + (f ? '이 카드를 펼칩니다' : '이 카드를 접어 둡니다(재고는 그대로)') + '">' +
+      (f ? '펼치기 ▼' : '접기 ▲') + '</button>';
+  }
+
   function renderSum() {
     var el = document.getElementById('panel-sum');
     if (!el || !state) return;
@@ -12082,7 +12133,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (nfyIsAdmin()) h += nfyCard();
 
     /* 요약 표 */
-    h += '<div class="card sec"><div class="card-h"><h2>품목 × 용도 요약</h2><span class="sp">파렛트 기준</span></div><div class="tblwrap"><table class="tbl">' +
+    h += '<div class="card sec' + sumCardClass('item') + '" data-sumk="item"><div class="card-h"><h2>품목 × 용도 요약</h2><span class="sp">파렛트 기준</span>' + sumFoldBtn('item') + '</div><div class="tblwrap"><table class="tbl">' +
       '<thead><tr><th>용도</th><th>박스</th><th>낱개</th><th>총 ea</th><th>케이스</th><th>자리</th><th>최초</th></tr></thead><tbody>';
     var lastItem = null;
     if (!t.rows.length) h += '<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:20px">재고 없음</td></tr>';
@@ -12101,8 +12152,8 @@ table.tg-tbl td.na{color:#CBD5E1}
       (t.iceCount ? '<br>· 얼음 자리 ' + t.iceCount + '개 (수량 미기록)' : '') +
       '</div></div>';
 
-    /* 🍘 전병 재고 — 아이스크림과 분리한 표 */
-    h += senbeiSummaryCard();
+    /* 🍘 전병 재고 — 아이스크림과 분리한 표 (재고표 탭에서만 접기 단추가 붙는다) */
+    h += senbeiSummaryCard(null, 'sb');
 
     /* 사용자 권한 (관리자) */
     if (can('users')) h += usersCard();
@@ -12115,7 +12166,7 @@ table.tg-tbl td.na{color:#CBD5E1}
 
     /* 최근 입고 (입고기록 권한 있는 사람만) */
     if (state.receipts.length && can('receipts')) {
-      h += '<div class="card sec"><div class="card-h"><h2>최근 입고</h2><span class="sp">생산 입고 기록</span></div><div class="list">';
+      h += '<div class="card sec' + sumCardClass('recv') + '" data-sumk="recv"><div class="card-h"><h2>최근 입고</h2><span class="sp">생산 입고 기록</span>' + sumFoldBtn('recv') + '</div><div class="list">';
       state.receipts.slice(0, 6).forEach(function (r, i) {
         var moves = r.moves.map(function (m) {
           var mx = (r.mixedRacks || []).indexOf(m.label) >= 0 ? ' <i class="wfk-mix">혼합</i>' : '';
@@ -12132,8 +12183,8 @@ table.tg-tbl td.na{color:#CBD5E1}
 
     /* 실시간 구글 시트 연동 */
     if (role === 'admin') {
-      h += '<div class="card sec"><div class="card-h"><h2>☁️ 실시간 구글 시트 연동</h2><span class="sp">' +
-        (sync.url ? (sync.status === 'error' ? '오프라인' : '연결됨') : '설정 전') + '</span></div>' +
+      h += '<div class="card sec' + sumCardClass('sync') + '" data-sumk="sync"><div class="card-h"><h2>☁️ 실시간 구글 시트 연동</h2><span class="sp">' +
+        (sync.url ? (sync.status === 'error' ? '오프라인' : '연결됨') : '설정 전') + '</span>' + sumFoldBtn('sync') + '</div>' +
         '<div class="card-b">' +
         '<div class="syncrow"><span class="synctag ' + syncBadgeClass() + '">' + esc(syncText()) + '</span>' +
         '<span class="syncmeta">' + (sync.url
@@ -12153,12 +12204,12 @@ table.tg-tbl td.na{color:#CBD5E1}
         '<div class="note" style="margin-top:10px">주소를 넣으면 <b>모든 기기·사람이 같은 재고</b>를 봅니다. 입력할 때마다 구글 시트로 바로 보내고, 12초마다 다른 기기의 변경을 확인합니다. 인터넷이 끊겨도 이 기기에 먼저 저장했다가 연결되면 다시 보냅니다.</div>' +
         '</div></div>';
     } else {
-      h += '<div class="card sec"><div class="card-h"><h2>☁️ 구글 시트 연동</h2><span class="sp">' + esc(syncText()) + '</span></div>' +
+      h += '<div class="card sec' + sumCardClass('sync') + '" data-sumk="sync"><div class="card-h"><h2>☁️ 구글 시트 연동</h2><span class="sp">' + esc(syncText()) + '</span>' + sumFoldBtn('sync') + '</div>' +
         '<div class="card-b"><div class="note">관리자만 주소를 바꿀 수 있습니다. 재고는 승인된 모든 사람이 같은 시트를 보고, 입력은 관리자·현장 작업자가 합니다.</div></div></div>';
     }
 
     /* 작업자 · 보안 */
-    h += '<div class="card sec"><div class="card-h"><h2>내 계정 · 잠금</h2><span class="sp">' + (worker ? esc(worker) + ' 님 · ' + roleLabel() : '로그인 전') + '</span></div>' +
+    h += '<div class="card sec' + sumCardClass('acct') + '" data-sumk="acct"><div class="card-h"><h2>내 계정 · 잠금</h2><span class="sp">' + (worker ? esc(worker) + ' 님 · ' + roleLabel() : '로그인 전') + '</span>' + sumFoldBtn('acct') + '</div>' +
       '<div class="card-b"><div style="display:flex;gap:7px;flex-wrap:wrap">' +
       '<button class="btn" data-act="pinChange">비밀번호 변경</button>' +
       '<button class="btn" data-act="lock">로그아웃(잠금)</button>' +
@@ -12186,7 +12237,7 @@ table.tg-tbl td.na{color:#CBD5E1}
         ui.backupLoading = true;
         prevLoadMonths().then(function () { ui.backupLoading = false; if (ui.tab === 'sum') renderSum(); });
       }
-      h += '<div class="card sec"><div class="card-h"><h2>🗄️ 월간 백업</h2><span class="sp">이 기기 state ' + nf(localChars) + '자</span></div>' +
+      h += '<div class="card sec' + sumCardClass('backup') + '" data-sumk="backup"><div class="card-h"><h2>🗄️ 월간 백업</h2><span class="sp">이 기기 state ' + nf(localChars) + '자</span>' + sumFoldBtn('backup') + '</div>' +
         '<div class="card-b">' +
         '<div class="note">지난 달 <b>출고·생산·요청·일일 마감</b> 기록을 구글 시트 <b>백업_YYYY-MM</b> 탭으로 옮겨 서버 용량(셀 45,000자)을 가볍게 유지합니다. <b>현재 재고(냉동실·전병·모나카과자)는 그대로</b> 두고, 옮긴 기록은 <b>[과거 기록 보기]</b>에서 언제든 다시 봅니다.</div>' +
         (sync.url
@@ -12215,7 +12266,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     }
 
     /* 데이터 관리 */
-    h += '<div class="card sec"><div class="card-h"><h2>데이터</h2><span class="sp">' + (storageOk ? '이 브라우저에 자동 저장' : '저장 불가') + '</span></div>' +
+    h += '<div class="card sec' + sumCardClass('data') + '" data-sumk="data"><div class="card-h"><h2>데이터</h2><span class="sp">' + (storageOk ? '이 브라우저에 자동 저장' : '저장 불가') + '</span>' + sumFoldBtn('data') + '</div>' +
       '<div class="card-b">' +
       '<div style="display:flex;gap:7px;flex-wrap:wrap">' +
       (can('backup') ? '<button class="btn btn-primary" data-act="backup">JSON 백업 저장</button>' : '') +
@@ -20460,6 +20511,26 @@ table.tg-tbl td.na{color:#CBD5E1}
         renderSum();
         return;
       }
+      /* 📋 재고표 카드 접기/펼치기 — 이 기기에 기억. 화면을 통째로 다시 그리지 않고 그 카드만 접는다 */
+      case 'sumFold': {
+        var sk = String(d.k || '');
+        if (!sk) return;
+        var sOn = !sumFolded(sk);
+        sumFoldSet(sk, sOn);
+        var sCard = el.closest ? el.closest('.card') : null;
+        if (sCard) {
+          sCard.classList.toggle('sumfolded', sOn);
+          var sBtn = sCard.querySelector('.sum-fold');
+          if (sBtn) {
+            sBtn.setAttribute('aria-expanded', sOn ? 'false' : 'true');
+            sBtn.setAttribute('title', sOn ? '이 카드를 펼칩니다' : '이 카드를 접어 둡니다(재고는 그대로)');
+            sBtn.textContent = sOn ? '펼치기 ▼' : '접기 ▲';
+          }
+        } else if (ui.tab === 'sum') {
+          renderSum();
+        }
+        return;
+      }
       case 'histOpen': {
         if (!histIsAdmin()) return;
         openSheet({ type: 'hist' });
@@ -23155,8 +23226,8 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (!can('view')) return '';
     var dat = rptCollect(todayStr());
     var s = rptSumText(dat);
-    return '<div class="card sec" id="rptEntryCard">' +
-      '<div class="card-h"><h2>📋 일일 재고표</h2><span class="sp">본사 보고용 · 단위 박스</span></div>' +
+    return '<div class="card sec' + sumCardClass('rpt') + '" id="rptEntryCard" data-sumk="rpt">' +
+      '<div class="card-h"><h2>📋 일일 재고표</h2><span class="sp">본사 보고용 · 단위 박스</span>' + sumFoldBtn('rpt') + '</div>' +
       '<div class="card-b">' +
       '<div class="note">오늘 재고·생산·출고를 <b>12월 재고표</b>와 같은 칸으로 한 장에 정리합니다. ' +
       '<b>기타·비고</b>만 직접 적으면 되고, <b>[🖨️ 인쇄]</b>와 <b>[📥 엑셀(CSV)]</b>로 바로 보낼 수 있어요. ' +
@@ -23370,6 +23441,15 @@ table.tg-tbl td.na{color:#CBD5E1}
      ========================================================= */
   var UPDATE_SEEN_KEY = 'tgd_seen_update_ver';
   var CHANGELOG = [
+    {
+      id: 'v2026-12-10-4', date: '2026-12-10', title: '📋 재고표 탭 카드마다 접기 — 자주 보는 카드만 펼쳐 두고 나머지는 접어 둡니다',
+      items: [
+        '📋 <b>재고표 탭 카드마다 [접기 ▲]</b> — <b>일일 재고표 · 업데이트 정보 · 출고 요청 · 알림 · 품목×용도 요약 · 전병 재고 요약 · 사용자 권한 · 월 마감 리포트 · 최근 입고 · 구글 시트 연동 · 내 계정 · 월간 백업 · 데이터</b> 카드 머리 오른쪽 끝을 누르면 그 카드만 접힙니다. [펼치기 ▼]를 누르면 다시 펼쳐집니다.',
+        '🏷️ <b>접혀도 무슨 카드인지 바로</b> — 제목과 오른쪽 요약 배지(<b>본사 보고용 · 단위 박스</b> · <b>총 100,545패키지</b> · <b>대기 2건</b>처럼)가 그대로 남아, 접힌 카드만 모아 놓아도 한눈에 알아봅니다.',
+        '💾 <b>이 기기에만 기억</b> — 접어 둔 상태는 그 폰·노트북 브라우저에만 저장되어 <b>다른 탭을 가거나 앱을 다시 열어도 그대로</b>입니다. 다른 사람 화면과 재고 데이터는 그대로입니다.',
+        '🍘 <b>전병 탭의 전병 재고 요약은 그대로</b> — 접기 단추는 <b>재고표 탭에서만</b> 붙고, 전병 탭·모나카과자 탭·품목·관리 탭의 화면은 바뀌지 않습니다.'
+      ]
+    },
     {
       id: 'v2026-12-10-3', date: '2026-12-10', title: '🧺 혼합박스는 파렛트 위에 얹은 채로 — 같은 날짜라도 따로 보이게',
       items: [
@@ -23916,8 +23996,8 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (!histIsAdmin()) return '';
     var ym = ui.rptMonth || reportMonthNow();
     var d = reportMonthData(ym);
-    return '<div class="card sec" id="monthReportCard"><div class="card-h"><h2>📊 월 마감 리포트 <span class="badge gray">관리자</span></h2>' +
-      '<span class="sp">아이스크림 · 전병</span></div>' +
+    return '<div class="card sec' + sumCardClass('month') + '" id="monthReportCard" data-sumk="month"><div class="card-h"><h2>📊 월 마감 리포트 <span class="badge gray">관리자</span></h2>' +
+      '<span class="sp">아이스크림 · 전병</span>' + sumFoldBtn('month') + '</div>' +
       '<div class="card-b"><div class="grid2"><div class="field"><label>달</label>' +
       '<input id="rptMonth" type="month" value="' + esc(ym) + '" max="' + reportMonthNow() + '"></div>' +
       '<div class="field" style="align-self:end"><button class="btn btn-primary btn-block" data-act="rptMonthGo">월 마감 리포트</button></div></div>' +
@@ -24040,7 +24120,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     var h = histLoad();
     var list = h.undo.slice().reverse();
     var open = histOpen();
-    var c = '<div class="card sec" id="histCard"><div class="card-h"><h2>🧾 최근 작업 <span class="badge gray">관리자</span></h2>' +
+    var c = '<div class="card sec sumcard" id="histCard"><div class="card-h"><h2>🧾 최근 작업 <span class="badge gray">관리자</span></h2>' +
       '<span class="sp">최근 ' + HIST_UNDO_HOURS + '시간 · 되돌리기 ' + nf(list.length) + '건</span>' +
       '<button class="btn btn-sm" data-act="histFold" style="margin-left:6px;white-space:nowrap;flex:0 0 auto">' + (open ? '접기 ▲' : '펼치기 ▼') + '</button></div>';
     if (!open) return c + '</div>';
@@ -24145,8 +24225,8 @@ table.tg-tbl td.na{color:#CBD5E1}
   }
 
   function updateCard() {
-    var e = CHANGELOG[0];    return '<div class="card sec" id="updateCard">' +
-      '<div class="card-h"><h2>📢 업데이트 정보</h2><span class="sp">최신 ' + esc(e.date) + '</span></div>' +
+    var e = CHANGELOG[0];    return '<div class="card sec' + sumCardClass('upd') + '" id="updateCard" data-sumk="upd">' +
+      '<div class="card-h"><h2>📢 업데이트 정보</h2><span class="sp">최신 ' + esc(e.date) + '</span>' + sumFoldBtn('upd') + '</div>' +
       '<div class="card-b">' +
       '<div class="upd-card latest" style="border:0;padding:0;background:none">' +
       '<div class="upd-h"><span>' + esc(e.title) + '</span><i class="upd-new">최신</i></div>' +
@@ -24241,8 +24321,8 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (!nfyIsAdmin()) return '';
     var st = nfyStatus(), env = st.env, store = nfyLoad();
     var staleN = nfyStaleList().length;
-    var h = '<div class="card sec" id="nfyCard">' +
-      '<div class="card-h"><h2>🔔 알림</h2><span class="sp">관리자 전용</span></div><div class="card-b">' +
+    var h = '<div class="card sec' + sumCardClass('nfy') + '" id="nfyCard" data-sumk="nfy">' +
+      '<div class="card-h"><h2>🔔 알림</h2><span class="sp">관리자 전용</span>' + sumFoldBtn('nfy') + '</div><div class="card-b">' +
       '<div class="nfy-top"><span class="nfy-state ' + st.cls + '">' + esc(st.label) + '</span>' +
       '<span class="nfy-who">' + esc(workerName() || '관리자') + ' 님에게만</span></div>' +
       '<div class="nfy-kinds"><span>📤 출고 요청 접수</span><span>⏰ ' + NFY_STALE_HOURS + '시간 넘은 미승인 요청</span></div>';
