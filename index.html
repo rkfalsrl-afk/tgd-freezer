@@ -12716,7 +12716,13 @@ table.tg-tbl td.na{color:#CBD5E1}
         h += '<div class="li"><div class="grow"><div class="t1">' + itemDot(r.item) + esc(r.item) + ' ' + badge(r.purpose) + (r.undoneAt ? ' <span class="badge gray">되돌림</span>' : '') + '</div>' +
           '<div class="t2"><b>' + qtyTextOf(r.pieces, r.eaPerBox, r.purpose) + '</b> · ' + (isSenbeiPurpose(r.purpose) ? sbDate(r.date) : mmdd(r.date)) + (isSenbeiPurpose(r.purpose) ? ' 소비기한' : ' 생산') + ' · ' + hhmm(r.at) + (r.by ? ' · ' + esc(r.by) : '') + '</div>' +
           '<div class="t3" style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">' + moves + '</div></div>' +
-          (i === 0 && !r.undoneAt && !r.wafer && can('undoReceipt') ? '<button class="btn btn-sm" data-act="undoReceipt" data-id="' + r.id + '">되돌리기</button>' : '') +
+          (can('undoReceipt')
+            ? '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">' +
+              /* ✏️ 수정(2026-12-11 v9.17) — 아이스크림 입고는 생산일보 미반영/반영을 골라 그 자리에서 고친다 */
+              ((!r.undoneAt && recCanEdit(r)) ? '<button class="btn btn-sm" data-act="recEdit" data-id="' + r.id + '">✏️ 수정</button>' : '') +
+              ((i === 0 && !r.undoneAt && !r.wafer) ? '<button class="btn btn-sm" data-act="undoReceipt" data-id="' + r.id + '">되돌리기</button>' : '') +
+              '</div>'
+            : '') +
           '</div>';
       });
       h += '</div></div>';
@@ -25017,7 +25023,7 @@ table.tg-tbl td.na{color:#CBD5E1}
       id: 'v2026-12-11-14', date: '2026-12-11', title: '🗓️ 제조일 기준으로 통일 · ✏️ 생산 기록 수정에 [생산일보 미반영]',
       items: [
         '🗓️ <b>날짜 기준이 작업한 날(제조일)로 통일</b> — 어제 만든 것을 오늘 냉동실 앱에 입고하면서 <b>생산일(제조일)을 어제로</b> 넣으면, <b>일일 재고표 · 날짜별 입출고 · 월 마감</b>도 <b>어제</b>로 잡힙니다. 생산일보 <b>[🧊 냉동실 앱 생산량]</b>과 <b>같은 날</b>로 맞습니다(전에는 재고표는 오늘·생산일보는 어제로 서로 달랐습니다). <b>🍘 전병</b>은 적는 날짜가 소비기한이라 지금처럼 <b>입고한 날</b> 기준입니다.',
-        '✏️ <b>생산 기록 수정</b> — [입출고 기록] 탭 <b>[📅 날짜별 스토리] → 그날의 기록</b>에서 생산 줄의 <b>[✏️ 수정]</b>을 누르면 <b>제조일과 수량</b>을 그 자리에서 고칩니다. 재고·파렛트 제조일도 함께 바뀌고, 이미 출고된 몫은 줄일 수 없습니다(그때는 되돌리기 후 다시 넣기).',
+        '✏️ <b>생산 기록 수정</b> — <b>[요약·관리] 의 「최근 입고」</b>나 <b>[입출고 기록] → 그날의 기록</b>에서 생산 줄의 <b>[✏️ 수정]</b>을 누르면 <b>제조일과 수량</b>을 그 자리에서 고칩니다. 재고·파렛트 제조일도 함께 바뀌고, 이미 출고된 몫은 줄일 수 없습니다(그때는 되돌리기 후 다시 넣기).',
         '☑ <b>생산일보 미반영 — 수정할 때만 나오고 기본으로 체크</b> — 체크한 채로 저장하면 <b>그 수정은 생산일보에 넘어가지 않습니다</b>(생산일보 숫자는 지금 그대로). 생산일보에 꼭 반영해야 할 때만 <b>체크를 풀고</b> 저장하세요 — 그때는 시트 「생산기록」의 <b> 같은 줄이 고친 값으로 바뀝니다</b>.',
         '🏷️ <b>버전 표시</b> — 앱 위쪽 <b>📢 업데이트</b>에서 <b>v9.17 (2026-12-11)</b>인지 확인하실 수 있습니다. 직원분들도 앱을 껏다 켜면 새 버전으로 바뀝니다.'
       ]
