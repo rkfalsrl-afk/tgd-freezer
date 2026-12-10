@@ -1773,7 +1773,36 @@ table.rpt-tbl td.rp-c-bigo{text-align:left}
 .rpt-row.rp-zero .rp-unit{color:#9aa7b8;background:#f6f8fb;border-color:#e8edf4}
 table.rpt-tbl tr.rpt-grp td{position:static !important;background:#f4f7fb !important;border-bottom:1px solid var(--line2);padding:5px 8px}
 table.rpt-tbl tr.rpt-grp span{font-size:11px;font-weight:900;color:#334155;letter-spacing:-.01em}
-table.rpt-tbl tr.rpt-grp i{font-style:normal;font-size:10px;font-weight:700;color:#94a3b8;margin-left:7px}
+table.rpt-tbl tr.rpt-grp i{font-style:normal;font-size:10px;font-weight:700;color:#94a3b8;margin-left:0}
+/* ---------- 📋 일일 재고표 그룹 접기 (v9.8) ----------
+   그룹 머리(tr.rpt-grp)에 [접기 ▲ / 펼치기 ▼]. 접혀도 그룹 이름·요약은 남는다.
+   접기는 화면에서만 — 인쇄·엑셀(.xlsx)은 언제나 15품목 전부 나온다. */
+table.rpt-tbl tr.rpt-grp td{cursor:pointer;user-select:none}
+.rpg-in{display:flex;align-items:center;gap:7px;min-height:26px}
+.rpg-in .rpg-sum{margin-left:auto;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:10.5px;font-weight:800;color:#64748b;font-variant-numeric:tabular-nums}
+.rpg-btn{flex:0 0 auto;min-height:26px;padding:0 9px;border:1px solid #dbe4f0;border-radius:8px;background:#fff;
+  color:#475569;font-size:10.5px;font-weight:900;white-space:nowrap;line-height:1}
+.rpg-btn:hover{border-color:#cbd5e1;background:#f8fafc;color:var(--ink)}
+.rpg-btn:active{transform:scale(.97)}
+table.rpt-tbl tr.rpt-grp.is-folded td{background:#e9eff7 !important}
+table.rpt-tbl tr.rpt-row.rp-hid{display:none}
+@media(max-width:430px){
+  .rpg-in{gap:5px}
+  .rpg-btn{font-size:10px;padding:0 7px;min-height:24px}
+  .rpg-in .rpg-sum{font-size:9.5px}
+}
+/* 폰에서는 표가 가로로 길어 오른쪽 끝이 화면 밖이라, [접기] 단추와 합계를 그룹 이름 바로 옆으로 당긴다 */
+@media(max-width:560px){
+  .rpg-in span{order:1;white-space:nowrap}
+  .rpg-btn{order:2;margin-left:4px}
+  .rpg-in .rpg-sum{order:3;margin-left:0;flex:0 1 auto}
+  .rpg-in i{display:none}
+}
+/* 접어 둔 그룹도 인쇄에서는 줄이 빠지지 않게 그대로 찍는다 */
+@media print{
+  table.rpt-tbl tr.rpt-row.rp-hid{display:table-row !important}
+}
 table.rpt-tbl input.rp-in[type=number]{width:100%;max-width:58px;height:28px;min-height:28px;border:1px solid #e4eaf2;
   border-radius:7px;padding:0 5px;font-size:12.5px;font-weight:800;text-align:right;
   font-variant-numeric:tabular-nums;background:#fbfcfe;color:var(--ink)}
@@ -18260,7 +18289,15 @@ table.tg-tbl td.na{color:#CBD5E1}
       /* 📋 일일 재고표 */
       case 'rptOpen': rptOpen(''); return;
       case 'rptDay': rptStep(String(d.d || '')); return;
-      case 'rptCsv': rptCsv(); return;
+      case 'rptXlsx': rptXlsx(); return;
+      case 'rptGroupFold': {
+        var gk = String(d.g || '');
+        if (!gk) return;
+        var gOn = !rptGrpFolded(gk);
+        rptGrpFoldSet(gk, gOn);
+        rptApplyGrpFold(gk, gOn);
+        return;
+      }
       case 'rptPrint': rptPrint(); return;
 
       /* 📢 업데이트 정보 */
@@ -23144,6 +23181,58 @@ table.tg-tbl td.na{color:#CBD5E1}
   }
 
   /* ---------- 화면 표 ---------- */
+  /* 그룹 접기 (v9.8) — 이 기기에만 기억. 화면에서만 접히고 인쇄·엑셀은 늘 전부 나온다 */
+  var RPT_GRP_FOLD_KEY = 'tgd_freezer_rpt_grp_fold_v1';
+  function rptGrpFoldMap() {
+    var m = null;
+    try { m = JSON.parse(localStorage.getItem(RPT_GRP_FOLD_KEY) || 'null'); } catch (e) { m = null; }
+    return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+  }
+  function rptGrpFolded(k) { return !!(k && rptGrpFoldMap()[k]); }
+  function rptGrpFoldSet(k, on) {
+    if (!k) return;
+    var m = rptGrpFoldMap();
+    if (on) m[k] = 1; else delete m[k];
+    try { localStorage.setItem(RPT_GRP_FOLD_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  function rptGrpFoldText(f) { return f ? '펼치기 ▼' : '접기 ▲'; }
+  function rptGrpFoldTitle(f) { return f ? '이 그룹의 품목을 펼칩니다' : '이 그룹의 품목을 접어 둡니다(인쇄·엑셀은 그대로 모두 나옵니다)'; }
+  /** 그룹별 합계 — 접혀 있어도 머리에 「3개 품목 · 합계 641박스」로 남긴다 */
+  function rptGroupSums(dat) {
+    var m = {};
+    (dat.rows || []).forEach(function (r) {
+      var g = m[r.group] || (m[r.group] = { n: 0, tot: 0 });
+      g.n += 1;
+      g.tot += num(r.close);
+    });
+    return m;
+  }
+  function rptGroupSumText(dat, gk) {
+    var g = rptGroupSums(dat)[gk];
+    if (!g || !g.n) return '';
+    return g.n + '개 품목 · 합계 ' + rptNumText(rptRound1(g.tot)) + '박스';
+  }
+  /** 접기/펼치기 — 화면 줄만 숨긴다(입력 중인 값·스크롤 그대로) */
+  function rptApplyGrpFold(gk, on) {
+    if (!gk) return;
+    var root = document.getElementById('sheetWrap') || document;
+    if (!root.querySelectorAll) return;
+    var rows = root.querySelectorAll('tr.rpt-row[data-g]');
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].getAttribute('data-g') === gk) rows[i].classList.toggle('rp-hid', !!on);
+    }
+    var heads = root.querySelectorAll('tr.rpt-grp[data-g]');
+    for (var j = 0; j < heads.length; j++) {
+      if (heads[j].getAttribute('data-g') !== gk) continue;
+      heads[j].classList.toggle('is-folded', !!on);
+      var b = heads[j].querySelector('.rpg-btn');
+      if (b) {
+        b.setAttribute('aria-expanded', on ? 'false' : 'true');
+        b.setAttribute('title', rptGrpFoldTitle(!!on));
+        b.textContent = rptGrpFoldText(!!on);
+      }
+    }
+  }
   function rptTableHTML(dat, opts) {
     opts = opts || {};
     var edit = !!opts.edit;
@@ -23158,13 +23247,23 @@ table.tg-tbl td.na{color:#CBD5E1}
         var g = null;
         RPT_GROUPS.forEach(function (x) { if (x.key === r.group) g = x; });
         if (g) {
-          h += '<tr class="rpt-grp"><td colspan="8"><span>' + esc(g.label) + '</span>' +
-            (g.hint ? '<i>' + esc(g.hint) + '</i>' : '') + '</td></tr>';
+          var gf = rptGrpFolded(r.group);
+          h += '<tr class="rpt-grp' + (gf ? ' is-folded' : '') + '" data-g="' + esc(r.group) + '"' +
+            ' data-act="rptGroupFold">' +
+            '<td colspan="8"><div class="rpg-in">' +
+            '<span>' + esc(g.label) + '</span>' +
+            (g.hint ? '<i>' + esc(g.hint) + '</i>' : '') +
+            '<b class="rpg-sum">' + esc(rptGroupSumText(dat, r.group)) + '</b>' +
+            '<button type="button" class="rpg-btn" data-act="rptGroupFold" data-g="' + esc(r.group) + '"' +
+            ' aria-expanded="' + (gf ? 'false' : 'true') + '" title="' + esc(rptGrpFoldTitle(gf)) + '">' +
+            rptGrpFoldText(gf) + '</button>' +
+            '</div></td></tr>';
         }
         last = r.group;
       }
-      var cls = 'rpt-row' + (r.empty ? ' rp-zero' : '') + (r.extra ? ' rp-extra' : '');
-      h += '<tr class="' + cls + '" data-rk="' + esc(r.key) + '">' +
+      var cls = 'rpt-row' + (r.empty ? ' rp-zero' : '') + (r.extra ? ' rp-extra' : '') +
+        (rptGrpFolded(r.group) ? ' rp-hid' : '');
+      h += '<tr class="' + cls + '" data-rk="' + esc(r.key) + '" data-g="' + esc(r.group) + '">' +
         '<td class="rp-c-item"><span class="rp-item">' + esc(r.label) + '</span>' +
         (r.extra ? ' <span class="badge gray">앱</span>' : '') + '</td>' +
         '<td class="rp-c-unit"><span class="rp-unit">' + esc(r.unit) + '</span></td>' +
@@ -23221,7 +23320,7 @@ table.tg-tbl td.na{color:#CBD5E1}
       sub: '광주 공장 재고표 · ' + rptDateLabel(date) + ' · 단위 : 박스',
       body: body,
       foot: '<button class="btn" data-act="closeSheet" style="flex:0 0 auto">닫기</button>' +
-        '<button class="btn" data-act="rptCsv" style="flex:1">📥 엑셀(CSV)</button>' +
+        '<button class="btn" data-act="rptXlsx" style="flex:1">📥 엑셀(.xlsx)</button>' +
         '<button class="btn btn-primary" data-act="rptPrint" style="flex:1">🖨️ 인쇄</button>'
     };
   }
@@ -23234,7 +23333,7 @@ table.tg-tbl td.na{color:#CBD5E1}
       '<div class="card-h"><h2>📋 일일 재고표</h2><span class="sp">본사 보고용 · 단위 박스</span>' + sumFoldBtn('rpt') + '</div>' +
       '<div class="card-b">' +
       '<div class="note">오늘 재고·생산·출고를 <b>12월 재고표</b>와 같은 칸으로 한 장에 정리합니다. ' +
-      '<b>기타·비고</b>만 직접 적으면 되고, <b>[🖨️ 인쇄]</b>와 <b>[📥 엑셀(CSV)]</b>로 바로 보낼 수 있어요. ' +
+      '<b>기타·비고</b>만 직접 적으면 되고, <b>[🖨️ 인쇄]</b>와 <b>[📥 엑셀(.xlsx)]</b>로 바로 보낼 수 있어요. ' +
       '지난 날짜도 골라서 볼 수 있습니다.</div>' +
       '<div class="rpt-entry-row"><div class="rpt-entry-k"><b>' + nf(s.n) + '</b>개 품목 · 박스 합계 ' +
       rptNumText(s.tot) + '</div>' +
@@ -23420,6 +23519,228 @@ table.tg-tbl td.na{color:#CBD5E1}
     } catch (e) { toast('CSV를 만들지 못했습니다', true); }
   }
 
+  /* =========================================================
+     📥 엑셀(.xlsx) — 「12월 재고표」 원본 양식 그대로 (v9.8)
+     ---------------------------------------------------------
+     · 사용자가 올린 표준 양식(attachments 12월 재고표.xlsx)의 시트 한 장을 1:1 로 만든다.
+       병합(B1:L2 · J3:L3 · I4:L4 · I5:L5 · I6:L6~I20:L20) · 열 너비(B 22.875 · C 15.25 ·
+       D 15.875 · E·F 10.875 · G 6.25 · H 15.5 · I~L 6.375) · 행 높이(17.45/17.45/26.25/27/21) ·
+       맑은 고딕 20·18·14pt 굵게 · 가운데 정렬 · medium 테두리 · A4 가로 92% · 여백까지 같다.
+     · 시트 이름은 MM.DD, 날짜 칸은 YY.MM.DD (예: 26.12.10) — 원본과 같다.
+     · 빈칸 규칙도 원본 그대로: 생산수량·출고수량·기타는 0이면 빈칸,
+       현재공장재고(D)·광주공장 수량(H)은 0이면 0으로 적는다.
+     · 원본의 D(현재공장재고)는 앞 날짜 시트 H를 가리키는 수식이지만, 이 파일은 그 날짜
+       한 장만 담으므로 D에는 그날의 전일재고 값을 그대로 적고, H(광주공장 수량)만
+       원본과 같은 수식 `=+D+E-F-G` 로 두고 계산된 값도 함께 적어 둔다.
+     · 화면 표가 그룹별로 접혀 있어도 엑셑은 언제나 품목 전부 나온다.
+     · SheetJS·CDN 같은 바깥 라이브러리를 쓰지 않고 zip+xlsx 를 직접 만든다(오프라인에서도 된다).
+     ========================================================= */
+  /* 원본 6~20행 그대로 — 순서·품목명·단위 표기(16 케이스입 / 16케이스입 섞인 것까지) */
+  var RPT_XL_TPL = [
+    { key: 'u_p3',   label: '우유모나카',        unit: '낱개' },
+    { key: 'c_p3',   label: '초코모나카',        unit: '낱개' },
+    { key: 'ch_p3',  label: '찹쌀모나카',        unit: '낱개' },
+    { key: 'u_ec',   label: '우유모나카 5개입',  unit: '16 케이스입' },
+    { key: 'c_ec',   label: '초코모나카 5개입',  unit: '16케이스입' },
+    { key: 'ch_ec',  label: '찹쌀모나카 5개입',  unit: '16케이스입' },
+    { key: 'su_u',   label: '수출용 우유모나카', unit: '16케이스입' },
+    { key: 'su_ch',  label: '수출용 찹쌀모나카', unit: '16케이스입' },
+    { key: 'su_c',   label: '수출용 초코모나카', unit: '16케이스입' },
+    { key: 'sb_old', label: '무궁화 옛 전병',    unit: '10 케이스입' },
+    { key: 'sb_gim', label: '무궁화 김 전병',    unit: '10 케이스입' },
+    { key: 'sb_jat', label: '무궁화 잣 전병',    unit: '10 케이스입' },
+    { key: 'sb_ddc', label: '무궁화 땅콩 전병',  unit: '10 케이스입' },
+    { key: 'sb_4gu', label: '4구전병',           unit: '4 케이스입' },
+    { key: 'sb_3gu', label: '3구전병',           unit: '3 케이스입' }
+  ];
+  function rptXlSheetName(date) { return String(date || '').slice(5, 7) + '.' + String(date || '').slice(8, 10); }
+  function rptXlDateText(date) { return String(date || '').slice(2, 4) + '.' + String(date || '').slice(5, 7) + '.' + String(date || '').slice(8, 10); }
+  function rptXlNumText(v) {
+    var n = rptRound1(v);
+    if (!isFinite(n)) n = 0;
+    if (!n) return '0';
+    return (n % 1 === 0) ? String(n) : n.toFixed(1);
+  }
+  /** 엑셀에 넣을 줄 — 원본 15품목을 원래 순서로 늘 넣고, 원본에 없는 품목(2구전병 등)은
+      값이 있을 때만 맨 뒤에 덧붙인다 */
+  function rptXlRows(dat) {
+    var byKey = {}, used = {};
+    (dat.rows || []).forEach(function (r) { if (r && r.key) byKey[r.key] = r; });
+    function put(label, unit, r) {
+      r = r || {};
+      return {
+        label: label, unit: unit,
+        prev: num(r.prev), prod: num(r.prod), ship: num(r.ship), gita: num(r.gita), close: num(r.close),
+        bigo: String(r.bigo || '')
+      };
+    }
+    var out = RPT_XL_TPL.map(function (t) {
+      used[t.key] = 1;
+      return put(t.label, t.unit, byKey[t.key]);
+    });
+    (dat.rows || []).forEach(function (r) {
+      if (!r || used[r.key]) return;
+      if (!(num(r.close) || num(r.prod) || num(r.ship) || num(r.gita) || r.bigo)) return;
+      out.push(put(r.label, r.unit, r));
+    });
+    return out;
+  }
+  /** 원본 styles.xml 그대로 — 글꼴 5 · 테두리 5 · 서식 10 */
+  function rptXlStyles() {
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      + '<fonts count="5">'
+      + '<font><sz val="11"/><color rgb="FF000000"/><name val="맑은 고딕"/><family val="2"/><scheme val="minor"/></font>'
+      + '<font><b/><sz val="20"/><color rgb="FF000000"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/><scheme val="minor"/></font>'
+      + '<font><sz val="8"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/><scheme val="minor"/></font>'
+      + '<font><b/><sz val="18"/><color rgb="FF000000"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/><scheme val="minor"/></font>'
+      + '<font><b/><sz val="14"/><color rgb="FF000000"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/><scheme val="minor"/></font>'
+      + '</fonts>'
+      + '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
+      + '<borders count="5">'
+      + '<border><left/><right/><top/><bottom/><diagonal/></border>'
+      + '<border><left/><right/><top/><bottom style="medium"><color auto="1"/></bottom><diagonal/></border>'
+      + '<border><left style="medium"><color auto="1"/></left><right style="medium"><color auto="1"/></right><top style="medium"><color auto="1"/></top><bottom style="medium"><color auto="1"/></bottom><diagonal/></border>'
+      + '<border><left/><right/><top style="medium"><color auto="1"/></top><bottom style="medium"><color auto="1"/></bottom><diagonal/></border>'
+      + '<border><left/><right style="medium"><color auto="1"/></right><top style="medium"><color auto="1"/></top><bottom style="medium"><color auto="1"/></bottom><diagonal/></border>'
+      + '</borders>'
+      + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+      + '<cellXfs count="10">'
+      + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+      + '<xf numFmtId="0" fontId="4" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+      + '<xf numFmtId="0" fontId="4" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+      + '<xf numFmtId="0" fontId="0" fillId="0" borderId="3" xfId="0" applyBorder="1"/>'
+      + '<xf numFmtId="0" fontId="0" fillId="0" borderId="4" xfId="0" applyBorder="1"/>'
+      + '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'
+      + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>'
+      + '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+      + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+      + '<xf numFmtId="14" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>'
+      + '</cellXfs>'
+      + '<cellStyles count="1"><cellStyle name="표준" xfId="0" builtinId="0"/></cellStyles>'
+      + '<dxfs count="0"/>'
+      + '<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/>'
+      + '</styleSheet>';
+  }
+  function rptXlSheetXml(dat) {
+    var rows = rptXlRows(dat || {});
+    var n = rows.length;
+    var last = 5 + n;
+    function blanks(cols, row, s) {
+      return cols.map(function (c) { return '<c r="' + c + row + '" s="' + s + '"/>'; }).join('');
+    }
+    function cStr(ref, s, v) {
+      if (v === '' || v == null) return '<c r="' + ref + '" s="' + s + '"/>';
+      return '<c r="' + ref + '" s="' + s + '" t="inlineStr"><is><t xml:space="preserve">' + xEsc(v) + '</t></is></c>';
+    }
+    /* 0이면 빈칸(생산·출고·기타) — 원본과 같다 */
+    function cZero(ref, s, v) {
+      if (!num(v)) return '<c r="' + ref + '" s="' + s + '"/>';
+      return '<c r="' + ref + '" s="' + s + '"><v>' + rptXlNumText(v) + '</v></c>';
+    }
+    var x = '';
+    /* 1행 — 제목 B1 (B1:L2 병합) */
+    x += '<row r="1" spans="2:12" ht="17.45" customHeight="1"><c r="B1" s="7" t="inlineStr"><is><t>광주 공장 재고표</t></is></c>'
+      + blanks(['C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'], 1, 8) + '</row>';
+    /* 2행 — 제목 아래(병합 둘째 줄) */
+    x += '<row r="2" spans="2:12" ht="17.45" customHeight="1">' + blanks(['B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'], 2, 8) + '</row>';
+    /* 3행 — 날짜 J3 (J3:L3 병합) */
+    x += '<row r="3" spans="2:12" ht="26.25" customHeight="1">'
+      + cStr('J3', 9, rptXlDateText(dat.date)) + blanks(['K', 'L'], 3, 8) + '</row>';
+    /* 4행 — 「단위 : 박스」 I4 (I4:L4 병합) */
+    x += '<row r="4" spans="2:12" ht="27" customHeight="1" thickBot="1">'
+      + cStr('I4', 5, '단위 : 박스') + blanks(['J', 'K', 'L'], 4, 6) + '</row>';
+    /* 5행 — 머리 */
+    var HEAD = ['품목', '단위', '현재공장재고', '생산수량', '출고수량', '기타', '광주공장 수량'];
+    var hc = ['B', 'C', 'D', 'E', 'F', 'G', 'H'];
+    x += '<row r="5" spans="2:12" ht="21" customHeight="1" thickBot="1">';
+    for (var i = 0; i < hc.length; i++) x += cStr(hc[i] + '5', 1, HEAD[i]);
+    x += cStr('I5', 2, '비고') + blanks(['J', 'K'], 5, 3) + '<c r="L5" s="4"/>' + '</row>';
+    /* 6행~ — 품목 */
+    for (var k = 0; k < n; k++) {
+      var r = rows[k], rn = 6 + k;
+      x += '<row r="' + rn + '" spans="2:12" ht="21" customHeight="1" thickBot="1">'
+        + cStr('B' + rn, 1, r.label)
+        + cStr('C' + rn, 1, r.unit)
+        /* 현재공장재고 — 0도 0으로 적는다(원본과 같음) */
+        + '<c r="D' + rn + '" s="1"><v>' + rptXlNumText(r.prev) + '</v></c>'
+        + cZero('E' + rn, 1, r.prod)
+        + cZero('F' + rn, 1, r.ship)
+        + cZero('G' + rn, 1, r.gita)
+        /* 광주공장 수량 — 원본과 같은 수식 + 계산된 값 */
+        + '<c r="H' + rn + '" s="1"><f>+D' + rn + '+E' + rn + '-F' + rn + '-G' + rn + '</f><v>' + rptXlNumText(r.close) + '</v></c>'
+        + cStr('I' + rn, 2, r.bigo)
+        + blanks(['J', 'K'], rn, 3) + '<c r="L' + rn + '" s="4"/></row>';
+    }
+    var merges = ['B1:L2', 'J3:L3', 'I4:L4', 'I5:L5'];
+    for (var m = 6; m <= last; m++) merges.push('I' + m + ':L' + m);
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      + '<dimension ref="B1:L' + last + '"/>'
+      + '<sheetViews><sheetView workbookViewId="0"/></sheetViews>'
+      + '<sheetFormatPr defaultRowHeight="16.5"/>'
+      + '<cols>'
+      + '<col min="2" max="2" width="22.875" bestFit="1" customWidth="1"/>'
+      + '<col min="3" max="3" width="15.25" customWidth="1"/>'
+      + '<col min="4" max="4" width="15.875" bestFit="1" customWidth="1"/>'
+      + '<col min="5" max="6" width="10.875" bestFit="1" customWidth="1"/>'
+      + '<col min="7" max="7" width="6.25" customWidth="1"/>'
+      + '<col min="8" max="8" width="15.5" customWidth="1"/>'
+      + '<col min="9" max="12" width="6.375" customWidth="1"/>'
+      + '</cols>'
+      + '<sheetData>' + x + '</sheetData>'
+      + '<mergeCells count="' + merges.length + '">' + merges.map(function (mg) { return '<mergeCell ref="' + mg + '"/>'; }).join('') + '</mergeCells>'
+      + '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>'
+      + '<pageSetup paperSize="9" scale="92" orientation="landscape"/>'
+      + '</worksheet>';
+  }
+  /** 재고표 한 장짜리 .xlsx (Uint8Array) — dat 을 주면 그 데이터로, 없으면 그날 재고표로 */
+  function rptBuildXlsx(dat) {
+    if (!dat || !dat.rows) dat = rptCollect(rptSheetDate());
+    var name = rptXlSheetName(dat.date);
+    var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+      + '<Default Extension="xml" ContentType="application/xml"/>'
+      + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+      + '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+      + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+      + '</Types>';
+    var rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+      + '</Relationships>';
+    var wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      + '<bookViews><workbookView activeTab="0"/></bookViews>'
+      + '<sheets><sheet name="' + xEsc(name) + '" sheetId="1" r:id="rId1"/></sheets>'
+      + '<calcPr calcId="191029"/>'
+      + '</workbook>';
+    var wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+      + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+      + '</Relationships>';
+    return xZip([
+      { name: '[Content_Types].xml', data: ct },
+      { name: '_rels/.rels', data: rootRels },
+      { name: 'xl/workbook.xml', data: wb },
+      { name: 'xl/_rels/workbook.xml.rels', data: wbRels },
+      { name: 'xl/styles.xml', data: rptXlStyles() },
+      { name: 'xl/worksheets/sheet1.xml', data: rptXlSheetXml(dat) }
+    ]);
+  }
+  /** [📥 엑셀(.xlsx)] — 그날 재고표를 원본 양식 그대로 내려받는다 */
+  function rptXlsx() {
+    var date = rptSheetDate();
+    var bytes = null;
+    try { bytes = rptBuildXlsx(rptCollect(date)); } catch (e) { bytes = null; }
+    if (!bytes || !bytes.length) { toast('엑셀 파일을 만들지 못했습니다', true); return false; }
+    if (!xDownload('광주공장_재고표_' + date + '.xlsx', bytes)) { toast('엑셀 파일을 만들지 못했습니다', true); return false; }
+    toast('📥 재고표 엑셀(.xlsx)을 내려받았습니다 — ' + rptDateLabel(date));
+    return true;
+  }
+
   /** 일일 재고표 기타·비고를 서버 상태와 합치기 — 이 기기에서 적은 값이 사라지지 않게 */
   function mergeDailyReport(server, local) {
     var out = {};
@@ -23445,6 +23766,17 @@ table.tg-tbl td.na{color:#CBD5E1}
      ========================================================= */
   var UPDATE_SEEN_KEY = 'tgd_seen_update_ver';
   var CHANGELOG = [
+    {
+      id: 'v2026-12-10-5', date: '2026-12-10', title: '📥 일일 재고표를 「12월 재고표」 원본 그대로 엑셀(.xlsx)로 — 그리고 품목 그룹 접기',
+      items: [
+        '📥 <b>[📥 엑셀(.xlsx)]</b> — <b>📋 재고표 열기</b> 아래 단추가 CSV에서 <b>진짜 엑셀 파일(.xlsx)</b>로 바뀌었습니다. 사장님이 올려 주신 <b>「12월 재고표.xlsx」 양식 그대로</b> — <b>광주 공장 재고표</b> 제목(B1:L2 병합 · 맑은 고딕 20pt), <b>26.12.10</b> 날짜(J3:L3), <b>단위 : 박스</b>(I4:L4), <b>품목·단위·현재공장재고·생산수량·출고수량·기타·광주공장 수량·비고</b> 머리와 <b>15품목</b>까지 속 위치·열 너비·행 높이·테두리·글꼴·A4 가로 인쇄 설정이 똑같습니다.',
+        '🧮 <b>광주공장 수량은 수식으로</b> — 원본처럼 <b>=+D+E-F-G</b>가 들어 있어, 엑셀에서 생산·출고·기타를 고치면 그 줄의 광주공장 수량이 바로 다시 계산됩니다. <b>0인 칸은 원본과 같게</b> 생산·출고·기타는 빈칸, 현재공장재고·광주공장 수량은 0으로 적힙니다.',
+        '📰 <b>파일 이름</b> — <b>광주공장_재고표_2026-12-10.xlsx</b>로 내려받고, 시트 이름은 <b>12.10</b>입니다. 지난 날짜를 골라 두고 받으면 그 날짜로 나옵니다.',
+        '📂 <b>일일 재고표 안에서 그룹 접기</b> — <b>모나카·낱개 / 모나카·5개입 / 수출용 / 전병</b> 같은 구분대를 누르거나 <b>[접기 ▲]</b>를 누르면 그 그룹 품목만 잠시 접혀 <b>3개 품목 · 합계 641박스</b>처럼 합계만 남습니다. <b>[펼치기 ▼]</b>면 다시 나오고, 접어 둔 상태는 <b>이 폰·노트북에만</b> 기억되어 날짜를 넘겨도 그대로입니다.',
+        '🖨️ <b>인쇄·엑셀은 접어도 전부</b> — 화면에서 그룹을 접어 두었어도 <b>[🖨️ 인쇄]</b>와 <b>[📥 엑셀(.xlsx)]</b>에는 <b>15품목이 하나도 빠지지 않고</b> 전부 나옵니다.',
+        '🩹 <b>월 마감 리포트의 엑셀(CSV)도 고침</b> — 같은 단추 이름이 겹쳐 있어 <b>월 마감 리포트의 [엑셀(CSV)]</b>가 일일 재고표 CSV를 만들던 것을 바로잡아, 이제 <b>그 달 월마감_YYYY-MM.csv</b>를 만듭니다.'
+      ]
+    },
     {
       id: 'v2026-12-10-4', date: '2026-12-10', title: '📋 재고표 탭 카드마다 접기 — 자주 보는 카드만 펼쳐 두고 나머지는 접어 둡니다',
       items: [
@@ -24795,6 +25127,16 @@ table.tg-tbl td.na{color:#CBD5E1}
     report: {
       rows: RPT_ROWS, groups: RPT_GROUPS, collect: rptCollect, sheet: rptSheet,
       table: rptTableHTML, printHTML: rptPrintHTML, csv: rptBuildCsv, filename: function (d) { return '광주공장_재고표_' + d + '.csv'; },
+      /* 📥 엑셀(.xlsx) — 「12월 재고표」 원본 양식 1:1 (v9.8) */
+      xlsx: rptBuildXlsx, xlsxSheet: rptXlSheetXml, xlsxRows: rptXlRows, xlsxStyles: rptXlStyles,
+      downloadXlsx: rptXlsx, filenameXlsx: function (d) { return '광주공장_재고표_' + d + '.xlsx'; },
+      tpl: function () { return RPT_XL_TPL.slice(); },
+      /* 그룹 접기 (v9.8) — 이 기기에만 기억 */
+      grpFold: {
+        key: function () { return RPT_GRP_FOLD_KEY; }, map: rptGrpFoldMap, set: rptGrpFoldSet,
+        folded: rptGrpFolded, apply: rptApplyGrpFold, sums: rptGroupSums, sumText: rptGroupSumText,
+        reset: function () { try { localStorage.removeItem(RPT_GRP_FOLD_KEY); } catch (e) {} }
+      },
       open: rptOpen, go: rptGo, step: rptStep, print: rptPrint, downloadCsv: rptCsv,
       setValue: rptSetValue, canEdit: rptCanEdit, date: rptSheetDate, sum: rptSumText
     },
