@@ -16269,9 +16269,13 @@ table.tg-tbl td.na{color:#CBD5E1}
       var pre = (ui.sheet.mvPre && ui.sheet.mvPre.lotId === lot.id) ? ui.sheet.mvPre : null;
       var cur = pre ? { boxes: Math.max(0, Math.round(num(pre.boxes))), ea: Math.max(0, Math.round(num(pre.ea))) } : lq;
       if (pre) {
-        var preLeft = lotPieces(lot) - (cur.boxes * lotEa(lot) + cur.ea);
+        var preLeft = Math.max(0, lotPieces(lot) - (cur.boxes * lotEa(lot) + cur.ea));
         body += '<div class="note" style="margin-top:10px;background:#fff7ed;border-color:#fed7aa;color:#9a3412">✂️ <b>박스만 분리</b> — ' +
-          nf(cur.boxes) + '박스만 옮기고 <b>' + nf(Math.max(0, preLeft)) + 'ea</b>는 ' + esc(slotLabel(slot)) + ' 에 그대로 남깁니다.</div>';
+          nf(cur.boxes) + '박스만 옮기고 ' +
+          (preLeft > 0
+            ? ('<b>' + nf(preLeft) + 'ea</b>는 ' + esc(slotLabel(slot)) + ' 에 그대로 남깁니다.')
+            : '<b>낱개가 없어</b> 이 자리가 비워집니다.') +
+          '</div>';
       }
       body += '<div class="grid2" style="margin-top:10px">' +
         '<div class="field"><label>박스</label><input id="mvBox" type="number" inputmode="numeric" min="0" step="1" value="' + qtyVal(cur.boxes) + '"></div>' +
