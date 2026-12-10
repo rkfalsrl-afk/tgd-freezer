@@ -366,6 +366,16 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
 .lp-top b{font-size:13px;font-weight:800;color:var(--ink)}
 .lp-qty{font-size:12.5px;font-weight:800;color:#0f172a}
 .lp-slot{font-size:10.5px;color:var(--mut)}
+/* 🍘 출고 요청 — 본 파렛트 + 위에 올린 혼합박스 카드 (v9.11) */
+.sbreq-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:start}
+.sbreq-pick{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sbreq-pick.wide{grid-column:1/-1}
+.sbreq-picks .lotpick{width:100%;gap:3px}
+.lp-mix{font-size:11.5px;font-weight:800;color:#6d28d9;line-height:1.35;word-break:keep-all;white-space:normal}
+.lp-other{font-size:10.5px;font-weight:600;color:#94a3b8;line-height:1.35;white-space:normal}
+.sbreq-mix{width:100%;justify-content:center;font-size:11.5px;font-weight:800;padding:0 6px;color:#6d28d9;border-color:#ddd6fe;background:#f5f3ff}
+.sbreq-mix.on{color:#475569;border-color:var(--line);background:#fff}
+.lbl-sub{font-size:10.5px;font-weight:600;color:var(--mut);margin-left:4px}
 .doorcell{border-radius:11px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#e0f2fe;border:2px dashed #0284c7;color:#0369a1;text-align:center;padding:6px}
 .doorcell b{font-size:12px;font-weight:900}
 .doorcell span{font-size:9.5px;font-weight:700;color:#0284c7}
@@ -2672,7 +2682,7 @@ table.tg-tbl td.na{color:#CBD5E1}
 
 <script id="initData" type="application/json">{"sheet":"11.27","source":"냉동실 재고용(11월).xlsx › 11.27","palletBoxes":54,"layout":{"lines":["1번라인","2번라인","3번라인","4번라인","5번라인","6번라인","7번라인"],"rows":[1,7,13,19,26,32,38],"bands":[{"key":"main","label":"안쪽","rows":[1,7,13,19,26,32]},{"key":"front","label":"문 옆 (안쪽)","rows":[38]}],"door":{"label":"문 · 출입구","position":"bottom"}},"slots":[{"id":"1번라인-1","zone":"pallet","line":"1번라인","row":1,"seq":1,"band":"main","ref":"B1","purpose":"ecom","purposeLabel":"이커머스","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":54,"ea":0,"purpose":"ecom","eaPerBox":80}]},{"id":"2번라인-1","zone":"pallet","line":"2번라인","row":1,"seq":1,"band":"main","ref":"E1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-1","zone":"pallet","line":"3번라인","row":1,"seq":1,"band":"main","ref":"H1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-1","zone":"pallet","line":"4번라인","row":1,"seq":1,"band":"main","ref":"K1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-1","zone":"pallet","line":"5번라인","row":1,"seq":1,"band":"main","ref":"N1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":16,"ea":27,"purpose":"p3","eaPerBox":100},{"date":"2026-11-27","item":"태극당모나카","boxes":37,"ea":73,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-1","zone":"pallet","line":"6번라인","row":1,"seq":1,"band":"main","ref":"Q1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":0,"ea":25,"purpose":"p3","eaPerBox":100},{"date":"2026-11-26","item":"태극당모나카","boxes":53,"ea":75,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-1","zone":"pallet","line":"7번라인","row":1,"seq":1,"band":"main","ref":"T1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-2","zone":"pallet","line":"1번라인","row":7,"seq":2,"band":"main","ref":"B7","purpose":"ecom","purposeLabel":"이커머스","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"ecom","eaPerBox":80}]},{"id":"2번라인-2","zone":"pallet","line":"2번라인","row":7,"seq":2,"band":"main","ref":"E7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-2","zone":"pallet","line":"3번라인","row":7,"seq":2,"band":"main","ref":"H7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-2","zone":"pallet","line":"4번라인","row":7,"seq":2,"band":"main","ref":"K7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-2","zone":"pallet","line":"5번라인","row":7,"seq":2,"band":"main","ref":"N7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-2","zone":"pallet","line":"6번라인","row":7,"seq":2,"band":"main","ref":"Q7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-2","zone":"pallet","line":"7번라인","row":7,"seq":2,"band":"main","ref":"T7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-3","zone":"pallet","line":"1번라인","row":13,"seq":3,"band":"main","ref":"B13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-3","zone":"pallet","line":"2번라인","row":13,"seq":3,"band":"main","ref":"E13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-3","zone":"pallet","line":"3번라인","row":13,"seq":3,"band":"main","ref":"H13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-3","zone":"pallet","line":"4번라인","row":13,"seq":3,"band":"main","ref":"K13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-3","zone":"pallet","line":"5번라인","row":13,"seq":3,"band":"main","ref":"N13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-3","zone":"pallet","line":"6번라인","row":13,"seq":3,"band":"main","ref":"Q13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-11","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-3","zone":"pallet","line":"7번라인","row":13,"seq":3,"band":"main","ref":"T13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-11","item":"태극당모나카","boxes":32,"ea":0,"purpose":"p3","eaPerBox":100},{"date":"2026-11-12","item":"태극당모나카","boxes":15,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-4","zone":"pallet","line":"1번라인","row":19,"seq":4,"band":"main","ref":"B19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-4","zone":"pallet","line":"2번라인","row":19,"seq":4,"band":"main","ref":"E19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-4","zone":"pallet","line":"3번라인","row":19,"seq":4,"band":"main","ref":"H19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-4","zone":"pallet","line":"4번라인","row":19,"seq":4,"band":"main","ref":"K19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-4","zone":"pallet","line":"5번라인","row":19,"seq":4,"band":"main","ref":"N19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-4","zone":"pallet","line":"6번라인","row":19,"seq":4,"band":"main","ref":"Q19","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-10-28","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-4","zone":"pallet","line":"7번라인","row":19,"seq":4,"band":"main","ref":"T19","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-10-28","item":"태극당모나카","boxes":17,"ea":0,"purpose":"p3","eaPerBox":100},{"date":"2026-11-11","item":"태극당모나카","boxes":37,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-5","zone":"pallet","line":"1번라인","row":26,"seq":5,"band":"main","ref":"B26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-5","zone":"pallet","line":"2번라인","row":26,"seq":5,"band":"main","ref":"E26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-5","zone":"pallet","line":"3번라인","row":26,"seq":5,"band":"main","ref":"H26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-5","zone":"pallet","line":"4번라인","row":26,"seq":5,"band":"main","ref":"K26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-5","zone":"pallet","line":"5번라인","row":26,"seq":5,"band":"main","ref":"N26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-5","zone":"pallet","line":"6번라인","row":26,"seq":5,"band":"main","ref":"Q26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"7번라인-5","zone":"pallet","line":"7번라인","row":26,"seq":5,"band":"main","ref":"T26","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-05","item":"초코모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-6","zone":"pallet","line":"1번라인","row":32,"seq":6,"band":"main","ref":"B32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-6","zone":"pallet","line":"2번라인","row":32,"seq":6,"band":"main","ref":"E32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-6","zone":"pallet","line":"3번라인","row":32,"seq":6,"band":"main","ref":"H32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-6","zone":"pallet","line":"4번라인","row":32,"seq":6,"band":"main","ref":"K32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-6","zone":"pallet","line":"5번라인","row":32,"seq":6,"band":"main","ref":"N32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-6","zone":"pallet","line":"6번라인","row":32,"seq":6,"band":"main","ref":"Q32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"7번라인-6","zone":"pallet","line":"7번라인","row":32,"seq":6,"band":"main","ref":"T32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-7","zone":"pallet","line":"2번라인","row":38,"seq":7,"band":"front","ref":"E38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":19,"ea":71,"purpose":"p3","eaPerBox":100}]},{"id":"3번라인-7","zone":"pallet","line":"3번라인","row":38,"seq":7,"band":"front","ref":"H38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-05","item":"초코모나카","boxes":13,"ea":32,"purpose":"p3","eaPerBox":100}]},{"id":"4번라인-7","zone":"pallet","line":"4번라인","row":38,"seq":7,"band":"front","ref":"K38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-25","item":"찹쌀모나카","boxes":0,"ea":50,"purpose":"p3","eaPerBox":100}]},{"id":"5번라인-7","zone":"pallet","line":"5번라인","row":38,"seq":7,"band":"front","ref":"N38","purpose":null,"purposeLabel":null,"lots":[{"item":"얼음","purpose":"ice","ice":true}]},{"id":"6번라인-7","zone":"pallet","line":"6번라인","row":38,"seq":7,"band":"front","ref":"Q38","purpose":null,"purposeLabel":null,"lots":[{"item":"얼음","purpose":"ice","ice":true}]},{"id":"선반","zone":"shelf","name":"선반","line":"X","row":39,"band":"shelf","ref":"X39","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2층선반","zone":"shelf","name":"2층선반","line":"AA","row":39,"band":"shelf","ref":"AA39","purpose":null,"purposeLabel":null,"lots":[]}],"side":[]}</script>
 <script>
-/* 냉동실 재고·출고 관리 미니앱 — 단일 파일용 인라인 JS (외부 CDN 없음) · v9.10 (2026-12-10) */
+/* 냉동실 재고·출고 관리 미니앱 — 단일 파일용 인라인 JS (외부 CDN 없음) · v9.11 (2026-12-10) */
 (function (global) {
   'use strict';
 
@@ -17126,23 +17136,134 @@ table.tg-tbl td.na{color:#CBD5E1}
   }
 
   /* ---------- 🍘 전병 출고 요청 ---------- */
-  function senbeiReqCandidates(item) {
-    var list = [];
-    senbeiSlots(state).forEach(function (s) {
-      var ls = slotLots(s).filter(function (l) {
-        return l && !l.ice && lotPieces(l) > 0 && (!item || l.item === item);
-      }).sort(cmpLot);
-      if (!ls.length) return;
-      var dates = uniq(ls.map(function (l) { return l.date ? sbDate(l.date) : '기한없음'; }));
-      list.push({
-        key: s.id, slotId: s.id, label: senbeiSlotName(s), item: item || ls[0].item, purpose: SENBEI_PURPOSE, eaPerBox: lotEa(ls[0]),
-        pieces: ls.reduce(function (a, l) { return a + lotPieces(l); }, 0),
-        date: ls[0].date || '', dateLabel: dates.join(' + '), isMixed: dates.length > 1,
-        lotDetails: ls.map(function (l) { return (l.date ? sbDate(l.date) : '기한없음') + ' ' + fmtSenbei(lotPieces(l), lotEa(l)); }),
-        firstDate: ls[0].date || '9999', zone: s.zone, note: s.note || ''
+  /* v9.11 — 출고 요청에는 실제로 나갈 수 있는 박스만 담는다.
+     · 포장 대기(senbei_wait) 자투리와 4구 상짝·하짝은 요청 화면에 아예 나오지 않는다(접힌 영역에도 없음).
+     · 재고 현황(senbeiTotals)은 전체 재고라 그대로 두고, 여기서만 거른다. */
+  function senbeiReqHiddenItem(item) {
+    var s = String(item || '').replace(/\s+/g, '');
+    return s.indexOf('상짝') >= 0 || s.indexOf('하짝') >= 0;
+  }
+  /** 출고 요청에 담을 수 있는 로트 — 4구 상짝·하짝은 뺀다 */
+  function senbeiReqLotsOf(slot) {
+    return senbeiLotsOf(slot).filter(function (l) { return l && !senbeiReqHiddenItem(l.item); });
+  }
+  /** 출고 요청 후보 자리 — 포장 대기와, 담을 로트가 하나도 없는 자리는 뺀다 */
+  function senbeiReqSlots(st) {
+    return senbeiSlots(st || state).filter(function (s) {
+      return s && s.zone !== 'senbei_wait' && senbeiReqLotsOf(s).length > 0;
+    });
+  }
+  /** 2. 전병 품목 칩 — 포장 대기 자투리·4구 상짝/하짝을 뺀 '박스로 나갈 수 있는 수량'만 */
+  function senbeiReqItemRows(st) {
+    var map = {}, order = [];
+    senbeiReqSlots(st).forEach(function (slot) {
+      senbeiReqLotsOf(slot).forEach(function (l) {
+        var ea = lotEa(l) || senbeiEaPerBox(l.item);
+        var k = String(l.item) + '|' + ea;
+        if (!map[k]) { map[k] = { item: l.item, eaPerBox: ea, pieces: 0, lots: 0, slotSet: {}, byZone: {} }; order.push(k); }
+        var pc = lotPieces(l);
+        map[k].pieces += pc;
+        map[k].lots += 1;
+        map[k].slotSet[slot.id] = 1;
+        map[k].byZone[slot.zone] = (map[k].byZone[slot.zone] || 0) + pc;
       });
     });
-    var zorder = senbeiZoneOrder(state);
+    var rows = order.map(function (k) { return map[k]; });
+    rows.sort(function (a, b) {
+      var ia = senbeiItems().indexOf(a.item), ib = senbeiItems().indexOf(b.item);
+      if (ia !== ib) return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+      return a.item < b.item ? -1 : (a.item > b.item ? 1 : 0);
+    });
+    return rows;
+  }
+  /** 카드에 쓸 두 층 — 위(혼합박스에서 파렛트로 올려 둔 로트) · 아래(본 파렛트) */
+  function senbeiReqLayers(slot) {
+    var ls = senbeiReqLotsOf(slot);
+    if (slot && slot.zone === 'senbei_mixbox') return { top: [], base: senbeiSortForDisplay(ls) };
+    return {
+      top: senbeiSortForDisplay(ls.filter(senbeiIsTopLot)),
+      base: senbeiSortForDisplay(ls.filter(function (l) { return !senbeiIsTopLot(l); }))
+    };
+  }
+  /** 로트 묶음을 품목별 한 줄로 — '김 16박스 · 잣 1박스' (+ 소비기한 범위) */
+  function senbeiReqSumLines(lots) {
+    var map = {}, order = [];
+    (lots || []).forEach(function (l) {
+      var ea = lotEa(l) || senbeiEaPerBox(l.item);
+      var k = String(l.item) + '|' + ea;
+      if (!map[k]) { map[k] = { item: l.item, eaPerBox: ea, pieces: 0, dates: [] }; order.push(k); }
+      map[k].pieces += lotPieces(l);
+      if (l.date && map[k].dates.indexOf(l.date) < 0) map[k].dates.push(l.date);
+    });
+    return order.map(function (k) {
+      var g = map[k];
+      g.dates.sort();
+      g.text = senbeiShort(g.item) + ' ' + fmtSenbei(g.pieces, g.eaPerBox);
+      g.dateText = senbeiReqDateRange(g.dates);
+      return g;
+    });
+  }
+  function senbeiReqDateRange(dates) {
+    if (!dates || !dates.length) return '기한없음';
+    var a = sbDateShort(dates[0]), b = sbDateShort(dates[dates.length - 1]);
+    if (!a) return '기한없음';
+    return a === b ? a : a + ' ~ ' + b;
+  }
+  function senbeiReqLinesText(lines) {
+    return (lines || []).map(function (g) { return g.text; }).join(' · ');
+  }
+  /** 그 로트들의 소비기한 범위 (가장 빠른 ~ 가장 늦은) */
+  function senbeiReqRangeOf(lots) {
+    var ds = uniq((lots || []).map(function (l) { return l.date || ''; }).filter(Boolean)).sort();
+    return senbeiReqDateRange(ds);
+  }
+
+  function senbeiReqCandidates(item, st) {
+    var list = [];
+    senbeiReqSlots(st).forEach(function (s) {
+      var ls = senbeiReqLotsOf(s);
+      var hit = item ? ls.filter(function (l) { return l.item === item; }) : ls;
+      if (!hit.length) return;
+      var lay = senbeiReqLayers(s);
+      var baseHit = item ? lay.base.filter(function (l) { return l.item === item; }) : lay.base.slice();
+      var topAll = lay.top.slice();
+      var topHit = item ? topAll.filter(function (l) { return l.item === item; }) : topAll.slice();
+      /* 카드를 누르면 담기는 것 = 본 파렛트의 그 품목 (본 파렛트에 없으면 위층의 그 품목) */
+      var tapLots = baseHit.length ? baseHit : (topHit.length ? topHit : hit);
+      var otherBase = lay.base.filter(function (l) { return baseHit.indexOf(l) < 0; });
+      var baseLines = senbeiReqSumLines(baseHit);
+      var otherLines = senbeiReqSumLines(otherBase);
+      var topLines = senbeiReqSumLines(topAll);
+      var hitEa = lotEa(hit[0]) || senbeiEaPerBox(hit[0].item);
+      var hitPieces = hit.reduce(function (a, l) { return a + lotPieces(l); }, 0);
+      list.push({
+        key: s.id, slotId: s.id, label: senbeiSlotName(s), zone: s.zone, note: s.note || '',
+        item: hit[0].item, purpose: SENBEI_PURPOSE, eaPerBox: hitEa, pieces: hitPieces,
+        date: hit[0].date || '',
+        dateLabel: senbeiReqSumLines(hit).map(function (g) { return g.text; }).join(' · '),
+        isMixed: uniq(hit.map(function (l) { return l.date || ''; })).length > 1,
+        lotDetails: hit.map(function (l) {
+          return (uniq(hit.map(function (x) { return x.item; })).length > 1 ? senbeiShort(l.item) + ' ' : '') +
+            (l.date ? sbDate(l.date) : '기한없음') + ' ' + fmtSenbei(lotPieces(l), lotEa(l) || senbeiEaPerBox(l.item));
+        }),
+        firstDate: hit[0].date || '9999',
+        /* v9.11 — 본 파렛트 / 위에 올린 혼합박스 / 한 번에 담기용 로트 */
+        tapLots: tapLots,
+        baseLines: baseLines,
+        baseText: senbeiReqLinesText(baseLines),
+        baseDate: baseHit.length ? senbeiReqRangeOf(baseHit) : '',
+        otherBaseText: senbeiReqLinesText(otherLines),
+        topLots: topAll,
+        topKeys: topAll.map(function (l) { return l.id; }),
+        topLines: topLines,
+        topText: senbeiReqLinesText(topLines),
+        topDate: topAll.length ? senbeiReqRangeOf(topAll) : '',
+        hasTop: topAll.length > 0,
+        boxText: senbeiReqLinesText(senbeiReqSumLines(hit)),
+        boxDate: senbeiReqRangeOf(hit)
+      });
+    });
+    var zorder = senbeiZoneOrder(st || state);
     list.sort(function (a, b) {
       var za = zorder.indexOf(a.zone), zb = zorder.indexOf(b.zone);
       if (za !== zb) return (za < 0 ? 99 : za) - (zb < 0 ? 99 : zb);
@@ -17151,38 +17272,62 @@ table.tg-tbl td.na{color:#CBD5E1}
     return list;
   }
 
+  /** 이 초안에서 그 자리에 담긴 로트들 */
+  function sbReqPickedOf(d, slotId) {
+    var m = (d && d.pickedMap) || {}, pre = 'sb::' + slotId + '::';
+    return Object.keys(m).map(function (k) { return m[k]; }).filter(function (x) {
+      return x && x.mapKey && x.mapKey.indexOf(pre) === 0;
+    });
+  }
+  /** 담기 — 로트마다 한 칸(pickedMap) 으로 넣는다 (품목이 섞여도 한 요청으로 함께 나간다) */
+  function sbReqAddLots(d, cand, lots) {
+    if (!d || !cand) return 0;
+    d.pickedMap = d.pickedMap || {};
+    var n = 0;
+    (lots || []).forEach(function (l) {
+      var mk = 'sb::' + cand.slotId + '::' + l.id;
+      if (d.pickedMap[mk]) return;
+      var ea = lotEa(l) || senbeiEaPerBox(l.item);
+      d.pickedMap[mk] = {
+        mapKey: mk, key: cand.slotId, lotId: l.id, item: l.item,
+        slotId: cand.slotId, slotLabel: cand.label, purpose: SENBEI_PURPOSE,
+        eaPerBox: ea, pieces: lotPieces(l), top: !!l.top, date: l.date || '',
+        lotDetails: [(l.date ? sbDate(l.date) : '기한없음') + ' ' + fmtSenbei(lotPieces(l), ea)]
+      };
+      n++;
+    });
+    d.pickedKeys = Object.keys(d.pickedMap);
+    return n;
+  }
+
   function openSenbeiRequestSheet(slot) {
     var savedDest = ui.reqDest || '삼성물류';
     var isPreset = REQ_DEST_LIST.indexOf(savedDest) >= 0;
     var d = {
       kind: 'senbei', item: '', purpose: SENBEI_PURPOSE, eaPerBox: 10, slotId: '',
-      pickedKeys: [], pickedMap: {}, boxes: 0, ea: 0, showFront: false,
+      pickedKeys: [], pickedMap: {}, boxes: 0, ea: 0, showFront: false, showMix: false, fromHidden: false,
       destType: isPreset ? savedDest : '기타', destCustom: isPreset ? '' : savedDest,
       dest: savedDest, memo: ''
     };
     if (slot && !slotIsEmpty(slot)) {
-      var ls = senbeiLotsOf(slot);
+      var ls = senbeiReqLotsOf(slot);
+      /* 포장 대기·4구 상짝/하짝 자리에서 열었으면 담을 것이 없다 — 이유를 알려 준다 */
+      if (slot.zone === 'senbei_wait' || !ls.length) d.fromHidden = true;
       if (ls.length) {
-        d.item = ls[0].item;
-        d.eaPerBox = lotEa(ls[0]);
-        /* 품목이 섞인 칸(출하장 혼적) — 한 요청에는 한 품목만 담으므로 첫 로트 품목 몫으로 채운다 */
-        var samePieces = ls.filter(function (l) { return l.item === ls[0].item && l.purpose === ls[0].purpose; })
-          .reduce(function (a, l) { return a + lotPieces(l); }, 0);
-        var q = piecesToBoxEa(samePieces, d.eaPerBox);
-        d.boxes = q.boxes; d.ea = q.ea;
-        d.slotId = slot.id;
-        d.pickedKeys = [slot.id];
-        /* 품목이 섞인 칸(출하장 혼적)은 로트 내역에도 품목 이름을 붙인다 — 승인 화면에서 김·잣을 구분 */
-        var mixedFlavor = uniq(ls.map(function (l) { return String(l.item || ''); })).length > 1;
-        d.pickedMap['sb::' + slot.id] = {
-          mapKey: 'sb::' + slot.id, key: slot.id, item: ls[0].item, slotId: slot.id, slotLabel: senbeiSlotName(slot),
-          purpose: SENBEI_PURPOSE, eaPerBox: d.eaPerBox, pieces: samePieces,
-          date: ls[0].date || '', lotDetails: ls.map(function (l) {
-            return (mixedFlavor ? senbeiShort(l.item) + ' ' : '') + (l.date ? sbDate(l.date) : '기한없음') + ' ' + fmtSenbei(lotPieces(l), lotEa(l));
-          })
-        };
+        /* 이 자리의 '본 파렛트' 품목부터 — 위에 얹힌 혼합박스 품목이 먼저 잡히지 않게 */
+        var firstL = (senbeiReqLayers(slot).base[0] || ls[0]);
+        d.item = firstL.item;
+        d.eaPerBox = lotEa(firstL) || senbeiEaPerBox(firstL.item);
+        var cand = senbeiReqCandidates(d.item).filter(function (x) { return x.key === slot.id; })[0];
+        if (cand) {
+          sbReqAddLots(d, cand, cand.tapLots);
+          d.showMix = sbReqPickedOf(d, slot.id).some(function (x) {
+            return cand.topKeys.indexOf(x.lotId) >= 0;
+          });
+        }
       }
     }
+    applyReqPickedLots(d);
     openSheet({ type: 'req', draft: d });
   }
 
@@ -17194,28 +17339,82 @@ table.tg-tbl td.na{color:#CBD5E1}
       '</div>';
   }
 
+  /** 3. 출고 자리 카드 — 본 파렛트와 위에 올린 혼합박스를 한눈에, 필요하면 한 번에 담는다 */
+  function renderSenbeiReqCards(list, d) {
+    if (!list.length) return '';
+    return '<div class="sbreq-picks">' + list.map(function (c) {
+      var mine = sbReqPickedOf(d, c.slotId);
+      var on = mine.length > 0;
+      var topPicked = c.topKeys.length > 0 && c.topKeys.every(function (id) {
+        return !!((d.pickedMap || {})['sb::' + c.slotId + '::' + id]);
+      });
+      var inBox = c.zone === 'senbei_mixbox';
+      var h = '<div class="sbreq-pick' + (c.hasTop ? ' wide' : '') + '">';
+      h += '<button class="lotpick' + (on ? ' on' : '') + '" data-act="sbReqPick" data-k="' + esc(c.key) + '">' +
+        '<span class="lp-top"><b>' + esc(c.label) + '</b><span class="badge senbei">전병</span></span>';
+      if (inBox) {
+        /* 혼합박스 한 칸 — 박스 안 구성을 한 줄로 */
+        h += '<span class="lp-qty">' + esc(c.boxText) + '</span>' +
+          '<span class="lp-slot">' + esc(c.boxDate) + ' · 혼합</span>';
+      } else {
+        if (c.baseText) {
+          h += '<span class="lp-qty">본 ' + esc(c.baseText) + '</span>' +
+            '<span class="lp-slot">' + esc(c.baseDate) + '</span>';
+        } else {
+          h += '<span class="lp-slot">본 파렛트에는 ' + esc(senbeiShort(c.item)) + ' 없음</span>';
+        }
+        if (c.otherBaseText) h += '<span class="lp-other">그 밖에 ' + esc(c.otherBaseText) + '</span>';
+        if (c.hasTop) {
+          h += '<span class="lp-mix">＋ 위에 올린 혼합 ' + esc(c.topText) + '</span>' +
+            '<span class="lp-slot">' + esc(c.topDate) + '</span>';
+        }
+      }
+      h += '</button>';
+      if (!inBox && c.hasTop) {
+        h += '<button class="btn btn-sm sbreq-mix' + (topPicked ? ' on' : '') + '" data-act="sbReqPickMix" data-k="' + esc(c.key) + '">' +
+          (topPicked ? '− 위에 올린 혼합박스 빼기' : '＋ 위에 올린 혼합박스까지 함께 담기') + '</button>';
+      }
+      h += '</div>';
+      return h;
+    }).join('') + '</div>';
+  }
+
   function sheetRequestFormSenbei(d) {
-    var tot = senbeiTotals(state);
-    var items = tot.rows;
+    var items = senbeiReqItemRows();
     var cands = d.item ? senbeiReqCandidates(d.item) : [];
+    var pickedLots = pickedMapList(d).filter(function (x) { return x && x.mapKey && x.mapKey.indexOf('sb::') === 0; });
     var pickedSet = {};
-    var pickedLots = pickedMapList(d);
-    pickedLots.forEach(function (x) { if (x.item === d.item) pickedSet[x.key] = true; });
+    pickedLots.forEach(function (x) { pickedSet[x.slotId] = true; });
     var itemChips = items.length
       ? items.map(function (it) {
           var on = d.item === it.item;
           return '<button data-act="sbReqItem" data-v="' + esc(it.item) + '" class="' + (on ? 'on' : '') + '">' +
             esc(senbeiShort(it.item)) + ' <small>' + fmtSenbei(it.pieces, it.eaPerBox) + '</small></button>';
         }).join('')
-      : '<div class="note">현재 전병 재고가 없습니다.</div>';
+      : '<div class="note">출고할 수 있는 전병 재고가 없습니다.</div>';
     var picks = '';
     if (!d.item) picks = '<div class="note">위에서 <b>품목</b>을 먼저 누르세요.</div>';
-    else if (!cands.length) picks = '<div class="note">선택한 품목의 전병 자리가 없습니다.</div>';
+    else if (!cands.length) picks = '<div class="note">선택한 품목의 출고할 자리가 없습니다.</div>';
     else {
-      picks = renderReqPalletCards(cands, pickedSet, 'sbReqPick');
+      var mainCands = cands.filter(function (c) { return c.zone !== 'senbei_mixbox' && c.zone !== 'senbei_mix'; });
+      var mixCands = cands.filter(function (c) { return c.zone === 'senbei_mixbox' || c.zone === 'senbei_mix'; });
+      picks = mainCands.length
+        ? renderSenbeiReqCards(mainCands, d)
+        : '<div class="note">출하장 · 원재료보관실에 이 품목의 자리가 없습니다.</div>';
+      if (mixCands.length) {
+        var mixPicked = mixCands.some(function (c) { return pickedSet[c.slotId]; });
+        var openMix = d.showMix || mixPicked;
+        picks += '<div style="margin-top:8px">' +
+          '<button class="btn btn-sm" style="width:100%;justify-content:space-between" data-act="sbReqToggleMix">' +
+          '<span>📦 기타 · 혼합박스 (' + mixCands.length + '칸 · 파렛트에 아직 안 합친 것)</span>' +
+          '<span>' + (openMix ? '접기 ▲' : '보기 ▼') + '</span></button>';
+        if (openMix) picks += '<div style="margin-top:6px">' + renderSenbeiReqCards(mixCands, d) + '</div>';
+        picks += '</div>';
+      }
       if (pickedLots.length) {
         var pg = reqPickedGroups(d);
-        picks += '<div class="note" style="margin-top:6px"><b>담은 자리 ' + pickedLots.length + '곳' +
+        var slotN = uniq(pickedLots.map(function (x) { return x.slotId; })).length;
+        picks += '<div class="note" style="margin-top:6px"><b>담은 자리 ' + slotN + '곳' +
           (pg.length > 1 ? ' · ' + pg.length + '품목 (한 번에 함께 요청됩니다)' : '') + ':</b> ' +
           pg.map(function (g) {
             return esc(senbeiShort(g.item)) + ' <b>' + fmtSenbei(g.pieces, g.eaPerBox) + '</b> <span style="color:#94a3b8">(' + esc(g.slots.join(', ')) + ')</span>';
@@ -17225,6 +17424,9 @@ table.tg-tbl td.na{color:#CBD5E1}
     var isOtherDest = d.destType === '기타';
     var ea = num(d.eaPerBox) > 0 ? num(d.eaPerBox) : senbeiEaPerBox(d.item);
     var body = reqKindToggle(d) +
+      (d.fromHidden
+        ? '<div class="warn" style="margin-bottom:8px">이 자리는 출고 요청에 담기지 않습니다 — <b>포장 대기 자투리</b>와 <b>4구 상짝·하짝</b>은 박스 출고 대상이 아닙니다. 박스로 완성된 자리에서 골라 주세요.</div>'
+        : '') +
       '<div class="note">요청을 올리면 관리자·현장 작업자가 <b>확인(접수) → 출고</b>합니다. 소비기한이 빠른 자리를 고르면 선입선출에 맞습니다.</div>' +
       '<div class="field" style="margin-top:12px"><label>1. 출고지</label><div class="quick" id="reqDestRow">' +
       REQ_DEST_LIST.map(function (x) {
@@ -17234,7 +17436,7 @@ table.tg-tbl td.na{color:#CBD5E1}
         ? '<div class="field" style="margin-top:8px"><label>기타 출고지 직접 작성</label>' +
           '<input id="reqDestText" type="text" placeholder="출고지를 직접 입력하세요" value="' + esc(d.destCustom || '') + '"></div>'
         : '') +
-      '<div class="field" style="margin-top:12px"><label>2. 전병 품목</label><div class="quick" id="reqItemRow">' + itemChips + '</div></div>' +
+      '<div class="field" style="margin-top:12px"><label>2. 전병 품목 <span class="lbl-sub">포장 대기 자투리 · 4구 상짝/하짝은 빠집니다</span></label><div class="quick" id="reqItemRow">' + itemChips + '</div></div>' +
       '<div class="field" style="margin-top:12px"><label>3. 출고 자리 · 소비기한 (복수 선택 · 품목을 바꿔도 담은 자리는 유지)</label>' + picks + '</div>' +
       '<div class="grid2" style="margin-top:12px">' +
       '<div class="field"><label>4. 박스 (1박스 ' + ea + SENBEI_UNIT + ')</label><div class="qtyrow"><button class="qbtn" data-act="reqStep" data-t="box" data-d="-1">−</button>' +
@@ -17365,10 +17567,11 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (!d.item) { el.innerHTML = ''; return; }
     var avail = 0;
     if (sb) {
-      senbeiSlots(state).forEach(function (s) {
-        avail += slotLots(s).reduce(function (a, l) {
-          return a + ((!l.ice && l.item === d.item) ? lotPieces(l) : 0);
-        }, 0);
+      /* v9.11 — 포장 대기 자투리·4구 상짝/하짝은 빼고 '나갈 수 있는' 재고로 센다 */
+      senbeiReqSlots().forEach(function (s) {
+        senbeiReqLotsOf(s).forEach(function (l) {
+          if (l.item === d.item) avail += lotPieces(l);
+        });
       });
     } else {
       listSlots(state, 'pallet').forEach(function (s) {
@@ -17432,7 +17635,7 @@ table.tg-tbl td.na{color:#CBD5E1}
       : '';
     var finalMemo = [lotNote, String(d.memo || '').trim()].filter(Boolean).join(' ');
     var reqSlotId = d.slotId || (pickedLots.length === 1 ? pickedLots[0].slotId : '');
-    var reqSlotLabel = pickedLots.length ? pickedLots.map(function (l) { return l.slotId; }).join(', ') : (reqSlotId ? slotLabel(state.slots[reqSlotId]) : '');
+    var reqSlotLabel = pickedLots.length ? uniq(pickedLots.map(function (l) { return l.slotId || ''; }).filter(Boolean)).join(', ') : (reqSlotId ? slotLabel(state.slots[reqSlotId]) : '');
     /* 고른 파레트 양보다 많이 요청하면 막는다 — 전표에서 조용히 깎이지 않게 */
     if (pickedLots.length && pieces > pickPieces + 1e-9) {
       toast('고른 파레트 양(' + nf(pickPieces) + 'ea)보다 많습니다 — 파레트를 더 고르거나 수량을 줄여 주세요', true);
@@ -17440,7 +17643,22 @@ table.tg-tbl td.na{color:#CBD5E1}
     }
     var palList = [];
     var remainQ = pieces;
-    pickedLots.slice().sort(function (a, b) {
+    /* 같은 자리·같은 품목은 한 파렛트로 묶는다 — 혼합박스에서 올린 로트가 여러 개여도 출고는 품목 단위 */
+    var mergedPicks = [], mergedMap = {};
+    pickedLots.forEach(function (l) {
+      var mk2 = String(l.slotId || '') + '|' + String(l.item || '') + '|' + String(l.eaPerBox || '') + '|' + String(l.purpose || '');
+      if (!mergedMap[mk2]) {
+        mergedMap[mk2] = {
+          slotId: l.slotId, item: l.item, purpose: l.purpose, eaPerBox: l.eaPerBox,
+          pieces: 0, date: l.date || '', lotDetails: []
+        };
+        mergedPicks.push(mergedMap[mk2]);
+      }
+      mergedMap[mk2].pieces += Math.max(0, Math.round(num(l.pieces)));
+      if (String(l.date || '9999') < String(mergedMap[mk2].date || '9999')) mergedMap[mk2].date = l.date || '';
+      (l.lotDetails || []).forEach(function (t) { mergedMap[mk2].lotDetails.push(t); });
+    });
+    mergedPicks.sort(function (a, b) {
       return String(a.date || '9999').localeCompare(String(b.date || '9999'));
     }).forEach(function (l) {
       if (remainQ <= 0) return;
@@ -18554,22 +18772,45 @@ table.tg-tbl td.na{color:#CBD5E1}
         if (rdP) {
           readReqForm();
           rdP.pickedMap = rdP.pickedMap || {};
-          var mkS = 'sb::' + (d.k || '');
-          if (rdP.pickedMap[mkS]) {
-            delete rdP.pickedMap[mkS];
+          var sidP = d.k || '';
+          var mineP = sbReqPickedOf(rdP, sidP);
+          if (mineP.length) {
+            /* 이 자리에 담긴 것을 모두 뺀다(본 파렛트 + 위에 올린 혼합박스) */
+            mineP.forEach(function (x) { delete rdP.pickedMap[x.mapKey]; });
           } else {
-            var foundS = senbeiReqCandidates(rdP.item).filter(function (x) { return x.key === d.k; })[0];
-            if (foundS) {
-              rdP.pickedMap[mkS] = {
-                mapKey: mkS, key: foundS.key, item: foundS.item, slotId: foundS.slotId, slotLabel: foundS.label || foundS.slotId,
-                purpose: SENBEI_PURPOSE, eaPerBox: foundS.eaPerBox, pieces: foundS.pieces,
-                date: foundS.date || '', lotDetails: foundS.lotDetails || []
-              };
-            }
+            var foundS = senbeiReqCandidates(rdP.item).filter(function (x) { return x.key === sidP; })[0];
+            if (foundS) sbReqAddLots(rdP, foundS, foundS.tapLots);
           }
           applyReqPickedLots(rdP);
           renderSheet();
         }
+        return;
+      }
+      case 'sbReqPickMix': {
+        /* 위에 올린 혼합박스(다른 품목 포함)까지 한 번에 담기 / 빼기 (v9.11) */
+        var rdM = ui.sheet && ui.sheet.draft;
+        if (rdM) {
+          readReqForm();
+          rdM.pickedMap = rdM.pickedMap || {};
+          var cM = senbeiReqCandidates(rdM.item).filter(function (x) { return x.key === (d.k || ''); })[0];
+          if (cM && cM.topKeys.length) {
+            var allTop = cM.topKeys.every(function (id) { return !!rdM.pickedMap['sb::' + cM.slotId + '::' + id]; });
+            if (allTop) {
+              sbReqPickedOf(rdM, cM.slotId).forEach(function (x) {
+                if (cM.topKeys.indexOf(x.lotId) >= 0) delete rdM.pickedMap[x.mapKey];
+              });
+            } else {
+              sbReqAddLots(rdM, cM, cM.topLots);
+            }
+            applyReqPickedLots(rdM);
+            renderSheet();
+          }
+        }
+        return;
+      }
+      case 'sbReqToggleMix': {
+        var rdTM = ui.sheet && ui.sheet.draft;
+        if (rdTM) { readReqForm(); rdTM.showMix = !rdTM.showMix; renderSheet(); }
         return;
       }
       case 'reqDest': {
@@ -23978,6 +24219,17 @@ table.tg-tbl td.na{color:#CBD5E1}
   var UPDATE_SEEN_KEY = 'tgd_seen_update_ver';
   var CHANGELOG = [
     {
+      id: 'v2026-12-10-8', date: '2026-12-10', title: '🍘 전병 출고 요청 — 포장 대기·4구 상하짝은 빼고, 합친 파렛트는 위에 올린 혼합박스까지 한 번에',
+      items: [
+        '🚫 <b>포장 대기·4구 상짝/하짝은 이제 안 나옵니다</b> — <b>2. 전병 품목</b>과 <b>3. 출고 자리</b> 어디에도 안 나옵니다(접힌 영역에도 없음). 그래서 품목 옆 숫자가 <b>실제로 나갈 수 있는 박스 수량</b>만 됩니다 — 예: <b>옛 15박스 · 김 40박스 · 잣 20박스 · 땅콩 19박스 · 4구 종합 33박스</b>(오늘 재고 기준)(<b>4패키지·8패키지</b> 같은 자투리와 4구 상짝·하짝 300박스는 빠집니다).',
+        '🧺 <b>합친 파렛트는 구성이 한눈에</b> — <b>출하장-2</b>처럼 파렛트 위에 혼합박스를 얹어 둔 자리는 카드에 <b>본 김 16박스(27.6.8)</b>와 <b>＋ 위에 올린 혼합 김 1박스 · 잣 1박스 · 땅콩 1박스(27.5.16 ~ 27.6.8)</b>가 같이 나옵니다.',
+        '👆 <b>[＋ 위에 올린 혼합박스까지 함께 담기]</b> — 카드만 누르면 <b>본 파렛트만</b>, 아래 버튼을 누르면 <b>위에 얹힌 혼합박스(김·잣·땅콩)까지 한 번에</b> 담깁니다. 다시 누르면 혼합박스만 빠집니다.',
+        '📦 <b>파렛트에 안 합친 혼합박스는 아래로</b> — <b>혼합박스-4</b>·<b>혼합박스-7</b> 같은 단독 혼합박스는 <b>📦 기타 · 혼합박스 (접기/보기)</b>로 따로 모았습니다. 위쪽 <b>3. 출고 자리</b>에는 <b>출하장·원재료보관실 본 파렛트</b>가 먼저 나옵니다.',
+        '🧾 <b>요청은 그대로 한 번에</b> — 김·잣·땅콩을 같이 담아도 <b>한 요청</b>으로 올라가고, 관리자 <b>[확인(접수) → 출고]</b>에서 <b>자리·품목별로 한꺼번에 출고</b>됩니다. 같은 자리·같은 품목은 출고 기록에서 한 줄로 묶입니다.',
+        '🧮 <b>재고 현황은 그대로</b> — <b>전병 현황(재고 요약)</b>은 전체 재고라서 바뀌지 않습니다. 이 화면(출고 요청)에서만 포장 대기·4구 상하짝을 뺍니다.'
+      ]
+    },
+    {
       id: 'v2026-12-10-7', date: '2026-12-10', title: '✂️ 박스만 분리 — 모든 아이스크림 파렛트에서 박스만 다른 자리로 (출고 화면에서도)',
       items: [
         '✂️ <b>[박스만 분리 (13박스)]</b> — 자리 상세 창에 생겼습니다. 문 옆 자투리 자리뿐 아니라 <b>모든 아이스크림 파렛트</b>에서 됩니다. <b>13박스 92ea</b>면 <b>13박스만 다른 자리로 떼어 내고 92ea는 그 자리에 그대로</b> 남습니다.',
@@ -25272,6 +25524,9 @@ table.tg-tbl td.na{color:#CBD5E1}
     senbeiSlotQtyText: senbeiSlotQtyText, sbDateShort: sbDateShort, senbeiDropEmptyMixBox: senbeiDropEmptyMixBox,
     senbeiStackPlan: senbeiStackPlan, senbeiStackShip: senbeiStackShip,
     renderSenbei: renderSenbei, renderSenbeiPrint: renderSenbeiPrint, senbeiReqCandidates: senbeiReqCandidates,
+    /* 🍘 전병 출고 요청 (v9.11) — 포장 대기·4구 상하짝 제외, 합친 파렛트 한 번에 담기 */
+    senbeiReqItemRows: senbeiReqItemRows, senbeiReqLotsOf: senbeiReqLotsOf, senbeiReqHiddenItem: senbeiReqHiddenItem,
+    senbeiReqLayers: senbeiReqLayers, sbReqPickedOf: sbReqPickedOf,
     senbeiExpiryDefault: senbeiExpiryDefault, sbDate: sbDate,
     /* 🗄️ 월간 백업 · 과거 기록 보기 */
     backups: {
