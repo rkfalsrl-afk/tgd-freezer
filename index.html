@@ -17599,9 +17599,9 @@ table.tg-tbl td.na{color:#CBD5E1}
       '<div class="grid2" style="margin-top:12px">' +
       '<div class="field"><label>4. 박스' + (mixUnits ? ' <span class="lbl-sub">용도별 합계</span>' : '') + '</label><div class="qtyrow">' +
       (mixUnits ? '' : '<button class="qbtn" data-act="reqStep" data-t="box" data-d="-1">−</button>') +
-      '<input id="reqBox" type="number" inputmode="numeric" min="0" placeholder="0" value="' + qtyVal(d.boxes) + '"' + (mixUnits ? ' readonly' : '') + '>' +
+      '<input id="reqBox" type="number" inputmode="numeric" min="0" placeholder="0" value="' + qtyVal(d.boxes) + '"' + (mixUnits ? ' readonly style="background:#eef2f7;color:#334155"' : '') + '>' +
       (mixUnits ? '' : '<button class="qbtn" data-act="reqStep" data-t="box" data-d="1">＋</button>') + '</div></div>' +
-      '<div class="field"><label>낱개(ea)</label><input id="reqEa" type="number" inputmode="numeric" min="0" placeholder="0" value="' + qtyVal(d.ea) + '"' + (mixUnits ? ' readonly' : '') + '></div>' +
+      '<div class="field"><label>낱개(ea)</label><input id="reqEa" type="number" inputmode="numeric" min="0" placeholder="0" value="' + qtyVal(d.ea) + '"' + (mixUnits ? ' readonly style="background:#eef2f7;color:#334155"' : '') + '></div>' +
       '</div>' +
       '<div id="reqPreview" style="margin-top:10px"></div>' +
       (mixUnits ? '<div class="hint" style="margin-top:6px">🧮 <b>이커머스(80입)와 3P(100입)가 섞여</b> 박스·낱개는 <b>용도별 합계</b>입니다. 수량을 바꾸려면 위에서 <b>파렛트를 빼거나 더해</b> 주세요.</div>' : '') +
