@@ -13943,8 +13943,8 @@ table.tg-tbl td.na{color:#CBD5E1}
     var body = '<div class="note">이 칸의 전병(<b>' + senbeiSlotQtyText(slot) +
       '</b>)을 통째로 옮깁니다.<br>빈 칸은 그대로 옮기고, <b>이미 전병이 있는 칸</b>을 고르면 그 칸에 합쳐 <b>혼합</b> 칸이 됩니다 — ' +
       '<b>출하장 칸은 품목이 달라도</b> 혼적되고, 원재료보관실·믹스보관실은 <b>같은 품목</b>끼리만 합칩니다.' +
-      (blockedFilled.length ? '<br>단, <b>합칠 수 없는 칸</b>은 목록에서 뺐습니다 — 혼합박스 보관은 <b>같은 전병끼리만</b>, 원재료보관실·믹스보관실은 <b>같은 품목끼리만</b> 합칩니다 (빼 놓은 칸: ' +
-        esc(uniq(blockedFilled.map(function (s) { return s.zone === 'senbei_mixbox' ? senbeiSlotName(s) + ' ' + senbeiMixBoxItemText(s) : senbeiSlotName(s); })).join(', ')) + ').' : '') + '</div>';
+      (blockedFilled.length ? '<br>합칠 수 없어 <b>목록에서 뺀 칸</b>: ' +
+        esc(uniq(blockedFilled.map(function (s) { return s.zone === 'senbei_mixbox' ? senbeiSlotName(s) + ' ' + senbeiMixBoxItemText(s) : senbeiSlotName(s); })).join(', ')) + '.' : '') + '</div>';
     if (!others.length) {
       body += '<div class="warn" style="margin-top:10px">옮길 전병 칸이 없습니다.</div>';
       return { body: body, foot: '<button class="btn btn-block" data-act="view" data-v="detail">돌아가기</button>' };
