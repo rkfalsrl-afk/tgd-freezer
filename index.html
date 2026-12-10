@@ -7158,14 +7158,28 @@ table.tg-tbl td.na{color:#CBD5E1}
   /* 첫 화면: 이 기기에 저장된 재고가 있으면 먼저 그리고, 없으면 서버 최신본을 받을 때까지 기다린다 */
   var boot = { hadCache: false, serverFirst: false, loading: false, failed: false };
 
+  /* 🔄 로컬 변경 일련번호 (v9.9) — '이 기기에서 실제로 바뀜'을 세어,
+     서버에서 받은 값이 방금 바꾼 화면을 덮어쓰는지(syncPull·flushDeferred)를 판단한다.
+     · LOCAL_EDIT_SEQ: 바뀔 때마다 +1 (같은 내용을 다시 저장한 것은 세지 않는다)
+     · LOCAL_SAVED_RAW: 마지막으로 저장한 내용(바뀌었는지 비교용)
+     · LOCAL_SAVE_MUTE: 서버 값을 적용하는 동안은 로컬 변경으로 세지 않는다 */
+  var LOCAL_EDIT_SEQ = 0;
+  var LOCAL_SAVED_RAW = null;
+  var LOCAL_SAVE_MUTE = 0;
+
   function readInit() {
     var el = document.getElementById('initData');
     try { return JSON.parse(el.textContent); } catch (e) { return null; }
   }
   function saveState() {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      var raw = JSON.stringify(state);
+      localStorage.setItem(STORE_KEY, raw);
       storageOk = true;
+      if (raw !== LOCAL_SAVED_RAW) {
+        LOCAL_SAVED_RAW = raw;
+        if (!LOCAL_SAVE_MUTE) LOCAL_EDIT_SEQ++;   /* 내용이 실제로 바뀠을 때만 센다 */
+      }
       ui.savedAt = state.updatedAt;
       ui.savedFlash = Date.now();
     } catch (e) { storageOk = false; }
@@ -7230,8 +7244,27 @@ table.tg-tbl td.na{color:#CBD5E1}
   var sync = {
     url: '', lastVersion: 0, lastAt: null, status: 'off', error: '', off: false,
     queued: [], queuedRecs: [], sent: {}, pushing: false, pulling: false, again: false,
-    applying: false, pushTimer: null, pollTimer: null, deferred: null, pullPromise: null
+    applying: false, pushTimer: null, pollTimer: null, deferred: null, pullPromise: null,
+    /* 🔄 동기화 깜번임 방지 (v9.9) — 마지막으로 서버에 올라간 로컬 변경 번호·미룬 서버값 */
+    ackedSeq: 0, skippedAt: 0, pullSoonTimer: null
   };
+
+  /** 🔄 아직 서버로 못 올린 로컬 변경이 있는지 (v9.9) */
+  function syncLocalDirty() { return LOCAL_EDIT_SEQ > (num(sync.ackedSeq) || 0); }
+
+  /** 🔄 지금까지 저장한 내용을 '서버에 있는 것'으로 친다 — 아직 사용자가 바꾸지 않은 첫 실행 저장 등 (v9.9) */
+  function syncAckLocal() { sync.ackedSeq = Math.max(num(sync.ackedSeq) || 0, LOCAL_EDIT_SEQ); }
+
+  /** 🔄 push 가 끝나면 바로 한 번 최신 확인 — 미뤄 둔(덮어쓰지 않은) 서버 값을 그때 반영한다 (v9.9) */
+  function syncPullSoon(ms) {
+    clearTimeout(sync.pullSoonTimer);
+    sync.pullSoonTimer = setTimeout(function () {
+      sync.pullSoonTimer = null;
+      if (!sync.url || locked || !can('view')) return;
+      if (ui.sheet || sync.pushing) return;
+      syncPull({ reason: 'after-push' });
+    }, ms || 700);
+  }
 
   function syncText(short) {
     var q = (sync.queued || []).length + (sync.queuedRecs || []).length;
@@ -7597,7 +7630,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     sync.applying = true;
     state = incoming;
     sync.lastSeenState = syncClone(state);   /* 서버 값을 그대로 받았으니 저장 전 병합 기준도 여기로 맞춘다 */
-    try { saveState(); } finally { sync.applying = false; }
+    try { saveState(); } finally { LOCAL_SAVE_MUTE--; sync.applying = false; }
     ui.savedAt = state.updatedAt;
     renderAll();
     hideLoading();
@@ -7615,6 +7648,13 @@ table.tg-tbl td.na{color:#CBD5E1}
     var d = sync.deferred;
     if (!d) return false;
     sync.deferred = null;
+    /* 🔄 방금 입고·이동·입고 확정으로 이 기기 내용이 바뀌었으면 미뤄 둔 서버 값으로 덮어쓰지 않는다
+       — 올리기(push)가 끝나면 syncPullSoon 이 최신 값을 다시 받아 맞춘다 */
+    if (syncLocalDirty() || sync.pushing || sync.again || !!sync.pushTimer || !!syncPendingRows()) {
+      sync.skippedAt = Date.now();
+      syncPullSoon(900);
+      return false;
+    }
     return applyServerState(d.state, d.version, d.updatedAt, d.reason);
   }
 
@@ -7740,6 +7780,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     mergeReceiptRows();
     sync.status = 'syncing';
     updateSyncBadge();
+    var seqP = LOCAL_EDIT_SEQ;   /* 🔄 이번에 올리는 내용의 로컬 변경 번호 */
     var payload = JSON.stringify({
       action: 'save', clientVersion: sync.lastVersion || null,
       u: workerName(), pin: (auth && auth.pinHash) || '',
@@ -7777,7 +7818,11 @@ table.tg-tbl td.na{color:#CBD5E1}
         throw new Error((res && (res.error || (res.retry ? '서버 혼잡' : ''))) || '서버 오류');
       }
       if (res.conflict) {
-        var applied = res.state ? applyServerState(res.state, res.version, res.updatedAt, 'conflict') : false;
+        /* 🔄 올리는 사이에 이 기기에서 또 바뀌었으면 서버 값으로 밀어버리지 않는다 — 다시 올리는 길로
+           돌리고, 서버 최신값은 push 가 끝난 뒤 다시 받는다 */
+        var applyConflict = !!res.state && LOCAL_EDIT_SEQ === seqP;
+        var applied = applyConflict ? applyServerState(res.state, res.version, res.updatedAt, 'conflict') : false;
+        if (!applyConflict) sync.skippedAt = Date.now();
         if (res.version != null) sync.lastVersion = Math.max(num(sync.lastVersion), num(res.version));
         if (res.updatedAt) sync.lastAt = String(res.updatedAt);
         if (!applied && !res.state) { sync.status = 'ok'; updateSyncBadge(); }
@@ -7785,6 +7830,8 @@ table.tg-tbl td.na{color:#CBD5E1}
       }
       sync.lastVersion = num(res.version) || (sync.lastVersion + 1);
       if (res.updatedAt) sync.lastAt = String(res.updatedAt);
+      /* 🔄 올리기에 성공한 번호까지만 '서버에 있음'으로 친다 */
+      sync.ackedSeq = Math.max(num(sync.ackedSeq) || 0, seqP);
       sync.queued.forEach(function (r) { if (r && r[0]) sync.sent[r[0]] = 1; });
       sync.queuedRecs.forEach(function (r) { if (r && r[0]) sync.sent[r[0]] = 1; });
       var sentN = (sync.queued || []).length + (sync.queuedRecs || []).length;
@@ -7813,6 +7860,8 @@ table.tg-tbl td.na{color:#CBD5E1}
       updateSyncBadge();
       if (opts.notify && out && out.ok) toast(opts.notify);
       if (sync.again) { sync.again = false; setTimeout(function () { syncPush({ silent: true }); }, 400); }
+      /* 🔄 올라갔으면 그동안 미뤄 둔 서버 최신값을 바로 확인한다(게임 화면이 사라졌다 나타나는 일 없이) */
+      if (out && out.ok && sync.skippedAt) { sync.skippedAt = 0; syncPullSoon(600); }
       return out;
     });
   }
@@ -7823,6 +7872,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (sync.pulling) return sync.pullPromise || Promise.resolve({ ok: false, error: 'skip' });
     if (locked || !can('view')) return Promise.resolve({ ok: false, error: 'locked' });
     sync.pulling = true;
+    var seq0 = LOCAL_EDIT_SEQ;   /* 🔄 요청을 보낸 시점의 로컬 변경 번호 */
     var url = sync.url + (sync.url.indexOf('?') < 0 ? '?' : '&') +
       'u=' + encodeURIComponent(workerName()) + '&pin=' + encodeURIComponent((auth && auth.pinHash) || '') +
       '&ts=' + Date.now();
@@ -7837,12 +7887,28 @@ table.tg-tbl td.na{color:#CBD5E1}
         sync.error = '';
         if (res.temps && res.temps.length) { saveLiveTemps(res.temps); updateTempBadges(); }
         var changed = false;
-        if (res.state && v > num(sync.lastVersion) && !syncPendingRows() && !sync.pushing && !typingNow()) {
+        /* 🔄 이 응답으로 덮어써도 되는지 (v9.9) — 하나라도 해당되면 '이미 낡은 응답'이다:
+           · 요청을 보낸 뒤에 이 기기에서 뭐가 바뀠다   (seq0 !== LOCAL_EDIT_SEQ)
+           · 아직 못 올린 로컬 변경이 있다               (syncLocalDirty)
+           · 업로드가 예약(800ms)·진행·재예약 상태다  (pushTimer / pushing / again)
+           · 못 보낸 행이 남아 있다                     (syncPendingRows)
+           · 지금 입력 중이다                           (typingNow)
+           → 이때는 화면을 그대로 두고 미뤄 둔 뒤, push 가 끝나면 다시 받는다(깜번임 방지) */
+        var canPush = can('sync');
+        var stale = (seq0 !== LOCAL_EDIT_SEQ) ||
+          (canPush && (syncLocalDirty() || !!sync.pushTimer || sync.pushing || sync.again)) ||
+          (canPush && !!syncPendingRows()) || typingNow();
+        if (res.state && v > num(sync.lastVersion) && !stale) {
           changed = applyServerState(res.state, v, res.updatedAt, opts.reason || 'pull');
+        } else if (res.state && v > num(sync.lastVersion)) {
+          /* 덮어쓰지 않고 미뤄 둔다 — lastVersion 도 올리지 않아 다음 번에 다시 받는다 */
+          sync.skippedAt = Date.now();
+          if (!syncLocalDirty() && !syncPendingRows()) sync.status = 'ok';
+          return { ok: true, version: v, changed: false, skipped: true };
         } else {
           if (v > num(sync.lastVersion)) sync.lastVersion = v;
           if (res.updatedAt) sync.lastAt = String(res.updatedAt);
-          if (!syncPendingRows()) sync.status = 'ok';
+          if (!syncPendingRows() && !syncLocalDirty()) sync.status = 'ok';
         }
         return { ok: true, version: v, changed: changed };
       })
@@ -7919,7 +7985,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (locked || !can('view')) { updateSyncBadge(); return Promise.resolve({ ok: false, error: 'locked' }); }
     startSyncTimer();
     if (sync.pulling && sync.pullPromise) return sync.pullPromise;   /* 확인 중이면 그 결과를 기다린다 */
-    if (syncPendingRows() && can('sync')) return syncPush({ silent: true }).then(function () { return syncPull(); });
+    if ((syncPendingRows() || syncLocalDirty()) && can('sync')) return syncPush({ silent: true }).then(function () { return syncPull(); });
     return syncPull();
   }
 
@@ -7927,7 +7993,9 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (!sync.url || sync.applying) return;
     if (locked || !can('sync')) return;
     clearTimeout(sync.pushTimer);
-    sync.pushTimer = setTimeout(function () { syncPush({ silent: true }); }, 800);
+    /* 🔄 v9.9 — 타이머가 불을 때 그 자리에서 비운다. (비우지 않으면 '올릴 것이 남아 있다'로 계속 보여
+       서버 값을 영원히 못 받는다) */
+    sync.pushTimer = setTimeout(function () { sync.pushTimer = null; syncPush({ silent: true }); }, 800);
   }
 
   function startSyncTimer() {
@@ -7940,6 +8008,7 @@ table.tg-tbl td.na{color:#CBD5E1}
       sync.tick = (sync.tick || 0) + 1;
       if (sync.tick % 5 === 0 && can('users')) usersRefresh(true);   /* 관리자는 승인 대기를 1분마다 확인 */
       if (syncPendingRows() && can('sync')) { syncPush({ silent: true }); return; }
+      if (syncLocalDirty() && can('sync')) { syncPush({ silent: true }); return; }   /* 🔄 못 올린 로컬 변경이 있으면 먼저 올린다 */
       syncPull();
     }, SYNC_POLL_MS);
   }
@@ -22854,7 +22923,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     /* loadState가 이미 정리(normalize)해 둔 상태라면 그대로 쓴다 — 부팅 때 한 번 더 훑지 않는다 */
     state = loaded || normalizeState(seedState(SEED));
     if (!state.layout) state.layout = SEED.layout;
-    if (!loaded) saveState();   /* 첫 실행: 11.27 초기 데이터를 바로 저장 */
+    if (!loaded) { saveState(); syncAckLocal(); }   /* 첫 실행: 11.27 초기 데이터를 바로 저장 (사용자 변경이 아니므로 올릴 것도 없다) */
     loadUi();
     ui.savedAt = state.updatedAt;
     ui.savedFlash = 0;
@@ -23815,13 +23884,17 @@ table.tg-tbl td.na{color:#CBD5E1}
   var UPDATE_SEEN_KEY = 'tgd_seen_update_ver';
   var CHANGELOG = [
     {
-      id: 'v2026-12-10-6', date: '2026-12-10', title: '🔄 [54박스 3p용 · 이커머스]도 잔량 파렛트부터 먼저 채우기',
+      id: 'v2026-12-10-6', date: '2026-12-10', title: '🔄 [54박스] 버튼도 잔량 파렛트부터 + 🩹 입고 직후 사라졌다 나타나던 동기화 깜빡임 수정',
       items: [
         '🔄 <b>[54박스 3p용] · [54박스 이커머스]</b>를 눌렀을 때, 예전에는 <b>같은 품목·용도의 잔량 파렛트가 있어도 새 파렛트로 바로 들어갔습니다</b>. 이제는 <b>그 품목·용도의 54박스가 안 찬 자리부터 먼저 채우고</b>, 남는 수량만 새 파렛트로 들어갑니다.',
         '📦 <b>예시</b> — <b>4번라인-7</b>에 <b>찹쌀모나카 3p용 50ea</b> 잔량이 있는 상태에서 <b>[54박스 3p용]</b>을 누르면, 4번라인-7을 <b>54박스로 꽉 채워 안쪽 빈 자리로 옮기고(승격)</b>, 남은 <b>50ea</b>는 <b>비워진 4번라인-7(문 옆 자투리 자리)</b>에 남습니다.',
         '🧾 <b>담기 목록에 그대로 보임</b> — 누르기 전에 <b>[담기 목록]</b>의 그 줄에 <b>4번라인-7 에 53박스 50ea 합치기 · 4번라인-7 54박스 완성 → 4번라인-6 안쪽 · 자투리 50ea → 4번라인-7 (비워진 문 옆)</b>처럼 어디로 들어가는지 나옵니다.',
         '🔍 <b>버튼 밑 글씨도 바뀜</b> — 그 품목·용도의 잔량 파렛트가 있으면 <b>잔량 먼저</b>, 없으면 예전처럼 <b>바로 담기</b>라고 적히고, 담은 뒤에는 <b>어느 자리 잔량부터 채우는지</b> 알려 줍니다.',
-        '🛡️ <b>건드리지 않는 자리</b> — <b>자유 보관</b>·<b>얼음</b>이 같이 있는 자리와 <b>이미 54박스가 찬 자리</b>는 그대로 둡니다. 잔량이 하나도 없는 품목(예: 이커머스 잔량이 없는 품목)은 예전처럼 새 파렛트 1개로 들어갑니다.'
+        '🛡️ <b>건드리지 않는 자리</b> — <b>자유 보관</b>·<b>얼음</b>이 같이 있는 자리와 <b>이미 54박스가 찬 자리</b>는 그대로 둡니다. 잔량이 하나도 없는 품목(예: 이커머스 잔량이 없는 품목)은 예전처럼 새 파렛트 1개로 들어갑니다.',
+        '🩹 <b>입고·이동·삭제를 막 누른 직후</b> 목록이 잠깐 <b>사라졌다가 다시 나타나던</b> 증상을 고쳤습니다. 원인은 <b>서버에서 받아 오던 예전 재고</b>가 <b>방금 넣은 내 내용</b>을 덮어쓰던 것이었습니다.',
+        '⏱️ <b>올리는 중(약 0.8초)·올린 뒤 확인 중·아직 못 올린 변경이 있을 때</b>는 서버에서 온 예전 값을 <b>화면에 적지 않고 미뤄 둡니다</b>. 올리기가 끝난 뒤에 <b>최신 값으로 한 번 더 맞춥니다</b>.',
+        '📋 <b>입고 창을 닫을 때도 같음</b> — 창을 열어 둔 사이 받아 둔 서버 값이 <b>방금 [입고 확정]한 내용을 지우지 않습니다</b>.',
+        '☁️ <b>다른 기기 변경은 그대로</b> — 내가 올린 것이 없을 때는 예전처럼 <b>다른 기기의 변경을 바로 불러옵니다</b>. 오프라인이면 올릴 때까지 <b>이 기기 내용을 지키고</b>, 연결되면 그때 올리고 맞춥니다.'
       ]
     },
     {
@@ -25215,6 +25288,9 @@ table.tg-tbl td.na{color:#CBD5E1}
       schedule: schedulePush, startTimer: startSyncTimer, stopTimer: stopSyncTimer,
       urlOk: syncUrlOk, badge: syncBadgeClass, flushDeferred: flushDeferred,
       request: syncRequestShip,
+      /* 🔄 v9.9 — 검수용: 로컬 변경 번호·올린 번호·미룬 응답 */
+      seq: function () { return LOCAL_EDIT_SEQ; }, acked: function () { return num(sync.ackedSeq) || 0; },
+      dirty: syncLocalDirty, skipped: function () { return sync.skippedAt; },
       defaultUrl: function () { return DEFAULT_SYNC_URL; },
       get: function () { return sync; }
     },
