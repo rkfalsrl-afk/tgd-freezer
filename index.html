@@ -8016,8 +8016,9 @@ table.tg-tbl td.na{color:#CBD5E1}
           /* 창이 열려 있어 미뤄 둔 경우 등 — 버전만 올려 두면 다음 push 가 낡은 재고로 덮으므로 올리지 않는다 */
           sync.skippedAt = Date.now();
           sync.needReconcile = true;
-        } else if (syncLocalDirty() || syncPendingRows()) {
-          sync.again = true;   /* 병합한 내 변경을 새 기준으로 한 번 더 올린다 */
+        } else if ((syncLocalDirty() || syncPendingRows()) && num(sync.conflictRetries) < 3) {
+          sync.conflictRetries = num(sync.conflictRetries) + 1;
+          sync.again = true;   /* 병합한 내 변경을 새 기준으로 한 번 더 올린다(3번까지) */
         }
         if (res.updatedAt) sync.lastAt = String(res.updatedAt);
         if (!applied && !res.state) { sync.status = 'ok'; updateSyncBadge(); }
@@ -8027,6 +8028,7 @@ table.tg-tbl td.na{color:#CBD5E1}
       /* 🔒 v9.15 — 서버가 이 내용을 받아들였으니 이 화면이 기준으로 삼은 버전도 그 버전이다 */
       sync.stateVersion = num(sync.lastVersion);
       sync.needReconcile = false;
+      sync.conflictRetries = 0;
       if (res.updatedAt) sync.lastAt = String(res.updatedAt);
       /* 🔄 올리기에 성공한 번호까지만 '서버에 있음'으로 친다 */
       sync.ackedSeq = Math.max(num(sync.ackedSeq) || 0, seqP);
