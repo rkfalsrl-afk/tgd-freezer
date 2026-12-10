@@ -479,6 +479,17 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
 .sbc-lots .sl .dt{font-size:9.5px;font-weight:800;color:#64748b;flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sbc-lots .sl i{font-style:normal;font-size:12px;font-weight:900;color:inherit;flex:0 0 auto;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sbc-lots .sl.more{font-size:10.5px;font-weight:700;color:#94a3b8}
+/* 위에 올린 혼합박스 ↔ 본 파렛트 — 한 칸을 위·아래 두 층으로 나눠 보여 준다 (v9.6)
+   위층은 [혼합] 꼬리표를 단 혼합박스에서 올라온 로트, 아래층은 본 파렛트 로트.
+   두 층 모두 품목끼리 붙고, 같은 품목은 소비기한 빠른 순 */
+.sbc-grp{display:flex;flex-direction:column;gap:2px;width:100%;min-width:0}
+.sbc-grp-h{display:flex;align-items:center;gap:3px;flex-wrap:wrap;row-gap:1px;font-size:8.5px;font-weight:900;
+  color:#92400e;letter-spacing:-.02em;line-height:1.25}
+.sbc-grp-h i{font-style:normal;font-size:8px;font-weight:900;padding:0 4px;border-radius:5px;
+  background:#fef3c7;color:#92400e;border:1px solid #fcd34d;white-space:nowrap;flex:0 0 auto}
+.sbc-grp.top .sl{padding-left:5px;border-left:2px solid #fcd34d}
+.sbc-grp.base.sep{border-top:1px dashed rgba(15,23,42,.22);margin-top:2px;padding-top:3px}
+.sbc-grp-h.base{color:#475569}
 .sbc-sum{margin-top:auto;padding-top:3px;border-top:1px dashed rgba(15,23,42,.14);font-size:12.5px;font-weight:900;color:inherit;font-variant-numeric:tabular-nums;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25}
 /* 품목 색 점 — 흰색(모나카)·검정처럼 밝고 어두운 색도 테두리로 또렷하게 */
 .idot{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(15,23,42,.38);margin-right:4px;vertical-align:-1px;flex:0 0 auto}
@@ -596,6 +607,10 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
 .mg-lot span{color:#64748b;font-size:10px;font-variant-numeric:tabular-nums;flex:1 1 auto;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .mg-lot i{font-style:normal;margin-left:auto;font-weight:900;color:#0f172a;white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 auto}
 .mg-lot.empty{color:#94a3b8;font-weight:700}
+/* 합치기 확인 창 — 위에 올린 혼합박스 · 본 파렛트 두 층 (v9.6) */
+.mg-grp-h{display:flex;align-items:center;gap:3px;font-size:9px;font-weight:900;color:#92400e;margin:4px 0 1px;letter-spacing:-.02em}
+.mg-grp-h i{font-style:normal;font-size:8px;padding:0 4px;border-radius:5px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.mg-grp-h.base{color:#475569;border-top:1px dashed rgba(15,23,42,.2);padding-top:3px;margin-top:5px}
 .mg-sum{margin-top:5px;padding-top:4px;border-top:1px dashed rgba(15,23,42,.12);font-size:12px;font-weight:900;color:#0f172a;font-variant-numeric:tabular-nums}
 .mg-arrow{display:flex;align-items:center;color:#94a3b8;font-size:15px;font-weight:900}
 @media(max-width:430px){.mg-arrow{display:none}.mg-h b{font-size:12px}.mgpair{gap:5px}
@@ -3407,7 +3422,8 @@ table.tg-tbl td.na{color:#CBD5E1}
       var take = Math.min(lotPieces(lot), left);
       if (take <= 0) return;
       left -= take;
-      parts.push({ lotId: lot.id, item: lot.item, purpose: lot.purpose, date: lot.date, eaPerBox: lotEa(lot), pieces: take, lot: Math.max(0, Math.round(num(lot.lot))) });
+      parts.push({ lotId: lot.id, item: lot.item, purpose: lot.purpose, date: lot.date, eaPerBox: lotEa(lot), pieces: take, lot: Math.max(0, Math.round(num(lot.lot))),
+        top: !!lot.top, mixFrom: lot.mixFrom || '' });
     });
     return { ok: true, parts: parts, avail: avail, pool: pool, ref: ref, pieces: pieces };
   }
@@ -3453,6 +3469,8 @@ table.tg-tbl td.na{color:#CBD5E1}
       if (!lot) {
         if (!slot) return;
         lot = makeLot({ id: p.lotId, item: p.item, purpose: p.purpose, date: p.date, eaPerBox: p.eaPerBox, pieces: 0 });
+        /* 출고로 빠진 로트가 파렛트 위 혼합박스 층이었으면 그 표시도 함께 돌려둔다(v9.6) */
+        if (p.top) { lot.top = true; if (p.mixFrom) lot.mixFrom = p.mixFrom; }
         slot.lots.push(lot);
       }
       setPieces(lot, lotPieces(lot) + p.pieces);
@@ -3837,8 +3855,11 @@ table.tg-tbl td.na{color:#CBD5E1}
     var la = slotLots(a).slice(), lb = slotLots(b).slice();
     var ca = slotContents(a).slice(), cb = slotContents(b).slice();
     if (isSenbeiSlot(a)) {
-      /* 전병 칸은 54박스 제한이 없다 — 그대로 맞바꾸기/이동 */
+      /* 전병 칸은 54박스 제한이 없다 — 그대로 맞바꾸기/이동
+         혼합박스 칸의 전병이 파렛트 칸으로 오면 '위에 얹은 혼합' 층으로 표시한다(v9.6) */
       a.lots = lb; b.lots = la; a.contents = cb; b.contents = ca;
+      if (b.zone === 'senbei_mixbox' && a.zone !== 'senbei_mixbox') senbeiMarkTopLots(a.lots, b);
+      if (a.zone === 'senbei_mixbox' && b.zone !== 'senbei_mixbox') senbeiMarkTopLots(b.lots, a);
       touch(state);
       return { ok: true, swapped: swapped, from: fromId, to: toId };
     }
@@ -4833,17 +4854,25 @@ table.tg-tbl td.na{color:#CBD5E1}
     }
     var lots = senbeiLotsOf(from).slice();
     if (!lots.length) return { ok: false, error: '옮길 전병이 없습니다.' };
+    /* v9.6 — 혼합박스를 파렛트에 얹으면 그 로트는 '위층(혼합박스)'으로 표시하고,
+       같은 품목·같은 소비기한이라도 본 파렛트 로트·다른 혼합박스 로트와 한 줄로 합치지 않는다.
+       (김 16박스 + 혼합 4패키지 + 혼합 6패키지 = 3줄 그대로) */
+    var fromMixBox = (from.zone === 'senbei_mixbox');
+    var markTop = fromMixBox && to.zone !== 'senbei_mixbox';
+    if (markTop) senbeiMarkTopLots(lots, from);
     lots.forEach(function (l) {
       from.lots = from.lots.filter(function (x) { return x !== l; });
-      var hit = to.lots.filter(function (x) {
-        return x && !x.ice && x.item === l.item && String(x.date || '') === String(l.date || '') && lotEa(x) === lotEa(l);
-      })[0];
+      var canMerge = !fromMixBox && !senbeiIsTopLot(l);
+      var hit = canMerge ? to.lots.filter(function (x) {
+        return x && !x.ice && !x.top && x.item === l.item && String(x.date || '') === String(l.date || '') && lotEa(x) === lotEa(l);
+      })[0] : null;
       if (hit) setPieces(hit, lotPieces(hit) + lotPieces(l));
       else to.lots.push(l);
     });
     to.lots.sort(cmpLot);
     touch(s);
-    return { ok: true, mixed: senbeiSlotMixed(to), pieces: senbeiSlotPieces(to), toLabel: slotDisplayId(to.id) };
+    return { ok: true, mixed: senbeiSlotMixed(to), pieces: senbeiSlotPieces(to), toLabel: slotDisplayId(to.id),
+      topLots: to.lots.filter(senbeiIsTopLot).length, markTop: markTop };
   }
 
   /** 합치기로 비게 된 혼합박스 보관 칸 정리 — 출고·요청 기록이 가리키지 않으면 지운다(빈 혼합박스 칸은 남기지 않는다) */
@@ -4983,7 +5012,7 @@ table.tg-tbl td.na{color:#CBD5E1}
       parts.push({
         slotId: slot.id, slotLabel: slotDisplayId(slot.id), lotId: lot.id, item: r.item,
         purpose: SENBEI_PURPOSE, date: r.date, eaPerBox: r.eaPerBox, pieces: take,
-        lot: Math.max(0, Math.round(num(lot.lot)))
+        lot: Math.max(0, Math.round(num(lot.lot))), top: !!lot.top, mixFrom: lot.mixFrom || ''
       });
     });
     var rec = {
@@ -5029,6 +5058,52 @@ table.tg-tbl td.na{color:#CBD5E1}
      4구 종합전병 박스는 원재료보관실·출하장의 일반 칸에 넣는다. */
   /** 이 칸은 혼합인가 — 로트가 2개 이상(날짜 또는 품목이 섞임) */
   function senbeiSlotMixed(slot) { return senbeiLotsOf(slot).length >= 2; }
+  /* ---------- 🧺 파렛트 위에 얹은 혼합박스 (v9.6) ----------
+     현장에서는 완성된 혼합박스를 파렛트 위에 그대로 얹어 둔다. 그 혼합박스에서 온 로트는
+     본 파렛트 로트와 **같은 품목·같은 소비기한이어도 절대 한 줄로 합치지 않는다**
+       (김 27.6.8 16박스 + 혼합박스 김 27.6.8 4패키지 + 혼합박스 김 27.6.8 6패키지 = 3줄)
+     카드에서는 위층(혼합박스) → 아래층(본 파렛트) 순서로, 층마다 품목끼리 붙여 보여 준다. */
+  function senbeiIsTopLot(lot) { return !!(lot && lot.top); }
+  /** 혼합박스에서 파렛트로 올라온 로트에 '위층' 표시를 붙인다 (파렛트 칸으로 갈 때만) */
+  function senbeiMarkTopLots(lots, fromSlot) {
+    var nm = '';
+    try { nm = (fromSlot && fromSlot.zone === 'senbei_mixbox') ? senbeiSlotName(fromSlot) : ''; } catch (e) { nm = ''; }
+    var n = 0;
+    (lots || []).forEach(function (l) {
+      if (!l || l.ice) return;
+      l.top = true;
+      if (nm) l.mixFrom = nm;
+      n++;
+    });
+    return n;
+  }
+  /** 품목끼리 붙게 하는 품목 순서 — 품목표(옛·김·잣·땅콩…) 순서, 모르는 품목은 이름순 */
+  function senbeiItemRank(name) {
+    var i = senbeiItems().indexOf(String(name || ''));
+    return i < 0 ? 900 : i;
+  }
+  /** 표시용 정렬 — 품목끼리 붙고, 같은 품목은 소비기한 빠른 순 */
+  function senbeiSortForDisplay(lots) {
+    return (lots || []).slice().sort(function (a, b) {
+      var ra = senbeiItemRank(a.item), rb = senbeiItemRank(b.item);
+      if (ra !== rb) return ra - rb;
+      if (ra === 900 && String(a.item || '') !== String(b.item || '')) return String(a.item) < String(b.item) ? -1 : 1;
+      return cmpLot(a, b);
+    });
+  }
+  /** 카드·확인 창에 쓸 두 층 — 위(혼합박스에서 올라온 로트) · 아래(본 파렛트 로트) */
+  function senbeiDisplayGroups(slot) {
+    var all = senbeiLotsOf(slot);
+    return {
+      top: senbeiSortForDisplay(all.filter(senbeiIsTopLot)),
+      base: senbeiSortForDisplay(all.filter(function (l) { return !senbeiIsTopLot(l); }))
+    };
+  }
+  /** 화면에 보여 줄 순서 그대로 — 위층 먼저, 그다음 아래층 */
+  function senbeiDisplayLots(slot) {
+    var g = senbeiDisplayGroups(slot);
+    return g.top.concat(g.base);
+  }
   /** 칸에 담긴 박스 수(소수) — 품목마다 1박스 입수가 달라도 함께 셀 수 있다 */
   function senbeiSlotBoxes(slot) {
     return senbeiLotsOf(slot).reduce(function (a, l) {
@@ -5051,6 +5126,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (order.length === 1) {
       var g0 = groups[order[0]];
       var b0 = Math.floor(g0.pieces / g0.ea), p0 = g0.pieces % g0.ea;
+      if (!b0) return nf(p0) + SENBEI_UNIT;      /* 한 박스도 안 되는 잔량은 '0박스 6패키지' 대신 '6패키지' */
       return p0 > 0 ? nf(b0) + '박스 ' + nf(p0) + SENBEI_UNIT : nf(b0) + '박스';
     }
     var boxes = 0, parts = [];
@@ -5164,14 +5240,15 @@ table.tg-tbl td.na{color:#CBD5E1}
 
   /** 한 칸에 품목·소비기한 로트를 더한다 (같은 품목·같은 기한·같은 입수는 한 로트로 합침)
       parts — 4구 종합 로트에 담기는 종류별 소비기한(옛·김·잣·땅콩)
-      lotNo — 현장에서 고른 LOT 번호(1~5). 없으면 0 — 다른 LOT 번호는 한 로트로 합치지 않는다. */
+      lotNo — 현장에서 고른 LOT 번호(1~5). 없으면 0 — 다른 LOT 번호는 한 로트로 합치지 않는다.
+      파렛트 위에 얹힌 혼합박스 로트(top)는 입고로도 한 줄로 합치지 않는다(v9.6). */
   function senbeiPutLot(s, slot, item, date, pieces, eaPerBox, parts, lotNo) {
     pieces = Math.max(0, Math.round(num(pieces)));
     if (!slot || pieces <= 0) return null;
     var ea = num(eaPerBox) > 0 ? num(eaPerBox) : senbeiEaPerBox(item);
     var ln = Math.max(0, Math.round(num(lotNo)));
     var lot = slotLots(slot).filter(function (l) {
-      return l && !l.ice && l.item === item && String(l.date || '') === String(date || '') && lotEa(l) === ea &&
+      return l && !l.ice && !l.top && l.item === item && String(l.date || '') === String(date || '') && lotEa(l) === ea &&
         (Math.max(0, Math.round(num(l.lot))) === ln);
     })[0];
     var created = false;
@@ -5429,7 +5506,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (w) cands.push(w);
     for (var i = 0; i < cands.length; i++) {
       var lots = senbeiLotsOf(cands[i]).filter(function (l) {
-        return l && l.item === item && lotEa(l) === ea && lotPieces(l) > 0 && lotPieces(l) % ea > 0;
+        return l && !l.top && l.item === item && lotEa(l) === ea && lotPieces(l) > 0 && lotPieces(l) % ea > 0;
       }).sort(cmpLot);
       if (!lots.length) continue;
       var lot = lots[0];
@@ -11235,7 +11312,10 @@ table.tg-tbl td.na{color:#CBD5E1}
 
   function senbeiCell(slot, shipOut) {
     if (!slot) return '';
-    var lots = senbeiLotsOf(slot);
+    /* 화면 순서 — 위에 올린 혼합박스(층) 먼저, 그다음 본 파렛트. 층마다 품목끼리 붙는다(v9.6) */
+    var lots = senbeiDisplayLots(slot);
+    var topLots = lots.filter(senbeiIsTopLot);
+    var baseLots = lots.filter(function (l) { return !senbeiIsTopLot(l); });
     var empty = !lots.length;
     var names = uniq(lots.map(function (l) { return l.item; }));
     var dim = '';
@@ -11256,11 +11336,23 @@ table.tg-tbl td.na{color:#CBD5E1}
         return '<b style="color:' + senbeiColor(n) + '">' + esc(senbeiShort(n)) + '</b>';
       }).join('<span class="sep">·</span>') + '</span>';
       /* 품목 · 소비기한 · 그 줄의 박스 수를 줄마다 다 보여 준다 */
-      h += '<span class="sbc-lots">' + lots.map(function (l) {
+      var sbcLotRow = function (l) {
         return '<span class="sl"><b style="color:' + senbeiColor(l.item) + '">' + esc(senbeiShort(l.item)) + '</b>' +
           '<span class="dt">' + esc(sbDateLotShort(l)) + '</span>' +
           '<i>' + fmtSenbei(lotPieces(l), lotEa(l)) + '</i></span>';
-      }).join('') + '</span>';
+      };
+      h += '<span class="sbc-lots">';
+      if (topLots.length) {
+        /* 위층 — 혼합박스에서 파렛트 위로 올라온 로트 (같은 날짜라도 본 파렛트와 따로) */
+        h += '<span class="sbc-grp top"><span class="sbc-grp-h"><i>혼합</i>위에 올린 혼합박스</span>' +
+          topLots.map(sbcLotRow).join('') + '</span>';
+      }
+      if (baseLots.length) {
+        h += '<span class="sbc-grp base' + (topLots.length ? ' sep' : '') + '">' +
+          (topLots.length ? '<span class="sbc-grp-h base">본 파렛트</span>' : '') +
+          baseLots.map(sbcLotRow).join('') + '</span>';
+      }
+      h += '</span>';
       h += '<span class="sbc-sum">총 ' + senbeiSlotQtyText(slot) + '</span>';
     }
     if (slot.note) h += '<span class="sbc-note">📍 ' + esc(slot.note) + '</span>';
@@ -13667,6 +13759,7 @@ table.tg-tbl td.na{color:#CBD5E1}
     return '<div class="lot' + (extra || '') + '">' +
       '<div class="lh sbl">' +
       '<span class="sbi" style="color:' + senbeiColor(lot.item) + '">' + esc(senbeiShort(lot.item)) + '</span>' +
+      (lot.top ? '<span class="badge gray">혼합박스에서 올림</span>' : '') +
       '<span class="sbd' + (p4 ? ' s4gu-main' : '') + '">소비기한 ' + (lot.date ? sbDate(lot.date) : '미기록') +
       (senbeiLotTag(lot) ? ' · ' + senbeiLotTag(lot) : '') +
       (p4 ? '<span class="s4gu-tag">대표</span>' : '') + '</span>' +
@@ -13992,13 +14085,21 @@ table.tg-tbl td.na{color:#CBD5E1}
 
   /* ---------- 🔀 전병 칸 끌어서 합치기 — B에 이미 전병이 있으면 어떻게 할지 묻는다 ---------- */
   function senbeiSlotMiniRows(slot) {
-    var lots = senbeiLotsOf(slot);
-    if (!lots.length) return '<div class="mg-lot empty">빈 칸</div>';
-    return lots.map(function (l) {
+    var g = senbeiDisplayGroups(slot);
+    if (!g.top.length && !g.base.length) return '<div class="mg-lot empty">빈 칸</div>';
+    var row = function (l) {
       return '<div class="mg-lot"><b style="color:' + senbeiColor(l.item) + '">' + esc(senbeiShort(l.item)) + '</b>' +
         '<span>' + (l.date ? sbDate(l.date) : '기한없음') + '</span>' +
         '<i>' + fmtSenbei(lotPieces(l), lotEa(l)) + '</i></div>';
-    }).join('');
+    };
+    var h = '';
+    if (g.top.length) {
+      h += '<div class="mg-grp-h top"><i>혼합</i>위에 올린 혼합박스</div>' + g.top.map(row).join('');
+    }
+    if (g.base.length) {
+      h += (g.top.length ? '<div class="mg-grp-h base">본 파렛트</div>' : '') + g.base.map(row).join('');
+    }
+    return h;
   }
   function sheetSenbeiMergeAsk() {
     var q = ui.sheet || {};
@@ -14044,6 +14145,7 @@ table.tg-tbl td.na{color:#CBD5E1}
         '<div class="note" style="margin-top:10px">' +
         '· <b>여기에 합치기</b> — <b>' + esc(fromNm) + '</b>의 전병을 <b>' + esc(toNm) + '</b>로 모두 옮겨 <b>1파렛트</b>에 합칩니다. ' +
         '같은 품목·같은 소비기한은 수량을 더하고, 다르면 각각 로트로 남겨 <b>소비기한 빠른 순</b>으로 놓습니다.<br>' +
+        '· <b>혼합박스는 위에 얹은 채로</b> — 혼합박스에서 온 전병은 <b>같은 품목·같은 날짜라도 본 파렛트와 합치지 않고</b> 따로 남아 <b>카드 위층</b>에 보입니다.<br>' +
         '· <b>자리 맞바꾸기</b> — 두 칸의 전병을 서로 바꿉니다.' +
         (senbeiIsMixedZone(to) && diffFlavor
           ? '<br>· ' + (senbeiIsRawSlot(to) ? '🏠 <b>원재료실</b>' : '🚚 <b>출하장</b>') + '이라 품목이 달라도 한 파렛트에 혼적합니다 — ' + esc(fromItems.filter(function (n) { return toItems.indexOf(n) < 0; }).map(senbeiShort).join('·')) +
@@ -15913,10 +16015,12 @@ table.tg-tbl td.na{color:#CBD5E1}
     var created = false;
     if (same) setPieces(same, lotPieces(same) + pieces);
     else {
-      b.lots.push(makeLot({
+      var nl = makeLot({
         id: nextId(state, 'lot', 'L'), item: lot.item, purpose: lot.purpose, date: lot.date,
         eaPerBox: e, pieces: pieces, note: lot.note
-      }));
+      });
+      if (lot.top) { nl.top = true; if (lot.mixFrom) nl.mixFrom = lot.mixFrom; }  /* 위에 얹은 혼합박스 층 유지(v9.6) */
+      b.lots.push(nl);
       created = true;
     }
     b.lots.sort(cmpLot);
@@ -23262,6 +23366,15 @@ table.tg-tbl td.na{color:#CBD5E1}
   var UPDATE_SEEN_KEY = 'tgd_seen_update_ver';
   var CHANGELOG = [
     {
+      id: 'v2026-12-10-3', date: '2026-12-10', title: '🧺 혼합박스는 파렛트 위에 얹은 채로 — 같은 날짜라도 따로 보이게',
+      items: [
+        '🧺 <b>같은 날짜라도 합치지 않습니다</b> — <b>김 27.6.8 16박스</b> 위에 <b>혼합박스 김 27.6.8 4패키지</b>·<b>6패키지</b>를 얹으면 예전엔 <b>17박스 한 줄</b>로 합쳐졌는데, 이제 <b>세 줄 그대로</b> 남습니다(본 파렛트 1줄 + 혼합박스 2줄).',
+        '🧱 <b>카드가 위·아래 두 층</b> — 위에는 <b>[혼합] 위에 올린 혼합박스</b>, 점선 아래에는 <b>본 파렛트</b>. 두 층 모두 <b>품목끼리 붙어서</b> 놓이고, 같은 품목 안에서는 <b>소비기한 빠른 순</b>입니다.',
+        '📦 <b>수량·출고는 그대로</b> — 맨 아래 합계는 예전처럼 <b>총 17박스</b>이고, 출고는 <b>소비기한 빠른 로트부터</b> 그대로 나갑니다. 합친 칸을 다른 자리로 <b>옮기거나 맞바꿔도</b> 위층은 위층으로 따라갑니다.',
+        '🗂️ <b>확인 창도 두 층</b> — 끌어다 놓으면 뜨는 합치기·맞바꾸기 확인 창에서도 어느 것이 <b>위에 얹힌 혼합박스</b>이고 어느 것이 <b>본 파렛트</b>인지 나눠 보여 줍니다.'
+      ]
+    },
+    {
       id: 'v2026-12-10-2', date: '2026-12-10', title: '🏠 원재료실도 품목이 달라도 같이 합치기 — 김·잣·땅콩 3가지 이상도 한 칸에',
       items: [
         '🏠 <b>원재료실 칸도 품목이 달라도 합칩니다</b> — 김 전병이 있는 <b>원재료실-1</b>에 잣 <b>혼합박스</b>를 끌어다 놓으면 <b>여기에 합치기</b>가 됩니다(출하장과 같습니다). <b>김·잣·땅콩·옛</b>처럼 <b>3가지 이상</b>을 한 칸에 합쳐도 품목마다 로트로 남아 <b>소비기한 빠른 순</b>으로 놓입니다.',
@@ -24496,6 +24609,9 @@ table.tg-tbl td.na{color:#CBD5E1}
     senbei4guParts: senbei4guParts, senbei4guWaitParts: senbei4guWaitParts, senbeiTrimParts: senbeiTrimParts,
     senbeiAddSlot: senbeiAddSlot, senbeiRemoveEmptySlots: senbeiRemoveEmptySlots, senbeiAddLoc: senbeiAddLoc,
     senbeiMergeInto: senbeiMergeInto, senbeiStackCands: senbeiStackCands,
+    /* 🧺 파렛트 위에 얹은 혼합박스 (v9.6) — 위층/아래층 표시·정렬 */
+    senbeiIsTopLot: senbeiIsTopLot, senbeiMarkTopLots: senbeiMarkTopLots, senbeiItemRank: senbeiItemRank,
+    senbeiSortForDisplay: senbeiSortForDisplay, senbeiDisplayGroups: senbeiDisplayGroups, senbeiDisplayLots: senbeiDisplayLots,
     senbeiSlotQtyText: senbeiSlotQtyText, sbDateShort: sbDateShort, senbeiDropEmptyMixBox: senbeiDropEmptyMixBox,
     senbeiStackPlan: senbeiStackPlan, senbeiStackShip: senbeiStackShip,
     renderSenbei: renderSenbei, renderSenbeiPrint: renderSenbeiPrint, senbeiReqCandidates: senbeiReqCandidates,
