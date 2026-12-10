@@ -470,10 +470,11 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
 .sbc-item b{font-weight:900}
 .sbc-item .sep{color:#94a3b8;font-weight:800;margin:0 2px;font-size:12px}
 .sbc-lots{display:flex;flex-direction:column;gap:2px;width:100%}
-/* 로트 한 줄 = 품목 · 소비기한 · 그 줄의 박스 수 — 합친 칸도 로트를 자르지 않고 줄마다 다 보여 준다 */
-.sbc-lots .sl{display:flex;align-items:baseline;gap:4px;min-width:0;line-height:1.22}
-.sbc-lots .sl b{font-size:11px;font-weight:900;color:#334155;flex:0 1 auto;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sbc-lots .sl .dt{font-size:9.5px;font-weight:800;color:#64748b;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+/* 로트 한 줄 = 품목 · 소비기한 · 그 줄의 박스 수 — 합친 칸도 로트를 자르지 않고 줄마다 다 보여 준다
+   (품목·날짜·수량은 …으로 잘리지 않는다 — 좁으면 수량이 다음 줄로 내려간다) */
+.sbc-lots .sl{display:flex;align-items:baseline;gap:4px;min-width:0;line-height:1.22;flex-wrap:wrap;row-gap:0}
+.sbc-lots .sl b{font-size:11px;font-weight:900;color:#334155;flex:0 0 auto;max-width:100%;white-space:nowrap}
+.sbc-lots .sl .dt{font-size:9.5px;font-weight:800;color:#64748b;flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sbc-lots .sl i{font-style:normal;font-size:12px;font-weight:900;color:inherit;flex:0 0 auto;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sbc-lots .sl.more{font-size:10.5px;font-weight:700;color:#94a3b8}
 .sbc-sum{margin-top:auto;padding-top:3px;border-top:1px dashed rgba(15,23,42,.14);font-size:12.5px;font-weight:900;color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25}
@@ -4752,6 +4753,15 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (senbeiIs4guItem(item) && kinds.every(senbeiIs4guItem)) return true;  /* 4구끼리는 함께 */
     return false;
   }
+  /** 🚚 출하장 칸 — 현장에서는 전병 종류가 달라도 한 파렛트에 혼적해 상차한다.
+      (원재료보관실·믹스보관실은 그대로 한 품목만 — v9.4 사용자 확정) */
+  function senbeiIsShipSlot(slot) { return !!(slot && slot.zone === 'senbei_ship'); }
+  /** 이 칸에 그 품목을 **합쳐도** 되는가 — 출하장은 품목이 달라도 되고, 나머지는 같은 품목(4구끼리)만 */
+  function senbeiMergeAccepts(slot, item) { return senbeiIsShipSlot(slot) || senbeiSlotAccepts(slot, item); }
+  /** 이 칸의 전병을 저 칸으로 통째로 합칠 수 없는 로트 — 하나라도 안 되면 합치기 불가(자리 맞바꾸기만) */
+  function senbeiMergeBlockedLots(from, to) {
+    return senbeiLotsOf(from).filter(function (l) { return !senbeiMergeAccepts(to, l.item); });
+  }
   /** 그 품목을 넣을 수 있는 칸 — 같은 품목 칸 → 빈 칸(출하장 → 원재료 → 기타) → 새 칸 */
   function senbeiSlotForItem(s, item, preferId) {
     var want = String(item || '');
@@ -4789,8 +4799,9 @@ table.tg-tbl td.na{color:#CBD5E1}
   function senbeiMixBoxItemText(slot) {
     return senbeiMixBoxItems(slot).map(function (n) { return senbeiShort(n); }).join('·');
   }
-  /** 한 칸의 전병을 다른 칸으로 통째로 옮긴다 — 이미 재고가 있는 칸을 고르면 품목이 달라도 합쳐 '혼합' 칸이 된다
-   *  단, 혼합박스 보관 칸끼리는 같은 전병끼리만 합친다(다른 품목은 자리 맞바꾸기만). */
+  /** 한 칸의 전병을 다른 칸으로 통째로 옮긴다 — 이미 재고가 있는 칸을 고르면 합쳐 '혼합' 칸이 된다
+   *  · 🚚 출하장 칸은 품목이 달라도 혼적한다(김 칸에 잣 혼합박스도 합침 — v9.4)
+   *  · 원재료보관실·믹스보관실은 같은 품목(4구끼리)만 합치고, 다르면 자리 맞바꾸기만 */
   function senbeiMergeInto(s, fromId, toId) {
     if (!can('move') && !can('in')) return { ok: false, error: '이동 권한이 없습니다.', code: 'forbidden' };
     var from = s.slots[fromId], to = s.slots[toId];
@@ -4800,10 +4811,10 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (senbeiMixBoxItemMismatch(from, to)) {
       return { ok: false, code: 'mixbox_same_only', error: '혼합박스는 같은 전병끼리만 합칠 수 있습니다 — 다른 전병은 자리 맞바꾸기만 됩니다.' };
     }
-    /* 일반 전병은 품목이 다르면 한 칸에 못 쌓는다 (4구 계열끼리만 예외) */
-    var badKind = senbeiLotsOf(from).filter(function (l) { return !senbeiSlotAccepts(to, l.item); })[0];
+    /* 일반 전병은 품목이 다르면 한 칸에 못 쌓는다 (4구 계열끼리만 예외) — 🚚 출하장 칸만 품목이 달라도 혼적한다 */
+    var badKind = senbeiMergeBlockedLots(from, to)[0];
     if (badKind) {
-      return { ok: false, code: 'diff_item', error: '품목이 다른 전병은 한 칸에 쌓지 않습니다 — ' + senbeiShort(badKind.item) + '은(는) ' + slotDisplayId(to.id) + '에 넣을 수 없습니다. 빈 칸이나 같은 품목 칸을 골라 주세요.' };
+      return { ok: false, code: 'diff_item', error: '품목이 다른 전병은 한 칸에 쌓지 않습니다 — ' + senbeiShort(badKind.item) + '은(는) ' + slotDisplayId(to.id) + '에 넣을 수 없습니다. 빈 칸이나 같은 품목 칸, 출하장 칸을 골라 주세요.' };
     }
     var lots = senbeiLotsOf(from).slice();
     if (!lots.length) return { ok: false, error: '옮길 전병이 없습니다.' };
@@ -13773,13 +13784,16 @@ table.tg-tbl td.na{color:#CBD5E1}
     if (!can('out')) return { body: '<div class="warn">출고 권한이 없습니다.</div>', foot: '<button class="btn btn-block" data-act="closeSheet">닫기</button>' };
     var lots = senbeiLotsOf(slot);
     if (!lots.length) return { body: '<div class="empty-note">출고할 전병이 없습니다.</div>', foot: '<button class="btn btn-block" data-act="view" data-v="detail">돌아가기</button>' };
-    var opts = '<option value="auto">선입선출 자동 (' + (sbDate(lots[0].date) || '기한없음') + (senbeiLotTag(lots[0]) ? ' ' + senbeiLotTag(lots[0]) : '') + '부터)</option>' +
+    var opts = '<option value="auto">선입선출 자동 · ' + esc(senbeiShort(lots[0].item)) + ' (' + (sbDate(lots[0].date) || '기한없음') + (senbeiLotTag(lots[0]) ? ' ' + senbeiLotTag(lots[0]) : '') + '부터)</option>' +
       lots.map(function (l) {
         return '<option value="' + esc(l.id) + '">' + (sbDate(l.date) || '기한없음') + (senbeiLotTag(l) ? ' · ' + senbeiLotTag(l) : '') + ' · ' + fmtSenbei(lotPieces(l), lotEa(l)) + ' · ' + esc(l.item) + '</option>';
       }).join('');
     var ea = lotEa(lots[0]);
-    var maxBox = Math.floor(senbeiSlotPieces(slot) / ea);
-    var def = piecesToBoxEa(senbeiSlotPieces(slot), ea);
+    /* 품목이 섞인 칸(🚚 출하장 혼적)은 선입선출 자동이 첫 로트의 품목만 빼므로 그 품목 몫으로 채운다 */
+    var poolPieces = lots.filter(function (l) { return l.item === lots[0].item && l.purpose === lots[0].purpose; })
+      .reduce(function (a, l) { return a + lotPieces(l); }, 0);
+    var maxBox = Math.floor(poolPieces / ea);
+    var def = piecesToBoxEa(poolPieces, ea);
     var sbDest = String(ui.sbOutDestText == null ? '출하' : ui.sbOutDestText);
     var body = '<div class="field"><label>출고 로트 (소비기한 빠른 순)</label><select id="outLot">' + opts + '</select></div>' +
       '<div class="note" style="margin-top:8px" id="outUnitNote">전병 · 1박스 = <b>' + ea + SENBEI_UNIT + '</b></div>' +
@@ -13919,15 +13933,18 @@ table.tg-tbl td.na{color:#CBD5E1}
     var isMixBox = slot.zone === 'senbei_mixbox';
     var others = senbeiSlots(state).filter(function (s) { return s.id !== slot.id; });
     var empties = others.filter(function (s) { return slotIsEmpty(s); });
-    /* 혼합박스 보관 칸끼리는 같은 전병끼리만 합치기 — 다른 전병의 혼합박스는 합치기 목록에서 뺐다 */
+    /* 혼합박스 보관 칸끼리는 같은 전병끼리만 · 원재료보관실 칸도 같은 품목만 — 합칠 수 없는 칸은 목록에서 뺐다 */
     var filledAll = others.filter(function (s) { return !slotIsEmpty(s); });
-    var blockedFilled = isMixBox ? filledAll.filter(function (s) { return senbeiMixBoxItemMismatch(slot, s); }) : [];
+    var blockedFilled = filledAll.filter(function (s) {
+      return isMixBox ? senbeiMixBoxItemMismatch(slot, s) : senbeiMergeBlockedLots(slot, s).length > 0;
+    });
     var filled = filledAll.filter(function (s) { return blockedFilled.indexOf(s) < 0; });
     var lots = senbeiLotsOf(slot);
     var body = '<div class="note">이 칸의 전병(<b>' + senbeiSlotQtyText(slot) +
-      '</b>)을 통째로 옮깁니다.<br>빈 칸은 그대로 옮기고, <b>이미 전병이 있는 칸</b>을 고르면 그 칸에 합쳐 <b>혼합</b> 칸이 됩니다 — <b>품목이 달라도</b> 됩니다.' +
-      (blockedFilled.length ? '<br>단, <b>혼합박스 보관</b> 칸끼리는 <b>같은 전병끼리만</b> 합칠 수 있습니다 — 다른 전병의 혼합박스(' +
-        esc(uniq(blockedFilled.map(function (s) { return senbeiMixBoxItemText(s); })).join(', ')) + ')는 목록에서 뺐습니다.' : '') + '</div>';
+      '</b>)을 통째로 옮깁니다.<br>빈 칸은 그대로 옮기고, <b>이미 전병이 있는 칸</b>을 고르면 그 칸에 합쳐 <b>혼합</b> 칸이 됩니다 — ' +
+      '<b>출하장 칸은 품목이 달라도</b> 혼적되고, 원재료보관실·믹스보관실은 <b>같은 품목</b>끼리만 합칩니다.' +
+      (blockedFilled.length ? '<br>단, <b>합칠 수 없는 칸</b>은 목록에서 뺐습니다 — 혼합박스 보관은 <b>같은 전병끼리만</b>, 원재료보관실·믹스보관실은 <b>같은 품목끼리만</b> 합칩니다 (빼 놓은 칸: ' +
+        esc(uniq(blockedFilled.map(function (s) { return s.zone === 'senbei_mixbox' ? senbeiSlotName(s) + ' ' + senbeiMixBoxItemText(s) : senbeiSlotName(s); })).join(', ')) + ').' : '') + '</div>';
     if (!others.length) {
       body += '<div class="warn" style="margin-top:10px">옮길 전병 칸이 없습니다.</div>';
       return { body: body, foot: '<button class="btn btn-block" data-act="view" data-v="detail">돌아가기</button>' };
@@ -13976,6 +13993,12 @@ table.tg-tbl td.na{color:#CBD5E1}
     }
     var fromNm = senbeiSlotName(from), toNm = senbeiSlotName(to);
     var mixBlocked = senbeiMixBoxItemMismatch(from, to);
+    /* 출하장은 품목이 달라도 혼적 — 나머지 칸은 품목이 다르면 합칠 수 없다(자리 맞바꾸기만) */
+    var diffBlocked = !mixBlocked && senbeiMergeBlockedLots(from, to).length > 0;
+    var fromItems = uniq(senbeiLotsOf(from).map(function (l) { return String(l.item || ''); }));
+    var toItems = uniq(senbeiLotsOf(to).map(function (l) { return String(l.item || ''); }));
+    var diffFlavor = fromItems.some(function (n) { return toItems.indexOf(n) < 0; });
+    var blocked = mixBlocked || diffBlocked;
     var body =
       '<div class="note">두 칸에 모두 전병이 있습니다. 어떻게 할까요?</div>' +
       '<div class="mgpair">' +
@@ -13993,23 +14016,33 @@ table.tg-tbl td.na{color:#CBD5E1}
         '<b>' + esc(fromNm) + '</b>(' + esc(senbeiMixBoxItemText(from)) + ') 와 <b>' + esc(toNm) + '</b>(' + esc(senbeiMixBoxItemText(to)) + ') 는 품목이 달라 ' +
         '<b>1파렛트로 합칠 수 없고, 자리 맞바꾸기만</b> 됩니다.' +
         '<div style="margin-top:5px;font-weight:600;color:#7f1d1d">출하장 · 원재료보관실 · 믹스보관실 파렛트에 올릴 때는 품목이 달라도 혼적할 수 있습니다.</div></div>';
+    } else if (diffBlocked) {
+      body +=
+        '<div class="warn" style="margin-top:10px;line-height:1.55">🔒 품목이 다른 전병은 원재료보관실 칸에 같이 쌓지 않습니다.<br>' +
+        '<b>' + esc(fromNm) + '</b>(' + esc(fromItems.map(senbeiShort).join('·')) + ') 와 <b>' + esc(toNm) + '</b>(' + esc(toItems.map(senbeiShort).join('·')) + ') 는 품목이 달라 ' +
+        '<b>1파렛트로 합칠 수 없고, 자리 맞바꾸기만</b> 됩니다.' +
+        '<div style="margin-top:5px;font-weight:600;color:#7f1d1d">🚚 <b>출하장 칸</b>으로 옮기면 품목이 달라도 한 파렛트에 혼적할 수 있습니다.</div></div>';
     } else {
       body +=
         '<div class="note" style="margin-top:10px">' +
         '· <b>여기에 합치기</b> — <b>' + esc(fromNm) + '</b>의 전병을 <b>' + esc(toNm) + '</b>로 모두 옮겨 <b>1파렛트</b>에 합칩니다. ' +
         '같은 품목·같은 소비기한은 수량을 더하고, 다르면 각각 로트로 남겨 <b>소비기한 빠른 순</b>으로 놓습니다.<br>' +
         '· <b>자리 맞바꾸기</b> — 두 칸의 전병을 서로 바꿉니다.' +
+        (senbeiIsShipSlot(to) && diffFlavor
+          ? '<br>· 🚚 <b>출하장</b>이라 품목이 달라도 한 파렛트에 혼적합니다 — ' + esc(fromItems.filter(function (n) { return toItems.indexOf(n) < 0; }).map(senbeiShort).join('·')) +
+            '도 각각 로트로 남아 <b>소비기한 빠른 순</b>으로 놓입니다.'
+          : '') +
         '</div>';
     }
-    var foot = mixBlocked
+    var foot = blocked
       ? '<button class="btn" data-act="closeSheet" style="flex:0 0 auto">취소</button>' +
-        '<button class="btn" data-act="sbMergeGo" disabled title="혼합박스는 같은 전병끼리만 합칠 수 있습니다" style="flex:1.4;font-size:13.5px">여기에 합치기 (1파렛트)</button>' +
+        '<button class="btn" data-act="sbMergeGo" disabled title="' + (mixBlocked ? '혼합박스는 같은 전병끼리만 합칠 수 있습니다' : '품목이 다른 전병은 원재료보관실 칸에 쌓지 않습니다 — 출하장 칸에 합치세요') + '" style="flex:1.4;font-size:13.5px">여기에 합치기 (1파렛트)</button>' +
         '<button class="btn btn-primary" data-act="sbMergeSwap" style="flex:1">자리 맞바꾸기</button>'
       : '<button class="btn" data-act="closeSheet" style="flex:0 0 auto">취소</button>' +
         '<button class="btn" data-act="sbMergeSwap" style="flex:1">자리 맞바꾸기</button>' +
         '<button class="btn btn-primary" data-act="sbMergeGo" style="flex:1.4;font-size:13.5px">여기에 합치기 (1파렛트)</button>';
     return {
-      title: mixBlocked ? '🔀 합치기 불가 · 맞바꾸기' : '🔀 합치기 · 맞바꾸기',
+      title: blocked ? '🔀 합치기 불가 · 맞바꾸기' : '🔀 합치기 · 맞바꾸기',
       sub: esc(fromNm) + ' → ' + esc(toNm),
       body: body,
       foot: foot
@@ -15615,7 +15648,13 @@ table.tg-tbl td.na{color:#CBD5E1}
     var f = readOutForm();
     var slot = state.slots[ui.sheet.id];
     if (!slot) return;
-    var pieces = f.mode === 'auto' ? slotPieces(slot) : (f.refLot ? lotPieces(f.refLot) : 0);
+    var pieces;
+    if (f.mode === 'auto' && f.refLot) {
+      /* 품목이 섞인 칸(출하장 혼적) — 선입선출 자동은 그 품목 몫만 빠진다 */
+      pieces = slotLots(slot).filter(function (l) {
+        return !l.ice && l.item === f.refLot.item && l.purpose === f.refLot.purpose;
+      }).reduce(function (a, l) { return a + lotPieces(l); }, 0);
+    } else pieces = f.refLot ? lotPieces(f.refLot) : 0;
     var q = piecesToBoxEa(pieces, f.ea);
     var b = document.getElementById('outBox'), ea = document.getElementById('outEa');
     if (b) b.value = q.boxes;
@@ -16747,13 +16786,16 @@ table.tg-tbl td.na{color:#CBD5E1}
       if (ls.length) {
         d.item = ls[0].item;
         d.eaPerBox = lotEa(ls[0]);
-        var q = piecesToBoxEa(senbeiSlotPieces(slot), d.eaPerBox);
+        /* 품목이 섞인 칸(출하장 혼적) — 한 요청에는 한 품목만 담으므로 첫 로트 품목 몫으로 채운다 */
+        var samePieces = ls.filter(function (l) { return l.item === ls[0].item && l.purpose === ls[0].purpose; })
+          .reduce(function (a, l) { return a + lotPieces(l); }, 0);
+        var q = piecesToBoxEa(samePieces, d.eaPerBox);
         d.boxes = q.boxes; d.ea = q.ea;
         d.slotId = slot.id;
         d.pickedKeys = [slot.id];
         d.pickedMap['sb::' + slot.id] = {
           mapKey: 'sb::' + slot.id, key: slot.id, item: ls[0].item, slotId: slot.id, slotLabel: senbeiSlotName(slot),
-          purpose: SENBEI_PURPOSE, eaPerBox: d.eaPerBox, pieces: senbeiSlotPieces(slot),
+          purpose: SENBEI_PURPOSE, eaPerBox: d.eaPerBox, pieces: samePieces,
           date: ls[0].date || '', lotDetails: ls.map(function (l) { return (l.date ? sbDate(l.date) : '기한없음') + ' ' + fmtSenbei(lotPieces(l), lotEa(l)); })
         };
       }
