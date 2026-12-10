@@ -4859,10 +4859,12 @@ table.tg-tbl td.na{color:#CBD5E1}
        (김 16박스 + 혼합 4패키지 + 혼합 6패키지 = 3줄 그대로) */
     var fromMixBox = (from.zone === 'senbei_mixbox');
     var markTop = fromMixBox && to.zone !== 'senbei_mixbox';
+    /* 합쳐도 되는 로트인가 — 혼합박스에서 온 로트와 원래 위층이던 로트는 어떤 경우에도 합치지 않는다 */
+    var wasLayer = lots.map(function (l) { return fromMixBox || senbeiIsTopLot(l); });
     if (markTop) senbeiMarkTopLots(lots, from);
-    lots.forEach(function (l) {
+    lots.forEach(function (l, i) {
       from.lots = from.lots.filter(function (x) { return x !== l; });
-      var canMerge = !fromMixBox && !senbeiIsTopLot(l);
+      var canMerge = !wasLayer[i];
       var hit = canMerge ? to.lots.filter(function (x) {
         return x && !x.ice && !x.top && x.item === l.item && String(x.date || '') === String(l.date || '') && lotEa(x) === lotEa(l);
       })[0] : null;
@@ -5091,9 +5093,12 @@ table.tg-tbl td.na{color:#CBD5E1}
       return cmpLot(a, b);
     });
   }
-  /** 카드·확인 창에 쓸 두 층 — 위(혼합박스에서 올라온 로트) · 아래(본 파렛트 로트) */
+  /** 카드·확인 창에 쓸 두 층 — 위(혼합박스에서 올라온 로트) · 아래(본 파렛트 로트)
+      혼합박스 보관 칸 안에는 위/아래 층이 없다 — 박스 안은 한 줄씩 그대로 보여 준다. */
   function senbeiDisplayGroups(slot) {
     var all = senbeiLotsOf(slot);
+    var inBox = !!(slot && slot.zone === 'senbei_mixbox');
+    if (inBox) return { top: [], base: senbeiSortForDisplay(all) };
     return {
       top: senbeiSortForDisplay(all.filter(senbeiIsTopLot)),
       base: senbeiSortForDisplay(all.filter(function (l) { return !senbeiIsTopLot(l); }))
