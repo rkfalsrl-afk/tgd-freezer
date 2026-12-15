@@ -2466,6 +2466,49 @@ table.tg-tbl td.na{color:#CBD5E1}
   .tgp-note{font-size:6.8pt;color:#64748B;margin-top:.8mm}
 }
 
+
+/* ══════════ © 푸터 · 이용약관 팝업 (2026-12-16 · 4개 앱 공통) ══════════ */
+.tgt-foot{display:block;margin:0;padding:14px 12px 15px;text-align:center;font-size:11px;line-height:1.65;
+  color:#94a3b8;font-weight:600;letter-spacing:-.005em;word-break:keep-all}
+.tgt-foot.in-footer{padding:6px 0 0}
+.tgt-foot.tgt-lockfoot{padding:14px 0 0;font-size:10.5px;color:#aab6c6}
+.tgt-foot .tgt-link{display:inline;margin:0;padding:2px 1px;border:0;background:none;font:inherit;font-weight:800;
+  color:#8794a7;text-decoration:underline;text-underline-offset:2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tgt-foot.tgt-lockfoot .tgt-link{color:#aab6c6}
+.tgt-foot .tgt-link:hover,.tgt-foot .tgt-link:focus-visible{color:#334155}
+.tgt-ov{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:16px;
+  background:rgba(15,23,42,.56);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.tgt-ov.on{display:flex}
+.tgt-card{width:100%;max-width:470px;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;
+  background:#fff;border-radius:18px;box-shadow:0 30px 64px -24px rgba(2,6,23,.62);animation:tgtIn .16s ease-out}
+@keyframes tgtIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.tgt-h{display:flex;align-items:center;gap:9px;padding:14px 15px;flex:0 0 auto;
+  background:linear-gradient(180deg,#1b2942 0%,#162238 100%);color:#fff}
+.tgt-h .tgt-ic{width:29px;height:29px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;
+  background:rgba(255,255,255,.13);color:#d7e3f3}
+.tgt-h .tgt-ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tgt-h h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.32}
+.tgt-x{margin-left:auto;width:32px;height:32px;flex:0 0 auto;border:0;border-radius:9px;background:rgba(255,255,255,.1);
+  color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.tgt-x:hover,.tgt-x:focus-visible{background:rgba(255,255,255,.22)}
+.tgt-b{padding:15px 16px 3px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;overscroll-behavior:contain}
+.tgt-meta{margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid #f1f5f9;font-size:11px;font-weight:700;color:#8f9cb0;letter-spacing:-.01em}
+.tgt-b section{padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid #eef2f7}
+.tgt-b section:last-child{border-bottom:0;margin-bottom:0;padding-bottom:6px}
+.tgt-b h3{margin:0 0 5px;font-size:13px;font-weight:800;color:#162238;letter-spacing:-.015em;
+  display:flex;align-items:flex-start;gap:7px;line-height:1.45}
+.tgt-b h3 i{width:6px;height:6px;margin-top:5px;border-radius:50%;background:#3b7bf5;display:inline-block;flex:0 0 auto}
+.tgt-b p{margin:0;font-size:12.5px;line-height:1.7;color:#475569;word-break:keep-all;overflow-wrap:anywhere}
+.tgt-b p b{color:#162238;font-weight:800}
+.tgt-f{padding:11px 15px calc(11px + env(safe-area-inset-bottom));flex:0 0 auto;border-top:1px solid #eef2f7;
+  background:#fbfcfe;display:flex;justify-content:flex-end;gap:8px}
+.tgt-ok{min-height:42px;padding:0 22px;border:0;border-radius:11px;background:#162238;color:#fff;
+  font-size:13.5px;font-weight:800;cursor:pointer}
+.tgt-ok:hover,.tgt-ok:focus-visible{background:#22304a}
+/* 원가 계산기 잠금 화면 푸터 — © 줄과 안내 줄을 두 줄로 나란히 */
+.lock-foot{flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+body.tgt-open{overflow:hidden}
+@media print{.tgt-foot,.tgt-ov{display:none !important}}
 </style>
 </head>
 <body>
@@ -2594,6 +2637,9 @@ table.tg-tbl td.na{color:#CBD5E1}
 <div id="panel-sum" class="panel hidden" style="padding-top:12px"></div>
 
 <!-- ================= 하단 탭 ================= -->
+<!-- © 푸터 -->
+<footer class="tgt-foot">© 갈민기 · 개인 제작 도구 · <button type="button" class="tgt-link" data-tgt-open aria-haspopup="dialog">이용약관</button></footer>
+
 <nav class="tabbar" id="tabbar">
   <div class="wrap">
     <button data-tab="map" class="on">
@@ -2712,6 +2758,7 @@ table.tg-tbl td.na{color:#CBD5E1}
       <button class="btn btn-primary btn-block" id="pendingBtn" data-act="pendingCheck" style="margin-top:10px;min-height:46px">다시 확인</button>
       <button class="btn btn-block" data-act="pendingBack" style="margin-top:8px">다른 이름으로 로그인</button>
     </div>
+<div class="tgt-foot tgt-lockfoot">© 갈민기 · 개인 제작 도구 · <button type="button" class="tgt-link" data-tgt-open aria-haspopup="dialog">이용약관</button></div>
   </div>
 </div>
 
@@ -27692,6 +27739,81 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     });
   });
 }
+</script>
+
+<!-- ==================== 이용약관 팝업 (앱 자체 HTML 팝업 · 브라우저 alert 사용 안 함) ==================== -->
+<div class="tgt-ov" id="tgtOv" role="dialog" aria-modal="true" aria-labelledby="tgtTitle">
+  <div class="tgt-card">
+    <div class="tgt-h">
+      <span class="tgt-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 3.4h7.2l3.6 3.6v13a.8.8 0 0 1-.8.8H6.6a.8.8 0 0 1-.8-.8V4.2a.8.8 0 0 1 .8-.8Z"/><path d="M13.4 3.6v3.8h3.9"/><path d="M8.6 11.4h6.4M8.6 14.6h6.4M8.6 17.4h4"/></svg></span>
+      <h2 id="tgtTitle">이용약관 및 프로그램 안내</h2>
+      <button type="button" class="tgt-x" data-tgt-close aria-label="닫기">✕</button>
+    </div>
+    <div class="tgt-b">
+      <p class="tgt-meta">2026년 12월 16일 안내</p>
+
+      <section>
+        <h3><i></i>1. 프로그램 소유권 및 무상 지원</h3>
+        <p>본 웹앱은 제작자(<b>갈민기</b>)가 개인 계정·도구로 자발적으로 제작하여 재직 중 업무 편의를 위해 <b>무상으로 사용을 지원</b>하는 개인 프로그램입니다.
+           회사(태극당)에 귀속되는 저작물이나 상시 유지·보수를 의무로 하는 공식 사내 시스템이 아닙니다.</p>
+      </section>
+
+      <section>
+        <h3><i></i>2. 데이터 귀속 및 반출</h3>
+        <p>앱에 입력된 <b>생산·재고·수리·원가 등 업무 데이터는 회사(태극당)에 귀속</b>되며,
+           앱 내 <b>엑셀·PDF 내보내기 및 시트 기능</b>을 통해 언제든 내려받을 수 있습니다.</p>
+      </section>
+
+      <section>
+        <h3><i></i>3. 퇴사·운영 종료 시 처리</h3>
+        <p>제작자의 퇴사 또는 운영 종료 시, 기존 입력 데이터를 <b>엑셀·시트 파일 등으로 인계</b>한 뒤
+           본 웹앱의 <b>서버 및 접속은 종료</b>됩니다.</p>
+      </section>
+
+      <section>
+        <h3><i></i>4. 무단 복제·이관 금지</h3>
+        <p>본 웹앱의 <b>소스코드 및 화면 구성에 대한 권리는 제작자</b>에게 있으며,
+           사전 협의 없이 무단으로 복제하거나 외부로 이관할 수 없습니다.</p>
+      </section>
+    </div>
+    <div class="tgt-f">
+      <button type="button" class="tgt-ok" data-tgt-close autofocus>확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* 이용약관 팝업 — 앱이 직접 그리는 HTML 팝업 (2026-12-16)
+   window.alert/confirm 은 폰 웹뷰·인앱브라우저에서 막히거나 조용히 닫히므로 쓰지 않는다. */
+(function () {
+  var ov = document.getElementById('tgtOv');
+  if (!ov) return;
+  var lastFocus = null;
+  function open(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    lastFocus = document.activeElement;
+    ov.classList.add('on');
+    document.body.classList.add('tgt-open');
+    var body = ov.querySelector('.tgt-b'); if (body) body.scrollTop = 0;
+    var ok = ov.querySelector('.tgt-ok');
+    if (ok) { try { ok.focus({ preventScroll: true }); } catch (err) { try { ok.focus(); } catch (e2) {} } }
+  }
+  function close() {
+    ov.classList.remove('on');
+    document.body.classList.remove('tgt-open');
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (err) {} }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-tgt-open]')) { open(e); return; }
+    if (t.closest('[data-tgt-close]')) { e.preventDefault(); close(); return; }
+    if (t === ov) close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && ov.classList.contains('on')) close();
+  });
+})();
 </script>
 </body>
 </html>
