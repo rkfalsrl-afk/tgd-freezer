@@ -2302,6 +2302,9 @@ body.wfdragging{cursor:grabbing}
 .tg-chip.on{background:var(--c,#16223A);border-color:var(--c,#16223A);color:#fff;box-shadow:0 3px 8px -5px rgba(15,23,42,.7)}
 .tg-cdot{width:6px;height:6px;border-radius:50%;flex:0 0 auto;display:inline-block}
 .tg-chip.on .tg-cdot{background:#fff !important;opacity:.92}
+/* 센서를 고르면 엑셀 내려받기도 그 센서만 — 칩 아래 한 줄 안내 */
+.tg-picknote{display:flex;align-items:center;gap:5px;margin:2px 0 8px;font-size:10.5px;font-weight:700;color:#64748B;letter-spacing:-.01em}
+.tg-picknote b{color:#B45309}
 /* 그래프 */
 .tg-chart{position:relative;border:1px solid #E8EDF5;border-radius:16px;
   background:radial-gradient(125% 95% at 50% 0%,#FCFDFF 0%,#F5F9FD 100%);padding:6px 4px 0;overflow:hidden;
@@ -2764,7 +2767,7 @@ body.tgt-open{overflow:hidden}
 
 <script id="initData" type="application/json">{"sheet":"11.27","source":"냉동실 재고용(11월).xlsx › 11.27","palletBoxes":54,"layout":{"lines":["1번라인","2번라인","3번라인","4번라인","5번라인","6번라인","7번라인"],"rows":[1,7,13,19,26,32,38],"bands":[{"key":"main","label":"안쪽","rows":[1,7,13,19,26,32]},{"key":"front","label":"문 옆 (안쪽)","rows":[38]}],"door":{"label":"문 · 출입구","position":"bottom"}},"slots":[{"id":"1번라인-1","zone":"pallet","line":"1번라인","row":1,"seq":1,"band":"main","ref":"B1","purpose":"ecom","purposeLabel":"이커머스","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":54,"ea":0,"purpose":"ecom","eaPerBox":80}]},{"id":"2번라인-1","zone":"pallet","line":"2번라인","row":1,"seq":1,"band":"main","ref":"E1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-1","zone":"pallet","line":"3번라인","row":1,"seq":1,"band":"main","ref":"H1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-1","zone":"pallet","line":"4번라인","row":1,"seq":1,"band":"main","ref":"K1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-1","zone":"pallet","line":"5번라인","row":1,"seq":1,"band":"main","ref":"N1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":16,"ea":27,"purpose":"p3","eaPerBox":100},{"date":"2026-11-27","item":"태극당모나카","boxes":37,"ea":73,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-1","zone":"pallet","line":"6번라인","row":1,"seq":1,"band":"main","ref":"Q1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":0,"ea":25,"purpose":"p3","eaPerBox":100},{"date":"2026-11-26","item":"태극당모나카","boxes":53,"ea":75,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-1","zone":"pallet","line":"7번라인","row":1,"seq":1,"band":"main","ref":"T1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-2","zone":"pallet","line":"1번라인","row":7,"seq":2,"band":"main","ref":"B7","purpose":"ecom","purposeLabel":"이커머스","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"ecom","eaPerBox":80}]},{"id":"2번라인-2","zone":"pallet","line":"2번라인","row":7,"seq":2,"band":"main","ref":"E7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-2","zone":"pallet","line":"3번라인","row":7,"seq":2,"band":"main","ref":"H7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-2","zone":"pallet","line":"4번라인","row":7,"seq":2,"band":"main","ref":"K7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-2","zone":"pallet","line":"5번라인","row":7,"seq":2,"band":"main","ref":"N7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-2","zone":"pallet","line":"6번라인","row":7,"seq":2,"band":"main","ref":"Q7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-2","zone":"pallet","line":"7번라인","row":7,"seq":2,"band":"main","ref":"T7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-3","zone":"pallet","line":"1번라인","row":13,"seq":3,"band":"main","ref":"B13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-3","zone":"pallet","line":"2번라인","row":13,"seq":3,"band":"main","ref":"E13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-3","zone":"pallet","line":"3번라인","row":13,"seq":3,"band":"main","ref":"H13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-3","zone":"pallet","line":"4번라인","row":13,"seq":3,"band":"main","ref":"K13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-3","zone":"pallet","line":"5번라인","row":13,"seq":3,"band":"main","ref":"N13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-3","zone":"pallet","line":"6번라인","row":13,"seq":3,"band":"main","ref":"Q13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-11","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-3","zone":"pallet","line":"7번라인","row":13,"seq":3,"band":"main","ref":"T13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-11","item":"태극당모나카","boxes":32,"ea":0,"purpose":"p3","eaPerBox":100},{"date":"2026-11-12","item":"태극당모나카","boxes":15,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-4","zone":"pallet","line":"1번라인","row":19,"seq":4,"band":"main","ref":"B19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-4","zone":"pallet","line":"2번라인","row":19,"seq":4,"band":"main","ref":"E19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-4","zone":"pallet","line":"3번라인","row":19,"seq":4,"band":"main","ref":"H19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-4","zone":"pallet","line":"4번라인","row":19,"seq":4,"band":"main","ref":"K19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-4","zone":"pallet","line":"5번라인","row":19,"seq":4,"band":"main","ref":"N19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-4","zone":"pallet","line":"6번라인","row":19,"seq":4,"band":"main","ref":"Q19","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-10-28","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-4","zone":"pallet","line":"7번라인","row":19,"seq":4,"band":"main","ref":"T19","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-10-28","item":"태극당모나카","boxes":17,"ea":0,"purpose":"p3","eaPerBox":100},{"date":"2026-11-11","item":"태극당모나카","boxes":37,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-5","zone":"pallet","line":"1번라인","row":26,"seq":5,"band":"main","ref":"B26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-5","zone":"pallet","line":"2번라인","row":26,"seq":5,"band":"main","ref":"E26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-5","zone":"pallet","line":"3번라인","row":26,"seq":5,"band":"main","ref":"H26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-5","zone":"pallet","line":"4번라인","row":26,"seq":5,"band":"main","ref":"K26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-5","zone":"pallet","line":"5번라인","row":26,"seq":5,"band":"main","ref":"N26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-5","zone":"pallet","line":"6번라인","row":26,"seq":5,"band":"main","ref":"Q26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"7번라인-5","zone":"pallet","line":"7번라인","row":26,"seq":5,"band":"main","ref":"T26","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-05","item":"초코모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-6","zone":"pallet","line":"1번라인","row":32,"seq":6,"band":"main","ref":"B32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-6","zone":"pallet","line":"2번라인","row":32,"seq":6,"band":"main","ref":"E32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-6","zone":"pallet","line":"3번라인","row":32,"seq":6,"band":"main","ref":"H32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-6","zone":"pallet","line":"4번라인","row":32,"seq":6,"band":"main","ref":"K32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-6","zone":"pallet","line":"5번라인","row":32,"seq":6,"band":"main","ref":"N32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-6","zone":"pallet","line":"6번라인","row":32,"seq":6,"band":"main","ref":"Q32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"7번라인-6","zone":"pallet","line":"7번라인","row":32,"seq":6,"band":"main","ref":"T32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-7","zone":"pallet","line":"2번라인","row":38,"seq":7,"band":"front","ref":"E38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":19,"ea":71,"purpose":"p3","eaPerBox":100}]},{"id":"3번라인-7","zone":"pallet","line":"3번라인","row":38,"seq":7,"band":"front","ref":"H38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-05","item":"초코모나카","boxes":13,"ea":32,"purpose":"p3","eaPerBox":100}]},{"id":"4번라인-7","zone":"pallet","line":"4번라인","row":38,"seq":7,"band":"front","ref":"K38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-25","item":"찹쌀모나카","boxes":0,"ea":50,"purpose":"p3","eaPerBox":100}]},{"id":"5번라인-7","zone":"pallet","line":"5번라인","row":38,"seq":7,"band":"front","ref":"N38","purpose":null,"purposeLabel":null,"lots":[{"item":"얼음","purpose":"ice","ice":true}]},{"id":"6번라인-7","zone":"pallet","line":"6번라인","row":38,"seq":7,"band":"front","ref":"Q38","purpose":null,"purposeLabel":null,"lots":[{"item":"얼음","purpose":"ice","ice":true}]},{"id":"선반","zone":"shelf","name":"선반","line":"X","row":39,"band":"shelf","ref":"X39","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2층선반","zone":"shelf","name":"2층선반","line":"AA","row":39,"band":"shelf","ref":"AA39","purpose":null,"purposeLabel":null,"lots":[]}],"side":[]}</script>
 <script>
-/* 냉동실 재고·출고 관리 미니앱 — 단일 파일용 인라인 JS (외부 CDN 없음) · v9.25 (2026-12-17) — 출고 요청 완료 내역 날짜별 탭 · 요청·확인·처리 날짜+시간(MM/DD HH:MM) · 상단 저장·동기화 시각 배지 · 폰 웹뷰 확인창 · [54박스 채우기] · Enter 담기 · 30초 폴링 */
+/* 냉동실 재고·출고 관리 미니앱 — 단일 파일용 인라인 JS (외부 CDN 없음) · v9.26 (2026-12-17) — 출고 요청 완료 내역 날짜별 탭 · 온도 기록 엑셀(.xlsx) 센서 선택 + 냉동실·냉장창고 시트 분리 · 상단 저장·동기화 시각 배지 · 폰 웹뷰 확인창 · [54박스 채우기] · Enter 담기 · 30초 폴링 */
 (function (global) {
   'use strict';
 
@@ -24076,7 +24079,7 @@ body.tgt-open{overflow:hidden}
     var n = parseInt(m[1], 16);
     return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
   }
-  /* 화면에서 지금 보고 있는 센서 (전체 / 냉동고만 / 센서 하나) */
+  /* 화면에서 지금 보고 있는 센서 (전체 / 냉동실만 / 냉장창고만 / 센서 하나) — 엑셀·표·범례가 같은 기준 */
   function tgFilterSensors() {
     var all = tgSensorsOf();
     var f = tempG.filter || 'all';
@@ -24085,21 +24088,33 @@ body.tgt-open{overflow:hidden}
       var fr = all.filter(function (s) { return tgIsFreezer(s); });
       return fr.length ? fr : all;
     }
+    if (f === 'chill') {
+      var ch = all.filter(function (s) { return !tgIsFreezer(s); });
+      return ch.length ? ch : all;
+    }
     return all.indexOf(f) >= 0 ? [f] : all;
   }
   function tgFilterName() {
     var f = tempG.filter || 'all';
-    return f === 'all' ? '전체' : (f === 'freezer' ? '냉동고' : f);
+    if (f === 'all') return '전체';
+    if (f === 'freezer') return '냉동실';
+    if (f === 'chill') return '냉장창고';
+    return f;
   }
   /* 센서 필터 칩 — 실제 센서 목록에서 그대로 만든다 */
   function tgFilterChips() {
     var all = tgSensorsOf(), f = tempG.filter || 'all';
     var freezer = all.filter(function (s) { return tgIsFreezer(s); });
+    var chill = all.filter(function (s) { return !tgIsFreezer(s); });
     var h = '<button type="button" class="tg-chip' + (f === 'all' ? ' on' : '') +
       '" data-act="tempFilter" data-v="all" aria-pressed="' + (f === 'all') + '">전체</button>';
     if (freezer.length && all.length > 1) {
       h += '<button type="button" class="tg-chip' + (f === 'freezer' ? ' on' : '') +
-        '" data-act="tempFilter" data-v="freezer" aria-pressed="' + (f === 'freezer') + '">냉동고만</button>';
+        '" data-act="tempFilter" data-v="freezer" aria-pressed="' + (f === 'freezer') + '">냉동실만</button>';
+    }
+    if (chill.length && all.length > 1) {
+      h += '<button type="button" class="tg-chip' + (f === 'chill' ? ' on' : '') +
+        '" data-act="tempFilter" data-v="chill" aria-pressed="' + (f === 'chill') + '">냉장창고만</button>';
     }
     all.forEach(function (s, i) {
       var on = (f === s);
@@ -24458,7 +24473,7 @@ body.tgt-open{overflow:hidden}
   }
   function tempSheet() {
     var __known = tgSensorsOf();
-    if (__known.length && tempG.filter !== 'all' && tempG.filter !== 'freezer' &&
+    if (__known.length && tempG.filter !== 'all' && tempG.filter !== 'freezer' && tempG.filter !== 'chill' &&
       __known.indexOf(tempG.filter) < 0) tempG.filter = 'all';
     var body = '<div class="tg">';
     /* ⚙️ 적정온도 설정 패널 — 헤더 버튼으로 열고 닫는다 */
@@ -24471,7 +24486,8 @@ body.tgt-open{overflow:hidden}
       body += tgEmptyMessage();
     } else {
       body += tgSummaryCards();
-      body += '<div class="tg-panel">' + tgFilterChips() + '</div>';
+      body += '<div class="tg-panel">' + tgFilterChips() + '</div>' +
+        '<div class="tg-picknote"><b>📊 엑셀</b>은 지금 고른 센서만 내려받습니다</div>';
       body += '<div class="tg-chart">' + tgChartSVG({}) + '<div class="tg-tip"></div></div>';
       body += tgChartFoot();
       body += '<button type="button" class="tg-fold" data-act="tempTable">' +
@@ -24615,53 +24631,99 @@ body.tgt-open{overflow:hidden}
     });
   }
 
-  /* ---------- 엑셀(.xls HTML 표) 내려받기 ---------- */
-  function tgExcelHTML() {
-    var sum = tgSummary();
+  /* ---------- 엑셀(.xlsx) 내려받기 ---------- */
+  /* 🌡️ 온도 기록 엑셀 — 진짜 .xlsx · 지금 고른 센서만 · 냉동실과 냉장창고는 시트 탭을 나눈다
+     (전체 → [냉동실] [냉장창고] 2장 · 냉동실만 → [냉동실] 1장 · 냉장창고만 → [냉장창고] 1장) */
+  function tgNumCell(v) {
+    if (v == null || v === '' || isNaN(Number(v))) return '';
+    return Math.round(Number(v) * 10) / 10;
+  }
+  /** 엑셀 파일명·머리에 쓸 센서 구분 — 전체 · 냉동실 · 냉장창고 */
+  function tgExcelKind(vis) {
+    var all = tgSensorsOf();
+    if (!vis.length || vis.length >= all.length) return '전체';
+    if (vis.every(function (s) { return tgIsFreezer(s); })) return '냉동실';
+    if (vis.every(function (s) { return !tgIsFreezer(s); })) return '냉장창고';
+    return String(vis[0]).replace(/[\\\/:*?"<>|\[\]]/g, '_');
+  }
+  /** 센서 묶음 — 냉동실은 한 장, 냉장창고는 한 장으로 나누기 위한 구분 */
+  function tgExcelGroups(vis) {
+    var fr = vis.filter(function (s) { return tgIsFreezer(s); });
+    var ch = vis.filter(function (s) { return !tgIsFreezer(s); });
+    var out = [];
+    if (fr.length) out.push({ name: '냉동실', sensors: fr });
+    if (ch.length) out.push({ name: '냉장창고', sensors: ch });
+    return out;
+  }
+  /** 시트 한 장 — 머리(기간·센서·시각·건수) + 센서별 요약표 + 시간대별 기록표 (그 묶음 센서만) */
+  function tgExcelSheetRows(group, kind) {
     var at = isoNow().replace('T', ' ').slice(0, 16);
-    var h = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">' +
-      '<head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>' +
-      '<x:Name>냉동실 온도기록</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet>' +
-      '</x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->' +
-      '<style>td,th{border:1px solid #c8d0dc;font-size:10pt;font-family:\'Malgun Gothic\',sans-serif}' +
-      'td.t{mso-number-format:"\\@"}th{background:#eef3f9;font-weight:bold;text-align:center}td.r{text-align:right}td.hot{color:#b91c1c;font-weight:bold}</style></head><body>';
-    h += '<table>';
-    h += '<tr><td colspan="' + Math.max(4, tgSensorsOf().length + 2) + '" style="font-size:14pt;font-weight:bold;border:0">태극당 광주공장 냉동실 온도 기록</td></tr>';
-    h += '<tr><td style="border:0">기간</td><td colspan="3" style="border:0">' + esc(tgRangeLabel()) + '</td></tr>';
-    h += '<tr><td style="border:0">내려받은 시각</td><td colspan="3" style="border:0">' + esc(at) + ' · ' + esc(workerName() || '-') + '</td></tr>';
-    h += '<tr><td style="border:0">기록 수</td><td colspan="3" style="border:0">' + tempG.rows.length + '건 (센서' + sum.length + '개)</td></tr>';
-    h += '<tr><td colspan="5" style="border:0"></td></tr>';
-    h += '<tr><th>센서</th><th>적정 기준(°C)</th><th>현재(°C)</th><th>최저(°C)</th><th>최고(°C)</th><th>평균(°C)</th><th>기록 수</th><th>마지막 기록</th></tr>';
+    var rows = (tempG.rows || []).filter(function (r) { return group.sensors.indexOf(r.sensor) >= 0; });
+    var sum = tgSummary().filter(function (s) { return group.sensors.indexOf(s.sensor) >= 0; });
+    var out = [
+      [{ v: '태극당 광주공장 온도 기록 · ' + group.name, s: 2 }],
+      [{ v: '기간', s: 5 }, { v: tgRangeLabel(), s: 5 }],
+      [{ v: '센서', s: 5 }, { v: group.name + ' ' + sum.length + '개 — ' + group.sensors.join(', '), s: 5 }],
+      [{ v: '내려받은 시각', s: 5 }, { v: at + ' · ' + (workerName() || '-'), s: 5 }],
+      [{ v: '기록 수', s: 5 }, { v: rows.length + '건', s: 5 }],
+      [{ v: '엑셀 선택', s: 5 }, { v: kind + (kind === group.name ? '' : ' (' + group.name + ' 탭)'), s: 5 }],
+      [],
+      [{ v: '센서', s: 1 }, { v: '적정 기준(°C)', s: 1 }, { v: '현재(°C)', s: 1 }, { v: '최저(°C)', s: 1 },
+        { v: '최고(°C)', s: 1 }, { v: '평균(°C)', s: 1 }, { v: '기록 수', s: 1 }, { v: '마지막 기록', s: 1 }]
+    ];
     sum.forEach(function (s) {
-      h += '<tr><td class="t">' + esc(s.sensor) + '</td><td class="t">' + esc(tgLimitShort(s.sensor)) + '</td>' +
-        '<td class="r' + (s.warn ? ' hot' : '') + '">' + tgTempText(s.last, false) + '</td>' +
-        '<td class="r">' + tgTempText(s.min, false) + '</td><td class="r">' + tgTempText(s.max, false) + '</td>' +
-        '<td class="r">' + tgTempText(s.avg, false) + '</td><td class="r">' + s.count + '</td><td class="t">' + esc(s.lastAt) + '</td></tr>';
+      out.push([{ v: String(s.sensor), s: 3 }, { v: tgLimitShort(s.sensor), s: 3 },
+        { v: tgNumCell(s.last), s: 4 }, { v: tgNumCell(s.min), s: 4 }, { v: tgNumCell(s.max), s: 4 },
+        { v: tgNumCell(s.avg), s: 4 }, { v: num(s.count), s: 4 }, { v: String(s.lastAt || ''), s: 3 }]);
     });
-    h += '<tr><td colspan="5" style="border:0"></td></tr>';
-    h += '<tr><th>일시</th><th>날짜</th><th>시간</th><th>센서</th><th>온도(°C)</th><th>습도(%)</th><th>배터리(%)</th></tr>';
-    tempG.rows.forEach(function (r) {
-      var hot = tgJudgeBad(r.sensor, r.temp);
-      h += '<tr><td class="t">' + esc(r.at) + '</td><td class="t">' + esc(r.date) + '</td><td class="t">' + esc(r.time) + '</td><td class="t">' + esc(r.sensor) + '</td>' +
-        '<td class="r' + (hot ? ' hot' : '') + '">' + tgTempText(r.temp, false) + '</td>' +
-        '<td class="r">' + (r.hum == null ? '' : r.hum) + '</td><td class="r">' + (r.power == null ? '' : r.power) + '</td></tr>';
+    out.push([]);
+    out.push([{ v: '· 적정 온도 기준 — ' + tgLimitNote(group.sensors), s: 5 }]);
+    out.push([]);
+    out.push([{ v: '일시', s: 1 }, { v: '날짜', s: 1 }, { v: '시간', s: 1 }, { v: '센서', s: 1 },
+      { v: '온도(°C)', s: 1 }, { v: '기준 벗어남', s: 1 }, { v: '습도(%)', s: 1 }, { v: '배터리(%)', s: 1 }]);
+    rows.forEach(function (r) {
+      out.push([{ v: String(r.at || ''), s: 3 }, { v: String(r.date || ''), s: 3 }, { v: String(r.time || ''), s: 3 },
+        { v: String(r.sensor || ''), s: 3 }, { v: tgNumCell(r.temp), s: 4 },
+        { v: tgJudgeBad(r.sensor, r.temp) ? '기준 벗어남' : '', s: 3 },
+        { v: tgNumCell(r.hum), s: 4 }, { v: tgNumCell(r.power), s: 4 }]);
     });
-    h += '</table></body></html>';
-    return h;
+    return out;
+  }
+  /** { name, bytes, count, kind, sensors, sheets } — 화면의 [엑셀] 과 검수(node·브라우저)가 같은 함수를 쓴다 */
+  function tempExcelFile() {
+    var vis = tgFilterSensors();
+    var kind = tgExcelKind(vis);
+    var groups = tgExcelGroups(vis);
+    var sheets = groups.map(function (g) {
+      return { name: g.name, rows: tgExcelSheetRows(g, kind), widths: [19, 16, 11, 11, 11, 11, 10, 20], freezeAt: 0 };
+    });
+    var dom = tgDomain();
+    var range = tempG.days === 1 ? '' : (tempG.days === 7 ? '_최근7일' : '_최근30일');
+    var count = 0;
+    groups.forEach(function (g) {
+      count += (tempG.rows || []).filter(function (r) { return g.sensors.indexOf(r.sensor) >= 0; }).length;
+    });
+    return {
+      name: '냉동실_온도기록_' + dom.to + range + '_' + kind + '.xlsx',
+      bytes: xBuildXlsx(sheets),
+      count: count, kind: kind, sensors: vis.slice(),
+      sheets: groups.map(function (g) {
+        return {
+          name: g.name, sensors: g.sensors.slice(),
+          count: (tempG.rows || []).filter(function (r) { return g.sensors.indexOf(r.sensor) >= 0; }).length
+        };
+      }),
+      from: dom.from, to: dom.to, days: tempG.days
+    };
   }
   function tempExcel() {
     if (!tempG.rows.length) { toast('내려받을 온도 기록이 없습니다', true); return false; }
-    var dom = tgDomain();
-    var suffix = tempG.days === 1 ? '' : (tempG.days === 7 ? '_최근7일' : '_최근30일');
-    var name = '냉동실_온도기록_' + dom.to + suffix + '.xls';
-    try {
-      var ok = download(name, tgExcelHTML(), 'application/vnd.ms-excel');
-      if (ok) toast('온도 기록 엑셀을 내려받았습니다 · ' + tempG.rows.length + '건');
-      return ok;
-    } catch (e) {
-      toast('엑셀 파일을 만들지 못했습니다', true);
-      return false;
-    }
+    var f = null;
+    try { f = tempExcelFile(); } catch (e) { f = null; }
+    if (!f) { toast('엑셀 파일을 만들지 못했습니다', true); return false; }
+    if (!xDownload(f.name, f.bytes)) { toast('엑셀 파일을 저장하지 못했습니다', true); return false; }
+    toast('온도 기록 엑셀(.xlsx)을 내려받았습니다 · ' + f.kind + ' ' + f.count + '건');
+    return true;
   }
 
   /* =========================================================
@@ -26029,6 +26091,18 @@ body.tgt-open{overflow:hidden}
      ========================================================= */
   var UPDATE_SEEN_KEY = 'tgd_seen_update_ver';
   var CHANGELOG = [
+    {
+      id: 'v2026-12-17-26', date: '2026-12-17', title: '🌡️ 온도 기록 엑셀 — 진짜 .xlsx · 고른 센서만 · 냉동실/냉장창고 시트를 나눠서 (v9.26)',
+      items: [
+        '📊 <b>온도 기록 그래프의 [엑셀]</b>이 <b>진짜 .xlsx 파일</b>로 나갑니다 — 전에는 <b>HTML 표를 .xls로 저장</b>해서 엑셀이 <b>“파일이 손상되었거나 위험할 수 있습니다”</b> 경고를 띄웠습니다. 이제 앱이 직접 만드는 <b>정식 엑셀(.xlsx)</b>이라 경고 없이 바로 열립니다.',
+        '🧊 <b>전체를 내려받으면 시트를 나누었습니다</b> — <b>[냉동실] 탭</b>과 <b>[냉장창고] 탭</b>으로 따로 담아서, 한 표에 냉동·냉장이 섞여 보이던 것이 없어졌습니다. 각 탭에 <b>센서별 요약표</b>(적정 기준·현재·최저·최고·평균·기록 수·마지막 기록)와 <b>시간대별 기록표</b>가 함께 들어 있습니다.',
+        '🔢 <b>센서를 골라서 내려받을 수 있습니다</b> — 그래프 위의 <b>[전체] · [냉동실만] · [냉장창고만]</b> 칩을 누른 뒤 [엑셀]을 누르면 <b>그 센서만</b> 담깁니다(냉동실만 → [냉동실] 탭 1장, 냉장창고만 → [냉장창고] 탭 1장).',
+        '🏷️ <b>파일 이름에도 구분이 들어갑니다</b> — 예: <b>냉동실_온도기록_2026-12-17_전체.xlsx</b> / <b>…_냉동실.xlsx</b> / <b>…_냉장창고.xlsx</b> (최근 7일·한 달은 <b>…_최근7일_냉동실.xlsx</b> 처럼 기간도 함께).',
+        '✅ <b>기존 기능 그대로</b> — 전체 내려받기, <b>A4 인쇄</b>(센서 전체), <b>적정온도 기준선</b>, 시간대별 표·그래프는 바뀌지 않았습니다.',
+        '📤 <b>출고 요청</b>은 바로 앞 버전(v9.25)에서 더한 <b>완료 내역 날짜 탭</b>·<b>날짜+시간(MM/DD HH:MM)</b> 그대로입니다.',
+        '🏷️ <b>버전 표시</b> — 앱 위쪽 <b>📢 업데이트</b>에서 <b>v9.26 (2026-12-17)</b>인지 확인하실 수 있습니다. 직원분들도 앱을 꺼다 켜면 새 버전으로 바뀝니다.'
+      ]
+    },
     {
       id: 'v2026-12-17-25', date: '2026-12-17', title: '📤 출고 요청 완료 내역을 날짜별로 — 요청·확인·처리 시각이 날짜까지 보입니다 (v9.25)',
       items: [
@@ -27702,7 +27776,7 @@ body.tgt-open{overflow:hidden}
       updateTempBadges: updateTempBadges, saveLiveTemps: saveLiveTemps, tempDisplayName: tempDisplayName,
       /* 🌡️ 온도 기록 그래프 — 테스트·검수용 훅 */
       tempOpen: tempOpen, tempLoad: tempLoad, tempGraph: function () { return tempG; },
-      tempPrintPrepare: tempPrintPrepare, tempPrintHTML: tgPrintHTML, tempExcel: tempExcel, tempExcelHTML: tgExcelHTML,
+      tempPrintPrepare: tempPrintPrepare, tempPrintHTML: tgPrintHTML, tempExcel: tempExcel, tempExcelFile: tempExcelFile,
       tempChartSVG: tgChartSVG, tempSummary: tgSummary, tempPivot: tgPivot,
       tempLimits: function () { return { map: tgLim.map, savedAt: tgLim.savedAt, key: TGLIMIT_KEY }; },
       tempLimitOf: tgLimitOf, tempLimitSensors: tgLimitSensors, tempLimitLines: tgLimitLines, tempJudge: tgJudge,
