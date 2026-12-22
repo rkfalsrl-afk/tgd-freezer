@@ -1166,6 +1166,24 @@ table.tbl tr.itemhead td:first-child{background:#f8fafc}
 #undoBar .ub-x{background:rgba(255,255,255,.14);color:#fff;padding:0 9px}
 @media(max-width:430px){#undoBar{font-size:12px;padding:7px 8px 7px 12px;gap:6px}#undoBar button{min-height:28px;font-size:11.5px;padding:0 9px}}
 
+/* ✂️ 나누기 (v9.28) — 슬레이트 네이비(#162238) 톤 모달 부품 + 되돌리기 토스트 바 */
+.sp-banner{background:linear-gradient(180deg,#1E293B 0%,#162238 100%);color:#fff;border-radius:13px;padding:12px 14px;font-size:12.5px;line-height:1.55;font-weight:700;letter-spacing:-.01em}
+.sp-banner .sp-sub{font-weight:600;font-size:11.5px;color:#cbd5e1;margin-top:5px;line-height:1.5}
+.sp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#f8fafc;border:1px solid #cbd5e1;border-radius:11px;padding:9px 11px;margin-top:10px;font-size:12px;font-weight:800;color:#162238}
+.sp-head .sp-k{font-size:10.5px;font-weight:800;color:#fff;background:#162238;border-radius:6px;padding:2px 6px;letter-spacing:.02em;margin-right:4px}
+.sp-btn-navy{background:linear-gradient(180deg,#1E293B 0%,#162238 100%)!important;border-color:#162238!important;color:#fff!important;font-weight:900!important;box-shadow:0 6px 14px -8px rgba(15,23,42,.7)!important}
+.sp-btn-line{background:#fff!important;border:1.5px solid #334155!important;color:#162238!important;font-weight:900!important}
+#splitUndoBar{position:fixed;left:50%;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 14px);transform:translate(-50%,14px);
+  z-index:92;opacity:0;pointer-events:none;display:none;align-items:center;gap:8px;max-width:94vw;
+  background:linear-gradient(180deg,#1E293B 0%,#162238 100%);color:#fff;font-size:12.5px;font-weight:800;
+  padding:8px 10px 8px 14px;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.32);transition:opacity .18s, transform .18s}
+#splitUndoBar.show{display:flex;opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#splitUndoBar .sub-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#splitUndoBar button{flex:0 0 auto;min-height:30px;padding:0 11px;border-radius:9px;border:0;font:inherit;font-size:12px;font-weight:900;cursor:pointer}
+#splitUndoBar .sub-go{background:#22d3ee;color:#0b1220}
+#splitUndoBar .sub-x{background:rgba(255,255,255,.14);color:#fff;padding:0 9px}
+@media(max-width:430px){#splitUndoBar{font-size:12px;padding:7px 8px 7px 12px;gap:6px}#splitUndoBar button{min-height:28px;font-size:11.5px;padding:0 9px}}
+
 /* ---------- 안내 배너 ---------- */
 .banner{
   margin:8px 14px 0;padding:9px 12px;border-radius:12px;font-size:11.5px;line-height:1.5;
@@ -2701,6 +2719,7 @@ body.tgt-open{overflow:hidden}
 
 <div id="toast"></div>
 <div id="undoBar" style="display:none" aria-hidden="true"><span class="ub-t"></span><button class="ub-go" type="button">되돌리기</button><button class="ub-x" type="button" aria-label="닫기"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></span></button></div>
+<div id="splitUndoBar" role="status" aria-live="polite"><span class="sub-t"></span><button class="sub-go" type="button" data-act="splitUndo">되돌리기</button><button class="sub-x" type="button" data-act="splitUndoClose" aria-label="닫기">✕</button></div>
 <div id="sheetWrap" class="sheetwrap hidden"></div>
 <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
 
@@ -2769,7 +2788,7 @@ body.tgt-open{overflow:hidden}
 
 <script id="initData" type="application/json">{"sheet":"11.27","source":"냉동실 재고용(11월).xlsx › 11.27","palletBoxes":54,"layout":{"lines":["1번라인","2번라인","3번라인","4번라인","5번라인","6번라인","7번라인"],"rows":[1,7,13,19,26,32,38],"bands":[{"key":"main","label":"안쪽","rows":[1,7,13,19,26,32]},{"key":"front","label":"문 옆 (안쪽)","rows":[38]}],"door":{"label":"문 · 출입구","position":"bottom"}},"slots":[{"id":"1번라인-1","zone":"pallet","line":"1번라인","row":1,"seq":1,"band":"main","ref":"B1","purpose":"ecom","purposeLabel":"이커머스","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":54,"ea":0,"purpose":"ecom","eaPerBox":80}]},{"id":"2번라인-1","zone":"pallet","line":"2번라인","row":1,"seq":1,"band":"main","ref":"E1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-1","zone":"pallet","line":"3번라인","row":1,"seq":1,"band":"main","ref":"H1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-1","zone":"pallet","line":"4번라인","row":1,"seq":1,"band":"main","ref":"K1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-1","zone":"pallet","line":"5번라인","row":1,"seq":1,"band":"main","ref":"N1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":16,"ea":27,"purpose":"p3","eaPerBox":100},{"date":"2026-11-27","item":"태극당모나카","boxes":37,"ea":73,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-1","zone":"pallet","line":"6번라인","row":1,"seq":1,"band":"main","ref":"Q1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":0,"ea":25,"purpose":"p3","eaPerBox":100},{"date":"2026-11-26","item":"태극당모나카","boxes":53,"ea":75,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-1","zone":"pallet","line":"7번라인","row":1,"seq":1,"band":"main","ref":"T1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-2","zone":"pallet","line":"1번라인","row":7,"seq":2,"band":"main","ref":"B7","purpose":"ecom","purposeLabel":"이커머스","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"ecom","eaPerBox":80}]},{"id":"2번라인-2","zone":"pallet","line":"2번라인","row":7,"seq":2,"band":"main","ref":"E7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-2","zone":"pallet","line":"3번라인","row":7,"seq":2,"band":"main","ref":"H7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-2","zone":"pallet","line":"4번라인","row":7,"seq":2,"band":"main","ref":"K7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-2","zone":"pallet","line":"5번라인","row":7,"seq":2,"band":"main","ref":"N7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-2","zone":"pallet","line":"6번라인","row":7,"seq":2,"band":"main","ref":"Q7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-2","zone":"pallet","line":"7번라인","row":7,"seq":2,"band":"main","ref":"T7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-3","zone":"pallet","line":"1번라인","row":13,"seq":3,"band":"main","ref":"B13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-3","zone":"pallet","line":"2번라인","row":13,"seq":3,"band":"main","ref":"E13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-3","zone":"pallet","line":"3번라인","row":13,"seq":3,"band":"main","ref":"H13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-3","zone":"pallet","line":"4번라인","row":13,"seq":3,"band":"main","ref":"K13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-3","zone":"pallet","line":"5번라인","row":13,"seq":3,"band":"main","ref":"N13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-3","zone":"pallet","line":"6번라인","row":13,"seq":3,"band":"main","ref":"Q13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-11","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-3","zone":"pallet","line":"7번라인","row":13,"seq":3,"band":"main","ref":"T13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-11","item":"태극당모나카","boxes":32,"ea":0,"purpose":"p3","eaPerBox":100},{"date":"2026-11-12","item":"태극당모나카","boxes":15,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-4","zone":"pallet","line":"1번라인","row":19,"seq":4,"band":"main","ref":"B19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-4","zone":"pallet","line":"2번라인","row":19,"seq":4,"band":"main","ref":"E19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-4","zone":"pallet","line":"3번라인","row":19,"seq":4,"band":"main","ref":"H19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-4","zone":"pallet","line":"4번라인","row":19,"seq":4,"band":"main","ref":"K19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-4","zone":"pallet","line":"5번라인","row":19,"seq":4,"band":"main","ref":"N19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-4","zone":"pallet","line":"6번라인","row":19,"seq":4,"band":"main","ref":"Q19","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-10-28","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-4","zone":"pallet","line":"7번라인","row":19,"seq":4,"band":"main","ref":"T19","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-10-28","item":"태극당모나카","boxes":17,"ea":0,"purpose":"p3","eaPerBox":100},{"date":"2026-11-11","item":"태극당모나카","boxes":37,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-5","zone":"pallet","line":"1번라인","row":26,"seq":5,"band":"main","ref":"B26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-5","zone":"pallet","line":"2번라인","row":26,"seq":5,"band":"main","ref":"E26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-5","zone":"pallet","line":"3번라인","row":26,"seq":5,"band":"main","ref":"H26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-5","zone":"pallet","line":"4번라인","row":26,"seq":5,"band":"main","ref":"K26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-5","zone":"pallet","line":"5번라인","row":26,"seq":5,"band":"main","ref":"N26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-5","zone":"pallet","line":"6번라인","row":26,"seq":5,"band":"main","ref":"Q26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"7번라인-5","zone":"pallet","line":"7번라인","row":26,"seq":5,"band":"main","ref":"T26","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-05","item":"초코모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-6","zone":"pallet","line":"1번라인","row":32,"seq":6,"band":"main","ref":"B32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-6","zone":"pallet","line":"2번라인","row":32,"seq":6,"band":"main","ref":"E32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-6","zone":"pallet","line":"3번라인","row":32,"seq":6,"band":"main","ref":"H32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-6","zone":"pallet","line":"4번라인","row":32,"seq":6,"band":"main","ref":"K32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-6","zone":"pallet","line":"5번라인","row":32,"seq":6,"band":"main","ref":"N32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-6","zone":"pallet","line":"6번라인","row":32,"seq":6,"band":"main","ref":"Q32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"7번라인-6","zone":"pallet","line":"7번라인","row":32,"seq":6,"band":"main","ref":"T32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-7","zone":"pallet","line":"2번라인","row":38,"seq":7,"band":"front","ref":"E38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":19,"ea":71,"purpose":"p3","eaPerBox":100}]},{"id":"3번라인-7","zone":"pallet","line":"3번라인","row":38,"seq":7,"band":"front","ref":"H38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-05","item":"초코모나카","boxes":13,"ea":32,"purpose":"p3","eaPerBox":100}]},{"id":"4번라인-7","zone":"pallet","line":"4번라인","row":38,"seq":7,"band":"front","ref":"K38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-25","item":"찹쌀모나카","boxes":0,"ea":50,"purpose":"p3","eaPerBox":100}]},{"id":"5번라인-7","zone":"pallet","line":"5번라인","row":38,"seq":7,"band":"front","ref":"N38","purpose":null,"purposeLabel":null,"lots":[{"item":"얼음","purpose":"ice","ice":true}]},{"id":"6번라인-7","zone":"pallet","line":"6번라인","row":38,"seq":7,"band":"front","ref":"Q38","purpose":null,"purposeLabel":null,"lots":[{"item":"얼음","purpose":"ice","ice":true}]},{"id":"선반","zone":"shelf","name":"선반","line":"X","row":39,"band":"shelf","ref":"X39","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2층선반","zone":"shelf","name":"2층선반","line":"AA","row":39,"band":"shelf","ref":"AA39","purpose":null,"purposeLabel":null,"lots":[]}],"side":[]}</script>
 <script>
-/* 냉동실 재고·출고 관리 미니앱 — 단일 파일용 인라인 JS (외부 CDN 없음) · v9.27 (2026-12-20) — 생산 입고 [＋ 담기] 수량 0·빈칸 비활성 · 출고 요청 완료 내역 날짜별 탭 · 온도 기록 엑셀(.xlsx) 센서 선택 + 냉동실·냉장창고 시트 분리 · 상단 저장·동기화 시각 배지 · 폰 웹뷰 확인창 · [54박스 채우기] · Enter 담기 · 30초 폴링 */
+/* 냉동실 재고·출고 관리 미니앱 — 단일 파일용 인라인 JS (외부 CDN 없음) · v9.28 (2026-12-22) — ✂️ 나누기(전병·아이스크림·모나카과자) · 생산 입고 [＋ 담기] 수량 0·빈칸 비활성 · 출고 요청 완료 내역 날짜별 탭 · 온도 기록 엑셀(.xlsx) 센서 선택 + 냉동실·냉장창고 시트 분리 · 상단 저장·동기화 시각 배지 · 폰 웹뷰 확인창 · [54박스 채우기] · Enter 담기 · 30초 폴링 */
 (function (global) {
   'use strict';
 
@@ -10623,6 +10642,7 @@ body.tgt-open{overflow:hidden}
     dupRun: null,                    /* 🔁 중복 입고 확인 창에서 [그래도 넣기]를 누르면 실행할 저장 */
     dupBack: null,                   /* 🔁 확인 창을 열기 전에 보고 있던 시트 — [취소]하면 그대로 돌아간다 */
     syncBusy: false,               /* 수동 [저장·동기화] 진행 중 */
+    splitUndo: null, splitUndoTimer: null,   /* ✂️ v9.28 — 나누기 직후 [되돌리기] 토스트 스냅숏 */
     ask: null,                     /* 🪟 v9.23 — 자체 확인·입력 창의 내용(열려 있을 때만) */
     textOut: null,                 /* 🪟 v9.23 — 다운로드가 막힌 브라우저에서 글자로 보여 줄 내용 */
     toastTimer: null
@@ -10718,7 +10738,7 @@ body.tgt-open{overflow:hidden}
   function histPre(act) {
     if (!histIsAdmin() || !state || locked) return null;
     /* 되돌리기·카드 접기는 이력에 또 쌓지 않는다(접기는 재고를 바꾸지 않는다) */
-    if (/^(histUndoAsk|sumFold)$/.test(String(act || ''))) return null;
+    if (/^(histUndoAsk|sumFold|splitUndo|splitUndoClose)$/.test(String(act || ''))) return null;
     try { return { act: String(act || ''), at: isoNow(), json: JSON.stringify(state) }; } catch (e) { return null; }
   }
   /** 동작 후 — 바뀐 칸·추가된 기록만 골라 이력에 남긴다(바뀐 게 없으면 null) */
@@ -10892,6 +10912,112 @@ body.tgt-open{overflow:hidden}
           return a;
         }, [])));
     return set.filter(function (x) { return x !== '얼음'; });
+  }
+
+  /* =========================================================
+     ✂️ 나누기 되돌리기 토스트 · 스냅숏 (v9.28)
+     - 나누기 직후 아래에 [되돌리기] 바를 띄운다(9초).
+     - 누르면 출발·도착 칸(렉)을 나누기 전 스냅숏으로 통째로 되살린다.
+     ========================================================= */
+  function splitSnapSlots(ids) {
+    var out = {};
+    (ids || []).forEach(function (id) {
+      if (!id) return;
+      out[id] = state.slots[id] ? JSON.parse(JSON.stringify(state.slots[id])) : null;
+    });
+    return { kind: 'slot', slots: out };
+  }
+  function splitSnapRacks(keys) {
+    var w = waferW(state), out = {};
+    (keys || []).forEach(function (k) {
+      if (!k) return;
+      out[k] = w.racks[k] ? JSON.parse(JSON.stringify(w.racks[k])) : null;
+    });
+    return { kind: 'wafer', racks: out };
+  }
+  function splitUndoShow(text, snap) {
+    ui.splitUndo = snap || null;
+    var el = document.getElementById('splitUndoBar');
+    if (!el) return;
+    el.style.bottom = ui.sheet ? 'calc(var(--tabh) + env(safe-area-inset-bottom) + 96px)' : '';
+    var t = el.querySelector('.sub-t');
+    if (t) t.textContent = text || '';
+    el.classList.add('show');
+    clearTimeout(ui.splitUndoTimer);
+    ui.splitUndoTimer = setTimeout(function () { splitUndoHide(); }, 9000);
+  }
+  function splitUndoHide() {
+    var el = document.getElementById('splitUndoBar');
+    if (el) el.classList.remove('show');
+    clearTimeout(ui.splitUndoTimer);
+    ui.splitUndoTimer = null;
+    ui.splitUndo = null;
+  }
+  /** 나누기 미리보기용 입력 읽기 — 전병·아이스크림 공용(시트 type 'slot', view 'split') */
+  function splitPreviewData() {
+    var s = ui.sheet || {};
+    var slot = state.slots[s.id];
+    if (!slot) return null;
+    var senb = isSenbeiSlot(slot);
+    var real = senb ? senbeiLotsOf(slot) : moveRealLots(slot);
+    var lotEl = document.getElementById('spLot');
+    var lotId = lotEl ? lotEl.value : ((s.sp && s.sp.lotId) || '');
+    var lot = real.filter(function (l) { return l.id === lotId; })[0] || real[0] || null;
+    var boxEl = document.getElementById('spBox'), eaEl = document.getElementById('spEa'), toEl = document.getElementById('spTo');
+    var rawB = boxEl ? String(boxEl.value).trim() : '';
+    var rawE = eaEl ? String(eaEl.value).trim() : '';
+    var bNum = rawB === '' ? 0 : Number(rawB), eNum = rawE === '' ? 0 : Number(rawE);
+    var badNum = !isFinite(bNum) || !isFinite(eNum) || bNum < 0 || eNum < 0;
+    var boxes = badNum ? 0 : Math.round(bNum), eaN = badNum ? 0 : Math.round(eNum);
+    var toId = toEl ? toEl.value : '';
+    var ea = lot ? (senb ? (lotEa(lot) || senbeiEaPerBox(lot.item)) : (lotEa(lot) || 100)) : 0;
+    var total = lot ? lotPieces(lot) : 0;
+    var pieces = boxes * ea + eaN;
+    return { senb: senb, slot: slot, lot: lot, boxes: boxes, eaN: eaN, badNum: badNum, rawB: rawB, rawE: rawE,
+      ea: ea, total: total, pieces: pieces, toId: toId, to: toId ? state.slots[toId] : null };
+  }
+  /** 나누기 미리보기 — 수량·도착 칸 안내와 차단 문구 */
+  function renderSplitPreview() {
+    var el = document.getElementById('spPreview');
+    if (!el || !ui.sheet) return;
+    var f = splitPreviewData();
+    if (!f || !f.lot) { el.innerHTML = '<div class="hint">나눌 로트가 없습니다.</div>'; return; }
+    var qtyFmt = f.senb ? fmtSenbei : fmtQty;
+    var unit = f.senb ? SENBEI_UNIT : 'ea';
+    var h = '', valid = true;
+    if (f.badNum) { h = '<div class="warn">0보다 큰 수량을 넣어 주세요 — 음수는 넣을 수 없습니다.</div>'; valid = false; }
+    else if (f.pieces <= 0) { h = '<div class="warn">나눌 수량을 입력해 주세요.</div>'; valid = false; }
+    else if (f.pieces > f.total) { h = '<div class="warn">나눌 수량이 이 로트 재고(' + qtyFmt(f.total, f.ea) + ')보다 많습니다.</div>'; valid = false; }
+    else {
+      var remain = f.total - f.pieces;
+      h = '<div class="totalbox">나눌 수량 <b>' + qtyFmt(f.pieces, f.ea) + '</b><span class="sp" style="color:#64748b">' +
+        esc(f.senb ? senbeiSlotName(f.slot) : slotLabel(f.slot)) + ' 에 <b>' + qtyFmt(remain, f.ea) + '</b> 남음</span></div>';
+      if (remain <= 0) h += '<div class="note" style="margin-top:6px">전체와 같아 <b>출발 칸이 비워집니다</b>.</div>';
+      else h += '<div class="note" style="margin-top:6px"><b>' + qtyFmt(f.pieces, f.ea) + '</b>만 떼어 내고 <b>' + qtyFmt(remain, f.ea) + '</b>는 이 칸에 그대로 남습니다.<br>' +
+        nf(f.total) + unit + ' → ' + nf(f.pieces) + unit + ' 이동 · ' + nf(remain) + unit + ' 잔류</div>';
+    }
+    if (f.to) {
+      var toNm = f.senb ? senbeiSlotName(f.to) : slotLabel(f.to);
+      h += '<div class="kv" style="margin-top:6px"><span class="badge gray">도착</span><span>' + esc(toNm) + '</span><b>' + (valid ? qtyFmt(f.pieces, f.ea) + ' 추가' : '') + '</b></div>';
+      if (f.senb) {
+        var blk = senbeiSplitDestBlock(f.lot, f.to);
+        if (blk) { h += '<div class="warn" style="margin-top:6px">' + esc(blk) + '</div>'; valid = false; }
+      } else if (slotHasIce(f.to)) {
+        h += '<div class="warn" style="margin-top:6px">얼음이 있는 자리로는 옮길 수 없습니다.</div>'; valid = false;
+      } else {
+        var share = slotLots(f.to).some(function (l) { return !l.ice && l.item === f.lot.item && l.purpose === f.lot.purpose; });
+        if (!slotIsEmpty(f.to) && !share) { h += '<div class="warn" style="margin-top:6px">도착 자리에 같은 품목이 없습니다.</div>'; valid = false; }
+        if (valid && f.to.zone === 'pallet') {
+          var befB = slotLots(f.to).reduce(function (a, l) { return l.ice ? a : a + lotPieces(l) / (lotEa(l) || 100); }, 0);
+          if (befB + f.pieces / f.ea > PALLET_BOXES + 1e-9) {
+            h += '<div class="warn" style="margin-top:6px">도착 자리 용량(54박스)을 넘습니다 — 지금 ' + (Math.round(befB * 100) / 100) + '박스.</div>'; valid = false;
+          } else h += '<div class="hint">도착 자리 지금 ' + (Math.round(befB * 100) / 100) + '박스 · 1파렛트 54박스</div>';
+        }
+      }
+    } else {
+      h += '<div class="hint" style="margin-top:6px">도착 칸을 고르면 추가될 수량이 표시됩니다.</div>';
+    }
+    el.innerHTML = h;
   }
 
   /* =========================================================
@@ -14889,7 +15015,9 @@ body.tgt-open{overflow:hidden}
     if (ui.sheet.type === 'sbstack') renderSenbeiStackPrev();
     if (ui.sheet.type === 'slot' && ui.sheet.view === 'out') renderOutPreview();
     if (ui.sheet.type === 'slot' && ui.sheet.view === 'move') renderMovePreview();
+    if (ui.sheet.type === 'slot' && ui.sheet.view === 'split') renderSplitPreview();
     if (ui.sheet.type === 'wafer' && ui.sheet.view === 'grid') { xgBind(); xgPaint(); }
+    if (ui.sheet.type === 'wafer' && ui.sheet.view === 'wsplit') renderWaferSplitPrev();
     if (ui.sheet.type === 'wafer' && ui.sheet.view === 'batchout') renderWaferBatchPrev();
     if (ui.sheet.type === 'tempgraph') tgBindChart();
   }
@@ -14915,6 +15043,10 @@ body.tgt-open{overflow:hidden}
     if (view === 'out') { var o = outView(slot); body = o.body; foot = o.foot; sub = o.sub || sub; }
     else if (view === 'in') { var i2 = inView(slot); body = i2.body; foot = i2.foot; }
     else if (view === 'move') { var m = moveView(slot); body = m.body; foot = m.foot; }
+    else if (view === 'split') {
+      var isp = iceSplitView(slot);
+      return { title: '✂️ 나누기 · ' + title, sub: sub, body: isp.body, foot: isp.foot };
+    }
     else { var d = detailView(slot); body = d.body; foot = d.foot; }
     return { title: title, sub: sub, body: body, foot: foot };
   }
@@ -15098,6 +15230,7 @@ body.tgt-open{overflow:hidden}
     } else {
       /* ✂️ 박스만 분리 (v9.10) — 아이스크림 파렛트 안 어디서든 박스만 떼어 다른 자리로 */
       if (can('move')) body += boxSplitBtnHTML(slot);
+      if (can('move')) body += iceSplitBtnHTML(slot);
       body += '<button class="btn btn-soft btn-block" style="margin-top:10px" data-act="view" data-v="in">＋ 로트 추가 (혼합파렛트)</button>';
       if (can('in')) {
         body += (ui.confirmClearSlot === slot.id
@@ -15126,6 +15259,10 @@ body.tgt-open{overflow:hidden}
     if (view === 'wait') {
       var wi = senbeiWaitView(slot);
       return { title: wi.title, sub: wi.sub, body: wi.body, foot: wi.foot };
+    }
+    if (view === 'split') {
+      var spv = senbeiSplitView(slot);
+      return { title: '✂️ 나누기 · ' + esc(senbeiSlotName(slot)) + ' <span class="badge senbei">전병</span>', sub: sub, body: spv.body, foot: spv.foot };
     }
     var body, foot;
     if (view === 'in') { var i2 = senbeiInView(slot); body = i2.body; foot = i2.foot; }
@@ -15294,6 +15431,7 @@ body.tgt-open{overflow:hidden}
         : '소비기한이 가장 빠른 <b>' + (sbDate(lots[0].date) || '기한 미기록') + '</b> 로트가 <b>선입선출 1순위</b>입니다.') +
         (has4guBox ? '<br>4구 종합 1박스의 <b>대표 소비기한</b>은 네 종류(4구옛·김·잣·땅콩) 중 <b>가장 이른 날</b> — 첫날 만든 옛 전병 — 기준이고,' +
           ' 종류별 소비기한은 위에 <b>각각</b> 표시했습니다.' : '') + '</div>';
+      if (senbeiSplitBtnHTML(slot)) body += senbeiSplitBtnHTML(slot);
     }
     var foot;
     if (!can('in') && !can('out')) {
@@ -15511,6 +15649,164 @@ body.tgt-open{overflow:hidden}
       var p = d.picks[row.dataset.lot];
       row.classList.toggle('on', !!(p && (num(p.boxes) > 0 || num(p.ea) > 0)));
     });
+  }
+
+  /* ---------- ✂️ 나누기 (v9.28 · 전병) ----------
+     한 로트에서 원하는 수량(박스·패키지)만 떼어 다른 전병 칸으로 보낸다.
+     출발 칸은 그만큼 줄고(0이면 로트 제거), 도착 칸에는 같은 품목·소비기한·LOT·4구 종류별 기한으로 더한다.
+     · 출하장·원재료보관실은 품목이 달라도 혼적, 믹스보관실·혼합박스는 같은 품목만 (기존 규칙 그대로)
+     · 포장 대기로는 나누지 않는다 · 출고·생산 기록 없이 자리만 옮긴다(총량 100% 보존) */
+  function senbeiIsMixedZoneType(zoneKey) { return zoneKey === 'senbei_ship' || zoneKey === 'senbei_raw'; }
+  function senbeiSplitDestBlock(lot, to) {
+    if (!to) return '도착 칸을 선택해 주세요.';
+    if (!isSenbeiSlot(to)) return '전병 칸으로만 나눌 수 있습니다.';
+    if (to.zone === 'senbei_wait') return '포장 대기로는 나눌 수 없습니다 — 보관실·혼합박스 칸을 골라 주세요.';
+    var item = String((lot && lot.item) || '');
+    if (to.zone === 'senbei_mixbox') {
+      var ti = senbeiMixBoxItems(to);
+      if (ti.length && ti.indexOf(item) < 0) return '혼합박스는 같은 전병끼리만 합칠 수 있습니다 — ' + ti.map(senbeiShort).join('·') + '.';
+    }
+    if (!senbeiMergeAccepts(to, item)) {
+      return '품목이 다른 전병은 한 칸에 쌓지 않습니다 — ' + senbeiShort(item) + '은(는) ' + senbeiSlotName(to) + '에 넣을 수 없습니다. 빈 칸이나 같은 품목 칸, 출하장·원재료보관실 칸을 골라 주세요.';
+    }
+    return '';
+  }
+  function senbeiSplitLot(s, fromId, toId, lotId, pieces) {
+    if (!can('move')) return { ok: false, error: '자리 이동 권한이 없습니다.', code: 'forbidden' };
+    var from = s.slots[fromId], to = s.slots[toId];
+    if (!from || !to) return { ok: false, error: '칸을 찾을 수 없습니다.' };
+    if (fromId === toId) return { ok: false, error: '같은 칸입니다.' };
+    if (!isSenbeiSlot(from) || !isSenbeiSlot(to)) return { ok: false, error: '전병 칸끼리만 나눌 수 있습니다.' };
+    var lot = senbeiLotsOf(from).filter(function (l) { return l.id === lotId; })[0];
+    if (!lot) return { ok: false, error: '나눌 로트를 찾을 수 없습니다.' };
+    var ea = lotEa(lot) || senbeiEaPerBox(lot.item);
+    var total = lotPieces(lot);
+    var take = Math.max(0, Math.round(num(pieces)));
+    if (!(take > 0)) return { ok: false, error: '나눌 수량을 입력해 주세요.' };
+    if (take > total) return { ok: false, error: '나눌 수량이 이 로트 재고(' + fmtSenbei(total, ea) + ')보다 많습니다.' };
+    var block = senbeiSplitDestBlock(lot, to);
+    if (block) return { ok: false, error: block };
+    /* ── 검사 끝 · 여기서부터 한 번에 반영(원자적) ── */
+    var fromMix = (from.zone === 'senbei_mixbox');
+    var toMix = (to.zone === 'senbei_mixbox');
+    var left = total - take;
+    var origParts = Array.isArray(lot.parts) ? JSON.parse(JSON.stringify(lot.parts)) : null;
+    var topTo = (!!lot.top || fromMix) && !toMix;
+    var lotNo = Math.max(0, Math.round(num(lot.lot)));
+    if (left <= 0) from.lots = from.lots.filter(function (l) { return l !== lot; });
+    else { setPieces(lot, left); if (origParts) senbeiTrimParts(lot, left); }
+    var movedParts = null;
+    if (origParts) {
+      var remKey = function (p) { return String(p.item) + '|' + String(p.date || '') + '|' + Math.max(0, Math.round(num(p.lot))); };
+      var rem = {};
+      if (left > 0 && Array.isArray(lot.parts)) lot.parts.forEach(function (p) { rem[remKey(p)] = (rem[remKey(p)] || 0) + num(p.n); });
+      movedParts = origParts.map(function (p) {
+        return { item: p.item, date: p.date || '', n: num(p.n) - (rem[remKey(p)] || 0), lot: Math.max(0, Math.round(num(p.lot))) };
+      }).filter(function (p) { return p.n > 0; });
+      if (!movedParts.length) movedParts = null;
+    }
+    var hit = (!topTo && !toMix) ? (to.lots || []).filter(function (x) {
+      return x && !x.ice && !x.top && x.item === lot.item && String(x.date || '') === String(lot.date || '') &&
+        lotEa(x) === ea && Math.max(0, Math.round(num(x.lot))) === lotNo;
+    })[0] : null;
+    if (hit) {
+      setPieces(hit, lotPieces(hit) + take);
+      if (movedParts) senbeiPartsAdd(hit, movedParts);
+    } else {
+      var nl = makeLot({ id: nextId(s, 'lot', 'L'), item: lot.item, purpose: SENBEI_PURPOSE, date: lot.date, eaPerBox: ea, pieces: take, note: lot.note });
+      if (lotNo) nl.lot = lotNo;
+      if (topTo) { nl.top = true; if (lot.mixFrom) nl.mixFrom = lot.mixFrom; }
+      if (movedParts) senbeiPartsAdd(nl, movedParts);
+      if (!Array.isArray(to.lots)) to.lots = [];
+      to.lots.push(nl);
+    }
+    to.lots.sort(cmpLot);
+    /* 출발 칸이 빈 혼합박스 보관 칸이 되면 정리(기록이 가리키지 않을 때만 지운다 — 되돌리기 스냅숏으로 복원) */
+    if (fromMix && slotIsEmpty(from)) senbeiDropEmptyMixBox(s, fromId);
+    touch(s);
+    return {
+      ok: true, pieces: take, left: left > 0 ? left : 0, fromId: fromId, toId: toId,
+      fromName: senbeiSlotName(from), toName: senbeiSlotName(to), eaPerBox: ea,
+      message: senbeiSlotName(from) + ' → ' + senbeiSlotName(to) + ' ' + fmtSenbei(take, ea) +
+        (left > 0 ? ' · ' + senbeiSlotName(from) + '에 ' + fmtSenbei(left, ea) + ' 남음' : ' · ' + senbeiSlotName(from) + ' 비움')
+    };
+  }
+  /** 전병 자리 상세의 [✂️ 나누기] 버튼 — 이동 권한이 있고 입고·출고 권한 중 하나라도 있을 때 */
+  function senbeiSplitBtnHTML(slot) {
+    if (!slot || !can('move') || (!can('in') && !can('out'))) return '';
+    if (slot.zone === 'senbei_wait') return '';
+    if (!senbeiLotsOf(slot).length) return '';
+    return '<button class="btn btn-block sp-btn-line" style="margin-top:10px" data-act="view" data-v="split">✂️ 나누기 — 원하는 박스·패키지만 떼어 내기</button>' +
+      '<div class="hint" style="margin-top:5px">이 칸 <b>' + senbeiSlotQtyText(slot) + '</b> 중 원하는 수량만 다른 칸으로 보냅니다. 나눈 직후 <b>되돌리기</b>로 바로 되돌릴 수 있습니다.</div>';
+  }
+  function senbeiSplitView(slot) {
+    if (!can('move')) return { body: '<div class="warn">자리 이동 권한이 없습니다.</div>', foot: '<button class="btn btn-block" data-act="view" data-v="detail">돌아가기</button>' };
+    var lots = senbeiLotsOf(slot);
+    if (!lots.length) return { body: '<div class="empty-note">빈 칸입니다 — 나눌 전병이 없습니다.</div>', foot: '<button class="btn btn-block" data-act="view" data-v="detail">돌아가기</button>' };
+    var sp = (ui.sheet.sp && ui.sheet.sp.id === slot.id) ? ui.sheet.sp : (ui.sheet.sp = { id: slot.id, lotId: lots[0].id, toId: '' });
+    var lot = lots.filter(function (l) { return l.id === sp.lotId; })[0] || lots[0];
+    sp.lotId = lot.id;
+    var ea = lotEa(lot) || senbeiEaPerBox(lot.item);
+    var total = lotPieces(lot), q = piecesToBoxEa(total, ea);
+    var others = senbeiSlots(state).filter(function (x) { return x.id !== slot.id && x.zone !== 'senbei_wait'; });
+    var allowEmpty = [], allowFill = [], blocked = [];
+    others.forEach(function (x) {
+      if (senbeiSplitDestBlock(lot, x)) blocked.push(x);
+      else if (slotIsEmpty(x)) allowEmpty.push(x);
+      else allowFill.push(x);
+    });
+    var okIds = allowEmpty.concat(allowFill).map(function (x) { return x.id; });
+    if (sp.toId && okIds.indexOf(sp.toId) < 0) sp.toId = '';
+    function sig(x) {
+      var ls = senbeiLotsOf(x);
+      return uniq(ls.map(function (l) { return senbeiShort(l.item); })).join('·') + ' ' + fmtSenbei(senbeiSlotPieces(x), lotEa(ls[0]));
+    }
+    var body = '<div class="sp-banner">✂️ <b>나누기</b> — <b>' + esc(senbeiSlotName(slot)) + '</b>의 전병 중 <b>원하는 만큼만</b> 떼어 다른 칸으로 보냅니다.' +
+      '<div class="sp-sub">출고·생산 기록은 남지 않는 <b>순수 자리 이동</b>입니다 · 재고 총량은 그대로 · 나눈 직후 <b>되돌리기</b>로 바로 되돌릴 수 있습니다.</div></div>' +
+      '<div class="sp-head"><span><span class="sp-k">출발</span> ' + esc(senbeiSlotName(slot)) + ' · 총 <b>' + senbeiSlotQtyText(slot) + '</b></span><span>' + lots.length + '로트</span></div>';
+    if (lots.length > 1) {
+      body += '<div class="field" style="margin-top:10px"><label>나눌 로트 <span style="font-weight:700;color:#94a3b8">(' + lots.length + '개 — 골라 주세요)</span></label><select id="spLot">' +
+        lots.map(function (l) {
+          return '<option value="' + esc(l.id) + '"' + (l.id === lot.id ? ' selected' : '') + '>' +
+            esc(sbDate(l.date) || '기한없음') + (senbeiLotTag(l) ? ' · ' + senbeiLotTag(l) : '') + ' · ' + esc(senbeiShort(l.item)) + ' · ' + fmtSenbei(lotPieces(l), lotEa(l)) +
+            (senbeiIsTopLot(l) ? ' · 위에 얹은 혼합박스' : '') + '</option>';
+        }).join('') + '</select></div>';
+    } else {
+      body += '<div class="field" style="margin-top:10px"><label>나눌 로트 <span style="color:#94a3b8;font-weight:700">(1개 — 자동 선택)</span></label>' +
+        '<div class="totalbox" style="margin-top:4px">' + esc(senbeiShort(lot.item)) + ' · ' + esc(sbDate(lot.date) || '기한없음') + (senbeiLotTag(lot) ? ' · ' + senbeiLotTag(lot) : '') + ' · ' + fmtSenbei(total, ea) + '</div></div>';
+    }
+    body += '<div style="margin-top:8px">' + senbeiLotCard(lot, ' sp-lot') + '</div>' +
+      '<div class="grid2" style="margin-top:10px">' +
+      '<div class="field"><label>박스</label><input id="spBox" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div>' +
+      '<div class="field"><label>패키지</label><input id="spEa" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div></div>' +
+      '<div class="actrow" style="margin-top:7px">' +
+      '<button class="btn btn-sm" data-act="spFill" data-v="all">전체 ' + fmtSenbei(total, ea) + '</button>' +
+      (q.boxes ? '<button class="btn btn-sm" data-act="spFill" data-v="box">박스만 ' + nf(q.boxes) + '박스</button>' : '') +
+      (q.ea ? '<button class="btn btn-sm" data-act="spFill" data-v="ea">패키지만 ' + nf(q.ea) + '패키지</button>' : '') +
+      '</div>' +
+      '<div class="hint" style="margin-top:6px">1박스 = <b>' + nf(ea) + SENBEI_UNIT + '</b> · 이 로트 <b>' + nf(total) + SENBEI_UNIT + '</b> (' + fmtSenbei(total, ea) + ')</div>';
+    body += '<div class="field" style="margin-top:12px"><label>도착 칸</label><select id="spTo"><option value=""' + (!sp.toId ? ' selected' : '') + '>도착 칸을 선택하세요</option>';
+    senbeiZoneList(state).forEach(function (z) {
+      var e = allowEmpty.filter(function (x) { return x.zone === z.key; });
+      var f = allowFill.filter(function (x) { return x.zone === z.key; });
+      if (e.length) body += '<optgroup label="' + esc(z.label) + ' · 빈 칸">' + e.map(function (x) {
+        return '<option value="' + esc(x.id) + '"' + (sp.toId === x.id ? ' selected' : '') + '>' + esc(senbeiSlotName(x)) + (x.note ? ' · ' + esc(x.note) : '') + '</option>';
+      }).join('') + '</optgroup>';
+      if (f.length) {
+        var grp = senbeiIsMixedZoneType(z.key) ? '합치기 (다른 품목도 혼적)' : (z.key === 'senbei_mixbox' ? '합치기 (같은 전병만)' : '합치기 (같은 품목만)');
+        body += '<optgroup label="' + esc(z.label) + ' · ' + grp + '">' + f.map(function (x) {
+          return '<option value="' + esc(x.id) + '"' + (sp.toId === x.id ? ' selected' : '') + '>' + esc(senbeiSlotName(x)) + ' · ' + esc(sig(x)) + (x.note ? ' · ' + esc(x.note) : '') + '</option>';
+        }).join('') + '</optgroup>';
+      }
+    });
+    body += '</select></div>';
+    if (blocked.length) body += '<div class="hint" style="margin-top:5px">합칠 수 없어 <b>목록에서 뺀 칸</b>: ' + esc(uniq(blocked.map(function (x) { return senbeiSlotName(x); })).join(', ')) + '</div>';
+    body += '<div id="spPreview" style="margin-top:10px"></div>';
+    return {
+      body: body,
+      foot: '<button class="btn" data-act="view" data-v="detail">취소</button>' +
+        '<button class="btn btn-primary sp-btn-navy" data-act="sbSplitGo" style="flex:2">나누기 확정</button>'
+    };
   }
 
   function senbeiMoveView(slot) {
@@ -16377,6 +16673,7 @@ body.tgt-open{overflow:hidden}
     if (view === 'grid') return waferGridSheet();
     var slot = w.racks[s.key];
     if (!slot) return { title: '<span style="display:inline-flex;align-items:center;gap:6px">' + wfIcon(16) + '렉</span>', sub: '', body: '<div class="empty-note">렉 정보가 없습니다.</div>' };
+    if (view === 'wsplit') return waferSplitSheet(slot);
     if (view === 'split') {
       var spv = waferSplitView(slot);
       return {
@@ -16437,6 +16734,8 @@ body.tgt-open{overflow:hidden}
       : (slot.note ? '<div class="note" style="margin-top:12px">렉 위치 메모: <b>' + esc(slot.note) + '</b></div>' : ''));
     if (lots.length && can('waferEdit')) {
       body += '<button class="btn btn-soft btn-block" style="margin-top:8px" data-act="wViewIn">＋ 이 렉에 추가 (제조일 · 박스)</button>';
+      body += '<button class="btn btn-block sp-btn-line" style="margin-top:8px" data-act="wView" data-v="wsplit">✂️ 나누기 — 원하는 수량만 다른 렉으로</button>' +
+        '<div class="hint" style="margin-top:5px">이 렉 <b>' + waferQty(pieces, waferSlotEa(slot)) + '</b> 중 원하는 수량만 다른 렉으로 보냅니다. 나눈 직후 <b>되돌리기</b>로 바로 되돌릴 수 있습니다.</div>';
       body += '<button class="btn btn-block" style="margin-top:8px" data-act="wView" data-v="split">⤴ 다른 빈 렉으로 <b>분리</b></button>';
       body += '<button class="btn btn-block" style="margin-top:8px;color:var(--danger);border-color:#fecaca;background:#fff" data-act="wClearAsk">이 렉 비우기 (전체 삭제)</button>';
       if (ui.confirmWClear === slot.key) {
@@ -16669,6 +16968,234 @@ body.tgt-open{overflow:hidden}
       body: body,
       foot: '<button class="btn" data-act="wView" data-v="detail">취소</button>' +
         '<button class="btn btn-primary" data-act="wMoveGo" style="flex:2">이동 확정</button>'
+    };
+  }
+
+  /* ---------- ✂️ 나누기 (v9.28 · 모나카과자) ----------
+     렉에서 원하는 박스·낱개(개)만 떼어 다른 렉(빈 렉 · 같은 과자 렉 · 새 렉)으로 옮긴다.
+     · 찹쌀모나카과자: 1렉 최대 150박스 · 제조일이 다르면 한 렉에 합치지 않는다
+     · 나머지 3종: 기존 렉 최대 14박스 · 같은 품목끼리만 합친다 (다른 품목 금지)
+     · 도착 렉 용량을 넘으면 안내와 함께 차단 · 출고·사용 기록 없이 렉만 옮긴다(총량 100% 보존) */
+  function waferSplitDestCheck(w, fromSlot, lot, toKey, take) {
+    var le = waferLotEa(lot), item = String(lot.item || '');
+    var maxB = waferRackMaxBoxes(item);
+    var tk = String(toKey || '');
+    if (!tk) return { ok: false, error: '도착 렉을 선택해 주세요.' };
+    if (tk.indexOf('new:') === 0) {
+      var lk = tk.slice(4);
+      if (lk === 'wash') return { ok: false, error: '세척실에는 새 렉을 세울 수 없습니다 — 빈 렉을 골라 주세요.' };
+      if (waferLocKeys(w).indexOf(lk) < 0) return { ok: false, error: '위치를 찾을 수 없습니다.' };
+      if (take > 0 && take / le > maxB + 1e-9) {
+        return { ok: false, error: '한 렉 최대 ' + maxB + '박스까지만 담습니다 — ' + waferQty(maxB * le, le) + '보다 적게 넣어 주세요.' };
+      }
+      return { ok: true, locKey: lk, created: true };
+    }
+    var to = w.racks[tk];
+    if (!to) return { ok: false, error: '도착 렉을 선택해 주세요.' };
+    if (to.key === fromSlot.key) return { ok: false, error: '같은 렉입니다.' };
+    if (!waferSlotEmpty(to)) {
+      var kinds = waferSlotKinds(to);
+      if (kinds.length && kinds.indexOf(item) < 0) {
+        return { ok: false, error: '다른 품목이 들어 있는 렉에는 합칠 수 없습니다 — ' + kinds.map(waferShort).join('·') + '. 빈 렉을 골라 주세요.' };
+      }
+      if (!waferSlotDateMergeOk(to, item, lot.date || '')) {
+        return { ok: false, error: '찹쌀모나카과자는 제조일이 다르면 한 렉에 합칠 수 없습니다 — 빈 렉을 골라 주세요.' };
+      }
+    }
+    if (take > 0) {
+      var used = waferSlotUsedBoxes(to);
+      if (used + take / le > maxB + 1e-9) {
+        var roomB = Math.max(0, maxB - used);
+        return { ok: false, error: waferSlotFullLabel(w, to) + '에 ' + waferQty(Math.round(roomB * le), le) + '까지만 더 들어갑니다 — 한 렉 최대 ' + maxB + '박스.' };
+      }
+    }
+    return { ok: true, to: to, locKey: to.loc, created: false };
+  }
+  function waferSplitDestList(w, fromSlot, lot) {
+    var item = String(lot.item || '');
+    var out = [], keys = {};
+    waferLocKeys(w).forEach(function (lk) {
+      var def = waferLocDef(w, lk);
+      var empties = [], fills = [];
+      waferLocSlots(w, lk).forEach(function (sl) {
+        if (sl.key === fromSlot.key) return;
+        if (waferSlotEmpty(sl)) { empties.push(sl); keys[sl.key] = 1; return; }
+        if (!waferSlotSameKind(sl, item)) return;
+        if (!waferSlotDateMergeOk(sl, item, lot.date || '')) return;
+        if (waferSlotUsedBoxes(sl) >= waferRackMaxBoxes(item) - 1e-9) return;
+        fills.push(sl); keys[sl.key] = 1;
+      });
+      var newOk = (lk !== 'wash');
+      if (newOk) keys['new:' + lk] = 1;
+      if (empties.length || fills.length || newOk) out.push({ key: lk, name: def.name, emoji: def.emoji || '📍', empties: empties, fills: fills, newOk: newOk });
+    });
+    /* 출발 렉이 있는 방을 목록 맨 위로 — 같은 방의 빈 렉·같은 과자 렉을 먼저 보게 */
+    out.sort(function (a, b) { return (a.key === fromSlot.loc ? 0 : 1) - (b.key === fromSlot.loc ? 0 : 1); });
+    return { groups: out, keys: keys };
+  }
+  function waferSplitPartial(s, fromKey, toKey, lotId, pieces) {
+    if (!can('waferEdit')) return { ok: false, error: '모나카과자 수정 권한이 없습니다.', code: 'forbidden' };
+    var w = waferW(s);
+    var from = w.racks[fromKey];
+    if (!from) return { ok: false, error: '렉을 찾을 수 없습니다.' };
+    var lot = (from.lots || []).filter(function (l) { return l && l.id === lotId; })[0];
+    if (!lot) return { ok: false, error: '나눌 로트를 찾을 수 없습니다.' };
+    var le = waferLotEa(lot), total = waferLotPieces(lot);
+    var take = Math.max(0, Math.round(num(pieces)));
+    if (!(take > 0)) return { ok: false, error: '나눌 수량을 입력해 주세요.' };
+    if (take > total) return { ok: false, error: '나눌 수량이 이 로트 재고(' + waferQty(total, le) + ')보다 많습니다.' };
+    var chk = waferSplitDestCheck(w, from, lot, toKey, take);
+    if (!chk.ok) return { ok: false, error: chk.error };
+    /* ── 검사 끝 · 여기서부터 한 번에 반영(원자적) ── */
+    var to = chk.to, created = false;
+    if (chk.created) { to = waferNewDynRack(w, chk.locKey); created = true; }
+    var fromLabel = waferSlotFullLabel(w, from);
+    var toKeyNow = to.key;
+    var left = total - take;
+    if (left <= 0) from.lots = from.lots.filter(function (l) { return l !== lot; });
+    else { lot.boxes = Math.floor(left / le); lot.ea = left % le; }
+    var t = (to.lots || []).filter(function (l) {
+      return l && l.item === lot.item && String(l.date || '') === String(lot.date || '') && waferLotEa(l) === le;
+    })[0];
+    if (!t) {
+      t = { id: waferNextLotId(w), item: lot.item, date: lot.date || '', boxes: 0, ea: 0, eaPerBox: le, memo: lot.memo || '', at: isoNow() };
+      if (!Array.isArray(to.lots)) to.lots = [];
+      to.lots.push(t);
+    }
+    var np = waferLotPieces(t) + take;
+    t.boxes = Math.floor(np / le); t.ea = np % le;
+    to.lots.sort(function (a, b) { return String(a.date || '9999').localeCompare(String(b.date || '9999')); });
+    from.lots = (from.lots || []).filter(function (l) { return waferLotPieces(l) > 0; });
+    touch(s);
+    return { ok: true, fromKey: fromKey, toKey: toKeyNow, toLabel: waferSlotFullLabel(w, to), fromLabel: fromLabel,
+      created: created, pieces: take, left: left > 0 ? left : 0, le: le, eaPerBox: le };
+  }
+  function waferSplitFormRead() {
+    var s = ui.sheet || {};
+    if (s.type !== 'wafer' || s.view !== 'wsplit') return null;
+    var w = waferW(state);
+    var slot = w.racks[s.key];
+    if (!slot) return null;
+    var lots = waferSlotLots(slot).slice().sort(function (a, b) {
+      return String(a.date || '9999').localeCompare(String(b.date || '9999'));
+    });
+    var d = s.draft || {};
+    var lotEl = document.getElementById('wspLot');
+    var lotId = lotEl ? lotEl.value : d.lotId;
+    var lot = lots.filter(function (l) { return l.id === lotId; })[0] || lots[0] || null;
+    var bEl = document.getElementById('wspBox'), eEl = document.getElementById('wspEa'), toEl = document.getElementById('wspTo');
+    var rawB = bEl ? String(bEl.value).trim() : '', rawE = eEl ? String(eEl.value).trim() : '';
+    var bNum = rawB === '' ? 0 : Number(rawB), eNum = rawE === '' ? 0 : Number(rawE);
+    var badNum = !isFinite(bNum) || !isFinite(eNum) || bNum < 0 || eNum < 0;
+    var boxes = badNum ? 0 : Math.round(bNum), eaN = badNum ? 0 : Math.round(eNum);
+    var toKey = toEl ? toEl.value : (d.toKey || '');
+    var le = lot ? waferLotEa(lot) : 0, total = lot ? waferLotPieces(lot) : 0;
+    var pieces = boxes * le + eaN;
+    return { w: w, slot: slot, lots: lots, lot: lot, boxes: boxes, eaN: eaN, badNum: badNum, le: le, total: total, pieces: pieces, toKey: toKey };
+  }
+  function renderWaferSplitPrev() {
+    var el = document.getElementById('wspPreview');
+    if (!el) return;
+    var f = waferSplitFormRead();
+    if (!f || !f.lot) { el.innerHTML = ''; return; }
+    var h = '', valid = true;
+    if (f.badNum) { h = '<div class="warn">0보다 큰 수량을 넣어 주세요 — 음수는 넣을 수 없습니다.</div>'; valid = false; }
+    else if (f.pieces <= 0) { h = '<div class="warn">나눌 수량을 입력해 주세요.</div>'; valid = false; }
+    else if (f.pieces > f.total) { h = '<div class="warn">나눌 수량이 이 로트 재고(' + waferQty(f.total, f.le) + ')보다 많습니다.</div>'; valid = false; }
+    else {
+      var remain = f.total - f.pieces;
+      h = '<div class="totalbox">나눌 수량 <b>' + waferQty(f.pieces, f.le) + '</b><span class="sp" style="color:#64748b">' +
+        esc(waferSlotFullLabel(f.w, f.slot)) + ' 에 <b>' + waferQty(remain, f.le) + '</b> 남음</span></div>';
+      if (remain <= 0) h += '<div class="note" style="margin-top:6px">전체와 같아 <b>출발 렉이 비워집니다</b>.</div>';
+      else h += '<div class="note" style="margin-top:6px"><b>' + waferQty(f.pieces, f.le) + '</b>만 떼어 내고 <b>' + waferQty(remain, f.le) + '</b>는 이 렉에 그대로 남습니다.<br>' +
+        nf(f.total) + '개 → ' + nf(f.pieces) + '개 이동 · ' + nf(remain) + '개 잔류</div>';
+    }
+    if (f.toKey) {
+      var chk = waferSplitDestCheck(f.w, f.slot, f.lot, f.toKey, valid ? f.pieces : 0);
+      if (!chk.ok) {
+        if (valid) { h += '<div class="warn" style="margin-top:6px">' + esc(chk.error) + '</div>'; valid = false; }
+      } else {
+        var toNm = chk.created ? (waferLocName(f.w, chk.locKey) + ' 새 렉') : waferSlotFullLabel(f.w, chk.to);
+        h += '<div class="kv" style="margin-top:6px"><span class="badge gray">도착</span><span>' + esc(toNm) + '</span><b>' + (valid ? waferQty(f.pieces, f.le) + ' 추가' : '') + '</b></div>';
+        if (chk.to) {
+          var used = waferSlotUsedBoxes(chk.to), maxB = waferRackMaxBoxes(f.lot.item);
+          h += '<div class="hint">도착 렉 지금 ' + (Math.round(used * 100) / 100) + '박스 · 한 렉 최대 ' + maxB + '박스' + (waferBigItem(f.lot.item) ? ' (찹쌀모나카과자)' : '') + '</div>';
+        }
+      }
+    } else {
+      h += '<div class="hint" style="margin-top:6px">도착 렉을 고르면 추가될 수량이 표시됩니다.</div>';
+    }
+    el.innerHTML = h;
+  }
+  function waferSplitSheet(slot) {
+    var w = waferW(state);
+    var head = '✂️ 나누기 · ' + esc(waferSlotFullLabel(w, slot)) + ' <span class="badge wafer">' + wfIcon(12) + '렉</span>';
+    if (!can('waferEdit')) {
+      return { title: head, sub: '', body: '<div class="warn">수정 권한이 없습니다.</div>', foot: '<button class="btn btn-block" data-act="wView" data-v="detail">돌아가기</button>' };
+    }
+    var lots = waferSlotLots(slot).slice().sort(function (a, b) {
+      return String(a.date || '9999').localeCompare(String(b.date || '9999'));
+    });
+    if (!lots.length) {
+      return { title: head, sub: '', body: '<div class="empty-note">빈 렉입니다 — 나눌 과자가 없습니다.</div>', foot: '<button class="btn btn-block" data-act="wView" data-v="detail">돌아가기</button>' };
+    }
+    var d = ui.sheet.draft;
+    if (!d || typeof d !== 'object' || !d.lotId) d = ui.sheet.draft = { lotId: lots[0].id, toKey: '' };
+    var lot = lots.filter(function (l) { return l.id === d.lotId; })[0] || lots[0];
+    d.lotId = lot.id;
+    var le = waferLotEa(lot), total = waferLotPieces(lot), q = waferBoxEa(total, le);
+    var dest = waferSplitDestList(w, slot, lot);
+    if (d.toKey && !dest.keys[d.toKey]) d.toKey = '';
+    var sub = '1렉 최대 ' + waferRackMaxBoxes(lot.item) + '박스 · ' + waferQty(total, le) + ' (' + nf(total) + '개) · ' + lots.length + '로트';
+    var body = '<div class="sp-banner">✂️ <b>나누기</b> — <b>' + esc(waferSlotFullLabel(w, slot)) + '</b>의 과자 중 <b>원하는 수량만</b> 떼어 다른 렉으로 옮깁니다.' +
+      '<div class="sp-sub">출고·사용 기록은 남지 않는 <b>순수 렉 이동</b>입니다 · 재고 총량은 그대로 · 나눈 직후 <b>되돌리기</b>로 바로 되돌릴 수 있습니다.</div></div>' +
+      '<div class="sp-head"><span><span class="sp-k">출발</span> ' + esc(waferSlotFullLabel(w, slot)) + ' · <b>' + waferQty(waferSlotPieces(slot), waferSlotEa(slot)) + '</b></span><span>' + lots.length + '로트</span></div>';
+    if (lots.length > 1) {
+      body += '<div class="field" style="margin-top:10px"><label>나눌 로트 <span style="font-weight:700;color:#94a3b8">(' + lots.length + '개 — 골라 주세요)</span></label><select id="wspLot">' +
+        lots.map(function (l) {
+          return '<option value="' + esc(l.id) + '"' + (l.id === lot.id ? ' selected' : '') + '>' + (l.date ? mmdd(l.date) : '제조일 없음') + ' · ' +
+            esc(waferShort(l.item)) + ' · ' + waferQty(waferLotPieces(l), waferLotEa(l)) + '</option>';
+        }).join('') + '</select></div>';
+    } else {
+      body += '<div class="field" style="margin-top:10px"><label>나눌 로트 <span style="color:#94a3b8;font-weight:700">(1개 — 자동 선택)</span></label>' +
+        '<div class="totalbox" style="margin-top:4px">' + esc(lot.item) + ' · ' + (lot.date ? mmdd(lot.date) : '제조일 없음') + ' · ' + waferQty(total, le) + '</div></div>';
+    }
+    body += '<div style="margin-top:8px">' + waferLotCard(lot, false) + '</div>' +
+      '<div class="grid2" style="margin-top:10px">' +
+      '<div class="field"><label>박스</label><input id="wspBox" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div>' +
+      '<div class="field"><label>낱개(개)</label><input id="wspEa" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div></div>' +
+      '<div class="actrow" style="margin-top:7px">' +
+      '<button class="btn btn-sm" data-act="wspFill" data-v="all">전체 ' + waferQty(total, le) + '</button>' +
+      (q.boxes ? '<button class="btn btn-sm" data-act="wspFill" data-v="box">박스만 ' + nf(q.boxes) + '박스</button>' : '') +
+      (q.ea ? '<button class="btn btn-sm" data-act="wspFill" data-v="ea">낱개만 ' + nf(q.ea) + '개</button>' : '') +
+      '</div>' +
+      '<div class="hint" style="margin-top:6px">1박스 = <b>' + nf(le) + '개</b> · 이 로트 <b>' + nf(total) + '개</b> = ' + waferQty(total, le) +
+      (waferBigItem(lot.item) ? ' · 찹쌀모나카과자는 <b>1렉 최대 ' + WAFER_BIG_RACK_MAX + '박스</b>·제조일이 다르면 합치지 않습니다' : ' · 한 렉 최대 ' + WAFER_RACK_MAX + '박스') + '</div>';
+    body += '<div class="field" style="margin-top:12px"><label>도착 렉</label><select id="wspTo"><option value=""' + (!d.toKey ? ' selected' : '') + '>도착 렉을 선택하세요</option>';
+    dest.groups.forEach(function (g) {
+      if (g.empties.length) {
+        body += '<optgroup label="' + g.emoji + ' ' + esc(g.name) + ' · 빈 렉">' + g.empties.map(function (sl) {
+          return '<option value="' + esc(sl.key) + '"' + (d.toKey === sl.key ? ' selected' : '') + '>' + esc(waferSlotFullLabel(w, sl)) + ' · 빈 렉' + (sl.note ? ' · ' + esc(sl.note) : '') + '</option>';
+        }).join('') + '</optgroup>';
+      }
+      if (g.fills.length) {
+        body += '<optgroup label="' + g.emoji + ' ' + esc(g.name) + ' · 합치기 (같은 과자' + (waferBigItem(lot.item) ? '·같은 제조일' : '') + ')">' + g.fills.map(function (sl) {
+          var roomB = Math.max(0, waferRackMaxBoxes(lot.item) - waferSlotUsedBoxes(sl));
+          return '<option value="' + esc(sl.key) + '"' + (d.toKey === sl.key ? ' selected' : '') + '>' + esc(waferSlotFullLabel(w, sl)) + ' · ' +
+            esc(waferSlotBrief(w, sl)) + ' · ' + (Math.round(roomB * 100) / 100) + '박스 남음</option>';
+        }).join('') + '</optgroup>';
+      }
+      if (g.newOk) {
+        body += '<optgroup label="' + g.emoji + ' ' + esc(g.name) + ' · 새 렉에 넣기"><option value="new:' + esc(g.key) + '"' + (d.toKey === ('new:' + g.key) ? ' selected' : '') + '>' +
+          esc(g.name) + ' · 새 렉에 나누기</option></optgroup>';
+      }
+    });
+    body += '</select></div>' +
+      '<div id="wspPreview" style="margin-top:10px"></div>';
+    return {
+      title: head, sub: sub, body: body,
+      foot: '<button class="btn" data-act="wView" data-v="detail">취소</button>' +
+        '<button class="btn btn-primary sp-btn-navy" data-act="waferSplitGo" style="flex:2">나누기 확정</button>'
     };
   }
 
@@ -17405,6 +17932,72 @@ body.tgt-open{overflow:hidden}
       (p.lots > 1 ? '<br>박스가 있는 로트가 <b>' + p.lots + '개</b> — [이동] 화면 위쪽 <b>옮길 로트</b>에서 바꿀 수 있습니다.' : '') +
       '</div>';
   }
+  /* ---------- ✂️ 나누기 (v9.28 · 아이스크림) ----------
+     파렛트(54박스)에서 원하는 박스·낱개(ea)만 떼어 다른 파렛트 자리(빈 자리·같은 품목 자리)로.
+     도착 규칙·권한·용량은 기존 moveLotPartial / moveDestGroups 를 그대로 쓴다. */
+  function iceSplitBtnHTML(slot) {
+    if (!can('move') || !slot || slot.zone !== 'pallet' || isFreeZone(slot) || slotHasIce(slot) || !moveRealLots(slot).length) return '';
+    return '<button class="btn btn-block sp-btn-line" style="margin-top:8px" data-act="view" data-v="split">✂️ 나누기 — 원하는 박스·낱개만 떼어 내기</button>' +
+      '<div class="hint" style="margin-top:5px">이 자리 <b>' + fmtQty(slotPieces(slot), slotRefEa(slot)) + '</b> 중 원하는 수량만 다른 파렛트 자리로 보냅니다. 나눈 직후 <b>되돌리기</b>로 바로 되돌릴 수 있습니다.</div>';
+  }
+  function iceSplitView(slot) {
+    if (!can('move')) return { body: '<div class="warn">자리 이동 권한이 없습니다.</div>', foot: '<button class="btn btn-block" data-act="view" data-v="detail">돌아가기</button>' };
+    var real = moveRealLots(slot);
+    if (slot.zone !== 'pallet' || isFreeZone(slot) || slotHasIce(slot) || !real.length) {
+      return { body: '<div class="note">이 자리에는 나눌 아이스크림이 없습니다.</div>', foot: '<button class="btn btn-block" data-act="view" data-v="detail">돌아가기</button>' };
+    }
+    var dest = moveDestGroups(slot);
+    if (!dest.empties.length && !dest.merges.length) {
+      return { body: '<div class="note">도착할 수 있는 빈 파렛트 자리나 같은 품목이 있는 자리가 없습니다.</div>', foot: '<button class="btn btn-block" data-act="view" data-v="detail">돌아가기</button>' };
+    }
+    var sp = (ui.sheet.sp && ui.sheet.sp.id === slot.id) ? ui.sheet.sp : (ui.sheet.sp = { id: slot.id, lotId: real[0].id, toId: '' });
+    var lot = real.filter(function (l) { return l.id === sp.lotId; })[0] || real[0];
+    sp.lotId = lot.id;
+    var allDest = dest.empties.concat(dest.merges);
+    if (sp.toId && !allDest.some(function (x) { return x.id === sp.toId; })) sp.toId = '';
+    var e = lotEa(lot) || 100, total = lotPieces(lot), q = piecesToBoxEa(total, e);
+    var body = '<div class="sp-banner">✂️ <b>나누기</b> — <b>' + esc(slotLabel(slot)) + '</b>의 아이스크림 중 <b>원하는 박스·낱개만</b> 떼어 다른 파렛트 자리로 보냅니다.' +
+      '<div class="sp-sub">출고·생산 기록은 남지 않는 <b>순수 자리 이동</b>입니다 · 재고 총량은 그대로 · 나눈 직후 <b>되돌리기</b>로 바로 되돌릴 수 있습니다.</div></div>' +
+      '<div class="sp-head"><span><span class="sp-k">출발</span> ' + esc(slotLabel(slot)) + ' · 총 <b>' + fmtQty(slotPieces(slot), slotRefEa(slot)) + '</b></span><span>' + real.length + '로트</span></div>';
+    if (real.length > 1) {
+      body += '<div class="field" style="margin-top:10px"><label>나눌 로트 <span style="font-weight:700;color:#94a3b8">(' + real.length + '개 — 골라 주세요)</span></label><select id="spLot">' +
+        real.map(function (l) {
+          return '<option value="' + esc(l.id) + '"' + (l.id === lot.id ? ' selected' : '') + '>' + esc(moveLotLabel(l)) + ' · ' + esc(P(l.purpose).label) + '</option>';
+        }).join('') + '</select></div>';
+    } else {
+      body += '<div class="field" style="margin-top:10px"><label>나눌 로트 <span style="color:#94a3b8;font-weight:700">(1개 — 자동 선택)</span></label>' +
+        '<div class="totalbox" style="margin-top:4px">' + esc(moveLotLabel(lot)) + '</div></div>';
+    }
+    body += '<div style="margin-top:8px">' + lotCard(lot, ' sp-lot') + '</div>' +
+      '<div class="grid2" style="margin-top:10px">' +
+      '<div class="field"><label>박스</label><input id="spBox" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div>' +
+      '<div class="field"><label>낱개(ea)</label><input id="spEa" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div></div>' +
+      '<div class="actrow" style="margin-top:7px">' +
+      '<button class="btn btn-sm" data-act="spFill" data-v="all">전체 ' + fmtQty(total, e) + '</button>' +
+      (q.boxes ? '<button class="btn btn-sm" data-act="spFill" data-v="box">박스만 ' + nf(q.boxes) + '박스</button>' : '') +
+      (q.ea ? '<button class="btn btn-sm" data-act="spFill" data-v="ea">낱개만 ' + nf(q.ea) + 'ea</button>' : '') +
+      '</div>' +
+      '<div class="hint" style="margin-top:6px">1박스 = <b>' + nf(e) + 'ea</b>' + (P(lot.purpose).casesPerBox > 0 ? ' (5개입×16케이스)' : '') + ' · 이 로트 <b>' + nf(total) + 'ea</b> = ' + fmtQty(total, e) + '</div>';
+    var groups = {};
+    dest.empties.forEach(function (s2) { var k = dest.bandLabel(s2.band); (groups[k] = groups[k] || []).push(s2); });
+    body += '<div class="field" style="margin-top:12px"><label>도착 자리</label><select id="spTo"><option value=""' + (!sp.toId ? ' selected' : '') + '>도착 자리를 선택하세요</option>' +
+      Object.keys(groups).map(function (k) {
+        return '<optgroup label="' + esc(k) + ' · 빈 자리">' + groups[k].map(function (s2) {
+          return '<option value="' + esc(s2.id) + '"' + (sp.toId === s2.id ? ' selected' : '') + '>' + esc(s2.id) + '</option>';
+        }).join('') + '</optgroup>';
+      }).join('') +
+      (dest.merges.length ? '<optgroup label="합치기 · 같은 품목이 있는 자리">' + dest.merges.map(function (s2) {
+        return '<option value="' + esc(s2.id) + '"' + (sp.toId === s2.id ? ' selected' : '') + '>' + esc(moveDestLabel(s2)) + '</option>';
+      }).join('') + '</optgroup>' : '') +
+      '</select></div>' +
+      '<div id="spPreview" style="margin-top:10px"></div>';
+    return {
+      body: body,
+      foot: '<button class="btn" data-act="view" data-v="detail">취소</button>' +
+        '<button class="btn btn-primary sp-btn-navy" data-act="iceSplitGo" style="flex:2">나누기 확정</button>'
+    };
+  }
+
   /** 자리 이동 도착 후보 — 빈 파렛트 자리 + 같은 품목·용도가 있는 자리(합치기) */
   function moveDestGroups(slot) {
     var bands = (state.layout && state.layout.bands) || [];
@@ -21183,6 +21776,40 @@ body.tgt-open{overflow:hidden}
         renderSheet();
         return;
       }
+      /* ✂️ 나누기 (v9.28) — 모나카과자: 원하는 수량만 떼어 다른 렉으로 + 되돌리기 토스트 */
+      case 'wspFill': {
+        if (!ui.sheet || ui.sheet.type !== 'wafer' || ui.sheet.view !== 'wsplit') return;
+        var wf0 = waferSplitFormRead();
+        if (!wf0 || !wf0.lot) return;
+        var fqW = waferBoxEa(wf0.total, wf0.le);
+        var wbx = document.getElementById('wspBox'), wea = document.getElementById('wspEa');
+        if (wbx && wea) {
+          if (d.v === 'all') { wbx.value = qtyVal(fqW.boxes); wea.value = qtyVal(fqW.ea); }
+          else if (d.v === 'box') { wbx.value = qtyVal(fqW.boxes); wea.value = ''; }
+          else if (d.v === 'ea') { wbx.value = ''; wea.value = qtyVal(fqW.ea); }
+        }
+        renderWaferSplitPrev();
+        return;
+      }
+      case 'waferSplitGo': {
+        if (!ui.sheet || ui.sheet.type !== 'wafer' || ui.sheet.view !== 'wsplit') return;
+        if (!can('waferEdit')) { toast('모나카과자 수정 권한이 없습니다', true); return; }
+        var fW = waferSplitFormRead();
+        if (!fW || !fW.lot) { toast('나눌 로트를 찾을 수 없습니다', true); return; }
+        if (fW.badNum) { toast('0보다 큰 수량을 넣어 주세요', true); return; }
+        if (fW.pieces <= 0) { toast('나눌 수량을 입력해 주세요', true); return; }
+        if (fW.pieces > fW.total) { toast('나눌 수량이 이 로트 재고(' + waferQty(fW.total, fW.le) + ')보다 많습니다', true); return; }
+        if (!fW.toKey) { toast('도착 렉을 선택해 주세요', true); return; }
+        var snapW = splitSnapRacks([ui.sheet.key, fW.toKey.indexOf('new:') === 0 ? '' : fW.toKey]);
+        var wres = waferSplitPartial(state, ui.sheet.key, fW.toKey, fW.lot.id, fW.pieces);
+        if (!wres.ok) { toast(wres.error, true); return; }
+        if (wres.created) snapW.racks[wres.toKey] = null;
+        closeSheet();
+        rerender();
+        splitUndoShow('✂️ 나누기 완료 · ' + wres.fromLabel + ' → ' + wres.toLabel + ' · ' + waferQty(wres.pieces, wres.le) +
+          (wres.left > 0 ? ' (' + wres.fromLabel + ' ' + waferQty(wres.left, wres.le) + ' 남음)' : ' (' + wres.fromLabel + ' 비움)'), snapW);
+        return;
+      }
       case 'wSplitAllLot': {
         if (!ui.sheet || ui.sheet.type !== 'wafer' || ui.sheet.view !== 'split') return;
         var wSp = waferW(state);
@@ -22210,6 +22837,65 @@ body.tgt-open{overflow:hidden}
         return;
       }
 
+      /* ✂️ 나누기 (v9.28) — 전병 · 아이스크림: 원하는 수량만 떼어 다른 칸으로 + 되돌리기 토스트 */
+      case 'spFill': {
+        if (!ui.sheet || ui.sheet.type !== 'slot' || ui.sheet.view !== 'split') return;
+        var sf = splitPreviewData();
+        if (!sf || !sf.lot) return;
+        var fq = piecesToBoxEa(sf.total, sf.ea);
+        var sbx = document.getElementById('spBox'), sea = document.getElementById('spEa');
+        if (sbx && sea) {
+          if (d.v === 'all') { sbx.value = qtyVal(fq.boxes); sea.value = qtyVal(fq.ea); }
+          else if (d.v === 'box') { sbx.value = qtyVal(fq.boxes); sea.value = ''; }
+          else if (d.v === 'ea') { sbx.value = ''; sea.value = qtyVal(fq.ea); }
+        }
+        renderSplitPreview();
+        return;
+      }
+      case 'sbSplitGo': {
+        if (!ui.sheet || ui.sheet.type !== 'slot' || ui.sheet.view !== 'split') return;
+        var sbs = state.slots[ui.sheet.id];
+        if (!sbs || !isSenbeiSlot(sbs)) return;
+        if (!can('move')) { toast('자리 이동 권한이 없습니다', true); return; }
+        var fS = splitPreviewData();
+        if (!fS || !fS.lot) { toast('나눌 로트를 찾을 수 없습니다', true); return; }
+        if (fS.badNum) { toast('0보다 큰 수량을 넣어 주세요', true); return; }
+        if (fS.pieces <= 0) { toast('나눌 수량을 입력해 주세요', true); return; }
+        if (fS.pieces > fS.total) { toast('나눌 수량이 이 로트 재고(' + fmtSenbei(fS.total, fS.ea) + ')보다 많습니다', true); return; }
+        if (!fS.toId || !state.slots[fS.toId]) { toast('도착 칸을 선택해 주세요', true); return; }
+        var snapS = splitSnapSlots([ui.sheet.id, fS.toId]);
+        var sres = senbeiSplitLot(state, ui.sheet.id, fS.toId, fS.lot.id, fS.pieces);
+        if (!sres.ok) { toast(sres.error, true); return; }
+        closeSheet();
+        rerender();
+        splitUndoShow('✂️ 나누기 완료 · ' + sres.fromName + ' → ' + sres.toName + ' · ' + fmtSenbei(sres.pieces, sres.eaPerBox) +
+          (sres.left > 0 ? ' (' + sres.fromName + ' ' + fmtSenbei(sres.left, sres.eaPerBox) + ' 남음)' : ' (' + sres.fromName + ' 비움)'), snapS);
+        return;
+      }
+      case 'iceSplitGo': {
+        if (!ui.sheet || ui.sheet.type !== 'slot' || ui.sheet.view !== 'split') return;
+        var isS = state.slots[ui.sheet.id];
+        if (!isS || isSenbeiSlot(isS)) return;
+        if (!can('move')) { toast('자리 이동 권한이 없습니다', true); return; }
+        var fI = splitPreviewData();
+        if (!fI || !fI.lot) { toast('나눌 로트를 찾을 수 없습니다', true); return; }
+        if (fI.badNum) { toast('0보다 큰 수량을 넣어 주세요', true); return; }
+        if (fI.pieces <= 0) { toast('나눌 수량을 입력해 주세요', true); return; }
+        if (fI.pieces > fI.total) { toast('나눌 수량이 이 로트 재고(' + fmtQty(fI.total, fI.ea) + ')보다 많습니다', true); return; }
+        if (!fI.toId || !state.slots[fI.toId]) { toast('도착 자리를 선택해 주세요', true); return; }
+        var snapI = splitSnapSlots([ui.sheet.id, fI.toId]);
+        var iq = piecesToBoxEa(fI.pieces, fI.ea);
+        var ires = moveLotPartial(state, ui.sheet.id, fI.toId, { lotId: fI.lot.id, boxes: iq.boxes, ea: iq.ea });
+        if (!ires.ok) { toast(ires.error, true); return; }
+        var fromNmI = slotLabel(isS), toNmI = slotLabel(state.slots[fI.toId]);
+        var leftI = fI.total - fI.pieces;
+        closeSheet();
+        rerender();
+        splitUndoShow('✂️ 나누기 완료 · ' + fromNmI + ' → ' + toNmI + ' · ' + fmtQty(fI.pieces, fI.ea) +
+          (leftI > 0 ? ' (' + fromNmI + ' ' + fmtQty(leftI, fI.ea) + ' 남음)' : ' (' + fromNmI + ' 비움)'), snapI);
+        return;
+      }
+
       case 'boxSplit': {
         /* ✂️ 박스만 분리 (v9.10) — 이 로트의 박스만 골라 이동 화면을 바로 연다 */
         if (!can('move')) { toast('자리 이동 권한이 없습니다', true); return; }
@@ -22826,6 +23512,29 @@ body.tgt-open{overflow:hidden}
         huRun();
         return;
       }
+      /* ✂️ 나누기 되돌리기 토스트 — 출발·도착 칸(렉)을 나누기 전 스냅숏으로 되돌린다 */
+      case 'splitUndo': {
+        var su = ui.splitUndo;
+        if (!su) { toast('되돌릴 나누기 작업이 없습니다', true); return; }
+        if (su.kind === 'slot') {
+          Object.keys(su.slots || {}).forEach(function (id) {
+            if (su.slots[id]) state.slots[id] = su.slots[id];
+            else delete state.slots[id];
+          });
+        } else if (su.kind === 'wafer') {
+          var uw = waferW(state);
+          Object.keys(su.racks || {}).forEach(function (k) {
+            if (su.racks[k]) uw.racks[k] = su.racks[k];
+            else delete uw.racks[k];
+          });
+        }
+        splitUndoHide();
+        touch(state);
+        rerender();
+        toast('나누기를 되돌렸습니다 — 원래대로 복원');
+        return;
+      }
+      case 'splitUndoClose': splitUndoHide(); return;
       case 'undoReceipt': {
         var u = undoReceipt(state, d.id);
         if (!u.ok) { toast(u.error, true); return; }
@@ -23135,6 +23844,7 @@ body.tgt-open{overflow:hidden}
       tgLimDraftRead();
       return;
     }
+    if (ui.sheet.type === 'slot' && ui.sheet.view === 'split') { renderSplitPreview(); return; }
     if (ui.sheet.type === 'slot' && ui.sheet.view === 'move') {
       if (!(e && e.target && e.target.id === 'mvLot')) renderMovePreview();
       return;
@@ -23144,6 +23854,7 @@ body.tgt-open{overflow:hidden}
     if (ui.sheet.type === 'wafer') {
       if (ui.sheet.view === 'in') { waferRenderInPrev(); return; }
       if (ui.sheet.view === 'split') { waferSplitPrev(); return; }
+      if (ui.sheet.view === 'wsplit') { renderWaferSplitPrev(); return; }
       if (ui.sheet.view === 'fifo') { waferRenderFifoPrev(); return; }
       if (ui.sheet.view === 'batchout') { renderWaferBatchPrev(); return; }
       return;
@@ -23257,6 +23968,12 @@ body.tgt-open{overflow:hidden}
       return;
     }
     if (!ui.sheet) return;
+    if (ui.sheet.type === 'slot' && ui.sheet.view === 'split') {
+      var spc = tgt && tgt.id;
+      if (spc === 'spLot') { ui.sheet.sp = ui.sheet.sp || {}; ui.sheet.sp.lotId = tgt.value; ui.sheet.sp.toId = ''; withSheetScroll(renderSheet); return; }
+      if (spc === 'spTo') { ui.sheet.sp = ui.sheet.sp || {}; ui.sheet.sp.toId = tgt.value; renderSplitPreview(); return; }
+      return;
+    }
     if (ui.sheet.type === 'slot' && ui.sheet.view === 'move') {
       if (tgt && tgt.id === 'mvLot') { ui.sheet.mvLot = tgt.value || '__all__'; ui.sheet.mvPre = null; withSheetScroll(renderSheet); return; }
       if (tgt && tgt.id === 'moveTo') { renderMovePreview(); return; }
@@ -23271,6 +23988,11 @@ body.tgt-open{overflow:hidden}
     /* 🍪 모나카과자 시트 */
     if (ui.sheet.type === 'wafer') {
       var wid = tgt && tgt.id;
+      if (ui.sheet.view === 'wsplit') {
+        if (wid === 'wspLot') { ui.sheet.draft = ui.sheet.draft || {}; ui.sheet.draft.lotId = tgt.value; ui.sheet.draft.toKey = ''; withSheetScroll(renderSheet); return; }
+        if (wid === 'wspTo') { ui.sheet.draft = ui.sheet.draft || {}; ui.sheet.draft.toKey = tgt.value; renderWaferSplitPrev(); return; }
+        return;
+      }
       if (wid === 'wLoc') {
         waferReadIn();
         ui.sheet.draft.key = '';
@@ -26128,6 +26850,18 @@ body.tgt-open{overflow:hidden}
   var UPDATE_SEEN_KEY = 'tgd_seen_update_ver';
   var CHANGELOG = [
     {
+      id: 'v2026-12-22-28', date: '2026-12-22', title: '✂️ 파렛트 나누기 — 전병 · 아이스크림 · 모나카과자 어디서든 원하는 수량만 다른 칸으로 (v9.28)',
+      items: [
+        '✂️ <b>[나누기] 버튼</b> — 전병 · 아이스크림 · 모나카과자 탭에서 파렛트·렉을 눌러 열리는 상세 창에 <b>✂️ 나누기</b>가 생겼습니다. 전체를 옮기지 않고 <b>원하는 만큼만</b> 떼어 다른 칸·렉으로 보낼 수 있습니다.',
+        '🍘 <b>전병</b> — 출발 칸, 나눌 로트(혼적·혼합박스·4구 종합 포함), <b>박스·패키지</b> 수량, 도착 칸을 고르고 [나누기 확정]. 출하장·원재료보관실은 품목이 달라도 혼적, 믹스보관실·혼합박스는 같은 품목만(기존 규칙 그대로). 소비기한·LOT 번호도 그대로 따라갑니다.',
+        '🍦 <b>아이스크림</b> — <b>박스·낱개(ea)</b>로 원하는 만큼만 떼어 다른 파렛트 자리(빈 자리·같은 품목 자리)로. 3P 100ea/박스 · 이커머스 80ea/박스 환산과 1파렛트 54박스 한도, 소비기한·유형은 기존 그대로입니다. 기존 [✂️ 박스만 분리]·[이동]도 그대로 있습니다.',
+        '🍪 <b>모나카과자</b> — <b>박스·낱개(개)</b>로 원하는 만큼만 다른 렉(빈 렉 · 같은 과자 렉 · 새 렉)으로. 찹쌀모나카과자는 1렉 최대 150박스·제조일이 다르면 합치지 않음, 나머지 3종은 12·14박스 규칙을 그대로 지킵니다. 기존 [⤴ 다른 빈 렉으로 분리]도 그대로 있습니다.',
+        '↩️ <b>되돌리기</b> — 나눈 직후 아래에 뜨는 <b>[되돌리기]</b> 토스트를 누르면 출발·도착 칸(렉)이 나누기 전 그대로 정확히 돌아옵니다. 출고·생산 기록은 남지 않고 <b>전체 재고 총량은 1패키지·1ea도 변하지 않습니다</b>.',
+        '🚫 <b>잘못된 입력은 막습니다</b> — 빈칸·0 이하·음수, 보유 수량 초과, 도착 칸 미선택, 도착 칸 용량 초과(54박스·렉 최대), 품목이 다른 칸 합치기는 안내 문구와 함께 진행되지 않습니다.',
+        '🏷️ <b>버전 표시</b> — 앱 위쪽 <b>📢 업데이트</b>에서 <b>v9.28 (2026-12-22)</b>인지 확인하실 수 있습니다. 직원분들도 앱을 꺼다 켜면 새 버전으로 바뀝니다.'
+      ]
+    },
+    {
       id: 'v2026-12-20-27', date: '2026-12-20', title: '🛒 생산 입고 [＋ 담기] — 수량이 비었거나 0이면 버튼이 꺼집니다 (v9.27)',
       items: [
         '🛒 <b>생산 입고(아이스크림 · 전병)의 [＋ 담기] 버튼</b>이 <b>수량이 비었거나 0 이하일 때는 비활성(흐린 회색)</b>이 되어 눌리지 않습니다 — 전에는 수량 없이 눌러도 “수량을 넣어 주세요” 안내만 뜨고 담기 목록에는 아무것도 들어가지 않았습니다.',
@@ -27654,6 +28388,11 @@ body.tgt-open{overflow:hidden}
     palletQuick: { remainders: prodRemainderSlots, target: prodPalletTarget },
     /* ✂️ 박스만 분리 (v9.10) — 검수용 */
     boxSplit: { lots: boxSplitLots, plan: boxSplitPlan, btn: boxSplitBtnHTML },
+    /* ✂️ 나누기 (v9.28) — 검수용 */
+    senbeiSplit: { lot: senbeiSplitLot, view: senbeiSplitView, btn: senbeiSplitBtnHTML, destBlock: senbeiSplitDestBlock },
+    iceSplit: { view: iceSplitView, btn: iceSplitBtnHTML },
+    waferSplit: { partial: waferSplitPartial, sheet: waferSplitSheet, check: waferSplitDestCheck, list: waferSplitDestList },
+    splitUndo: { get: function () { return ui.splitUndo; }, hide: splitUndoHide },
     itemTotals: itemTotals, seedState: seedState, findLotAnywhere: findLotAnywhere,
     listSlots: listSlots, listEmptySlots: listEmptySlots, rankEmptySlots: rankEmptySlots,
     recPieces: recPieces, recQtyText: recQtyText, nextId: nextId, shortItem: shortItem, buildCsv: buildCsv,
