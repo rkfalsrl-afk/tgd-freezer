@@ -28024,7 +28024,7 @@ body.tgt-open{overflow:hidden}
   }
   function nfySubscribe() {
     if (!(navigator && navigator.serviceWorker)) return Promise.resolve(null);
-    return navigator.serviceWorker.register(NFY_SW, { scope: './' }).then(function (reg) {
+    return navigator.serviceWorker.register(NFY_SW, { scope: '/tgd-freezer/' }).then(function (reg) {
       return nfyWaitActive(reg).then(function () { return reg; });
     }).then(function (reg) {
       if (!reg || !reg.pushManager) return null;
@@ -28656,7 +28656,7 @@ body.tgt-open{overflow:hidden}
 /* 서비스 워커 등록 — 오프라인·홈 화면 앱 설치 */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function (err) {
+    navigator.serviceWorker.register('sw.js', { scope: '/tgd-freezer/' }).catch(function (err) {
       console.warn('서비스 워커 등록 실패:', err);
     });
   });

@@ -13,7 +13,7 @@
    ========================================================= */
 'use strict';
 
-var CACHE_NAME = 'tgd-freezer-v9.28-20261222';
+var CACHE_NAME = 'tgd-freezer-v9.28-20261222-pwa';
 var CACHE_PREFIX = 'tgd-freezer-';   // 같은 github.io 출처의 다른 앱 캐시는 지우지 않는다
 
 var BASE = self.location.href.replace(/sw\.js(\?.*)?$/, '');
@@ -21,6 +21,15 @@ function abs(p) { return new URL(p, BASE).href; }
 
 var BASE_PATH = new URL(BASE).pathname;          // 예: /tgd-freezer/
 var INDEX_URL = abs('index.html');
+
+/* 알림으로 열 주소를 이 앱 범위(/tgd-freezer/) 안으로 맞춘다 — 다른 앱 경로면 이 앱 첫 화면으로 */
+function scopeUrl(raw) {
+  var u;
+  try { u = new URL(raw || './', BASE); } catch (e) { return INDEX_URL; }
+  if (u.origin !== self.location.origin) return INDEX_URL;
+  if (u.pathname.indexOf(BASE_PATH) !== 0) return INDEX_URL;
+  return u.href;
+}
 
 /* 미리 받아 둘 정적 자산 (index.html 은 './' 와 같은 파일이라 한 번만 저장) */
 var ASSETS = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
@@ -117,7 +126,7 @@ self.addEventListener('push', function (event) {
 
   var title = data.title || '태극당 냉동실';
   var body = data.body || '';
-  var url = data.url || './';
+  var url = scopeUrl(data.url || './');
   var opt = {
     body: body,
     tag: data.tag || 'tgd-notify',
@@ -136,7 +145,7 @@ self.addEventListener('push', function (event) {
 /* ---------- notificationclick (알림: 기존 동작 그대로) ---------- */
 self.addEventListener('notificationclick', function (event) {
   try { event.notification.close(); } catch (e) {}
-  var url = (event.notification && event.notification.data && event.notification.data.url) || './';
+  var url = scopeUrl((event.notification && event.notification.data && event.notification.data.url) || './');
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
       var target = null, scope = (self.registration && self.registration.scope) || '';
