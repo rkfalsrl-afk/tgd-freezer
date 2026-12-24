@@ -2633,6 +2633,43 @@ table.tg-tbl td.na{color:#CBD5E1}
 .lock-foot{flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
 body.tgt-open{overflow:hidden}
 @media print{.tgt-foot,.tgt-ov{display:none !important}}
+
+/* =========================================================
+   🟠🔵 v9.36 — 현황 카드 배지 · 자리 상세 [출고 빼기]
+   · 임시 보관(담김) = 주황 칩 + 옅은 주황 테두리
+   · 보낸 출고요청(pending/confirmed) = 파란 칩 「출고요청대기중」 + 옅은 파란 테두리
+   ========================================================= */
+.stg-chip,.wreq-chip{display:inline-flex;align-items:center;justify-content:center;gap:2px;border-radius:999px;
+  font-size:8.5px;font-weight:900;line-height:1.38;padding:0 5px;white-space:nowrap;letter-spacing:-.03em;flex:0 0 auto;max-width:100%}
+.stg-chip{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
+.wreq-chip{background:#dbeafe;color:#1d4ed8;border:1px solid #60a5fa}
+.t-tags{display:flex;flex-wrap:wrap;gap:2px;width:100%;min-width:0}
+.sbc-tags{display:flex;flex-wrap:wrap;gap:3px;width:100%;min-width:0;margin-top:1px}
+.sbc-tags .stg-chip,.sbc-tags .wreq-chip{font-size:10px;padding:1px 7px}
+.tile.stg-on{border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.45)}
+.tile.wreq-on{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.45)}
+.tile.stg-on.wreq-on{box-shadow:0 0 0 2px rgba(245,158,11,.55),0 0 0 4px rgba(59,130,246,.38)}
+.tile.ship-out.wreq-on{box-shadow:0 0 0 2px rgba(239,68,68,.26),0 0 0 4px rgba(59,130,246,.42)}
+.sbc.stg-on{border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.4)}
+.sbc.wreq-on{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.4)}
+.sbc.stg-on.wreq-on{box-shadow:0 0 0 2px rgba(245,158,11,.5),0 0 0 4px rgba(59,130,246,.35)}
+.map[data-density="s"] .t-tags .stg-chip,.map[data-density="s"] .t-tags .wreq-chip{font-size:7px;padding:0 3px}
+/* 자리 상세 안 — 🟠 임시 보관 담김 + [출고 빼기] · 🔵 보낸 출고요청 대기중 안내 */
+.stgd-box{border:1.5px solid #f59e0b;background:#fffbeb;border-radius:12px;padding:8px 10px 9px;margin:0 0 10px}
+.stgd-h{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12.5px;font-weight:900;color:#92400e;line-height:1.35}
+.stgd-h .stgd-cnt{font-size:10.5px;font-weight:900;background:#fde68a;color:#78350f;border-radius:999px;padding:0 6px;line-height:1.55}
+.stgd-h .stgd-sub{margin-left:auto;font-size:10.5px;font-weight:700;color:#a16207}
+.stgd-row{display:flex;align-items:center;gap:8px;padding:7px 0 0;margin-top:6px;border-top:1px dashed #fcd34d}
+.stgd-tx{flex:1;min-width:0;font-size:12.5px;font-weight:900;color:#0f172a;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35}
+.stgd-tx .stgd-meta{display:block;font-size:10.5px;font-weight:700;color:#a16207;margin-top:1px}
+.stgd-rm{flex:0 0 auto;min-height:32px;padding:0 10px;font-size:12px;font-weight:900;color:#92400e;border-color:#f59e0b;background:#fff;white-space:nowrap}
+.stgd-all{margin-top:8px;min-height:32px;font-size:11.5px;font-weight:800;color:#92400e;border-color:#fcd34d;background:#fff}
+.wreq-note{display:flex;gap:7px;align-items:flex-start;border:1.5px solid #60a5fa;background:#eff6ff;border-radius:12px;padding:8px 10px;margin:0 0 10px;font-size:12.5px;color:#1e3a8a;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.wreq-note .wreq-ic{flex:0 0 auto;font-size:15px;line-height:1.15}
+.wreq-note .grow{flex:1;min-width:0}
+.wreq-note b{font-weight:900}
+.wreq-note .wreq-sub{display:block;font-size:10.5px;font-weight:700;color:#2563eb;margin-top:2px}
+@media(max-width:420px){.stgd-h .stgd-sub{margin-left:0}.stgd-rm{min-height:34px;padding:0 9px}}
 </style>
 </head>
 <body>
@@ -2889,7 +2926,7 @@ body.tgt-open{overflow:hidden}
 
 <script id="initData" type="application/json">{"sheet":"11.27","source":"냉동실 재고용(11월).xlsx › 11.27","palletBoxes":54,"layout":{"lines":["1번라인","2번라인","3번라인","4번라인","5번라인","6번라인","7번라인"],"rows":[1,7,13,19,26,32,38],"bands":[{"key":"main","label":"안쪽","rows":[1,7,13,19,26,32]},{"key":"front","label":"문 옆 (안쪽)","rows":[38]}],"door":{"label":"문 · 출입구","position":"bottom"}},"slots":[{"id":"1번라인-1","zone":"pallet","line":"1번라인","row":1,"seq":1,"band":"main","ref":"B1","purpose":"ecom","purposeLabel":"이커머스","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":54,"ea":0,"purpose":"ecom","eaPerBox":80}]},{"id":"2번라인-1","zone":"pallet","line":"2번라인","row":1,"seq":1,"band":"main","ref":"E1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-1","zone":"pallet","line":"3번라인","row":1,"seq":1,"band":"main","ref":"H1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-1","zone":"pallet","line":"4번라인","row":1,"seq":1,"band":"main","ref":"K1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-1","zone":"pallet","line":"5번라인","row":1,"seq":1,"band":"main","ref":"N1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":16,"ea":27,"purpose":"p3","eaPerBox":100},{"date":"2026-11-27","item":"태극당모나카","boxes":37,"ea":73,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-1","zone":"pallet","line":"6번라인","row":1,"seq":1,"band":"main","ref":"Q1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":0,"ea":25,"purpose":"p3","eaPerBox":100},{"date":"2026-11-26","item":"태극당모나카","boxes":53,"ea":75,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-1","zone":"pallet","line":"7번라인","row":1,"seq":1,"band":"main","ref":"T1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-2","zone":"pallet","line":"1번라인","row":7,"seq":2,"band":"main","ref":"B7","purpose":"ecom","purposeLabel":"이커머스","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"ecom","eaPerBox":80}]},{"id":"2번라인-2","zone":"pallet","line":"2번라인","row":7,"seq":2,"band":"main","ref":"E7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-2","zone":"pallet","line":"3번라인","row":7,"seq":2,"band":"main","ref":"H7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-2","zone":"pallet","line":"4번라인","row":7,"seq":2,"band":"main","ref":"K7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-2","zone":"pallet","line":"5번라인","row":7,"seq":2,"band":"main","ref":"N7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-2","zone":"pallet","line":"6번라인","row":7,"seq":2,"band":"main","ref":"Q7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-2","zone":"pallet","line":"7번라인","row":7,"seq":2,"band":"main","ref":"T7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-3","zone":"pallet","line":"1번라인","row":13,"seq":3,"band":"main","ref":"B13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-3","zone":"pallet","line":"2번라인","row":13,"seq":3,"band":"main","ref":"E13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-3","zone":"pallet","line":"3번라인","row":13,"seq":3,"band":"main","ref":"H13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-3","zone":"pallet","line":"4번라인","row":13,"seq":3,"band":"main","ref":"K13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-3","zone":"pallet","line":"5번라인","row":13,"seq":3,"band":"main","ref":"N13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-3","zone":"pallet","line":"6번라인","row":13,"seq":3,"band":"main","ref":"Q13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-11","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-3","zone":"pallet","line":"7번라인","row":13,"seq":3,"band":"main","ref":"T13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-11","item":"태극당모나카","boxes":32,"ea":0,"purpose":"p3","eaPerBox":100},{"date":"2026-11-12","item":"태극당모나카","boxes":15,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-4","zone":"pallet","line":"1번라인","row":19,"seq":4,"band":"main","ref":"B19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-4","zone":"pallet","line":"2번라인","row":19,"seq":4,"band":"main","ref":"E19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-4","zone":"pallet","line":"3번라인","row":19,"seq":4,"band":"main","ref":"H19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-4","zone":"pallet","line":"4번라인","row":19,"seq":4,"band":"main","ref":"K19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-4","zone":"pallet","line":"5번라인","row":19,"seq":4,"band":"main","ref":"N19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-4","zone":"pallet","line":"6번라인","row":19,"seq":4,"band":"main","ref":"Q19","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-10-28","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-4","zone":"pallet","line":"7번라인","row":19,"seq":4,"band":"main","ref":"T19","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-10-28","item":"태극당모나카","boxes":17,"ea":0,"purpose":"p3","eaPerBox":100},{"date":"2026-11-11","item":"태극당모나카","boxes":37,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-5","zone":"pallet","line":"1번라인","row":26,"seq":5,"band":"main","ref":"B26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-5","zone":"pallet","line":"2번라인","row":26,"seq":5,"band":"main","ref":"E26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-5","zone":"pallet","line":"3번라인","row":26,"seq":5,"band":"main","ref":"H26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-5","zone":"pallet","line":"4번라인","row":26,"seq":5,"band":"main","ref":"K26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-5","zone":"pallet","line":"5번라인","row":26,"seq":5,"band":"main","ref":"N26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-5","zone":"pallet","line":"6번라인","row":26,"seq":5,"band":"main","ref":"Q26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"7번라인-5","zone":"pallet","line":"7번라인","row":26,"seq":5,"band":"main","ref":"T26","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-05","item":"초코모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-6","zone":"pallet","line":"1번라인","row":32,"seq":6,"band":"main","ref":"B32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-6","zone":"pallet","line":"2번라인","row":32,"seq":6,"band":"main","ref":"E32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-6","zone":"pallet","line":"3번라인","row":32,"seq":6,"band":"main","ref":"H32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-6","zone":"pallet","line":"4번라인","row":32,"seq":6,"band":"main","ref":"K32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-6","zone":"pallet","line":"5번라인","row":32,"seq":6,"band":"main","ref":"N32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-6","zone":"pallet","line":"6번라인","row":32,"seq":6,"band":"main","ref":"Q32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"7번라인-6","zone":"pallet","line":"7번라인","row":32,"seq":6,"band":"main","ref":"T32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-7","zone":"pallet","line":"2번라인","row":38,"seq":7,"band":"front","ref":"E38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":19,"ea":71,"purpose":"p3","eaPerBox":100}]},{"id":"3번라인-7","zone":"pallet","line":"3번라인","row":38,"seq":7,"band":"front","ref":"H38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-05","item":"초코모나카","boxes":13,"ea":32,"purpose":"p3","eaPerBox":100}]},{"id":"4번라인-7","zone":"pallet","line":"4번라인","row":38,"seq":7,"band":"front","ref":"K38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-25","item":"찹쌀모나카","boxes":0,"ea":50,"purpose":"p3","eaPerBox":100}]},{"id":"5번라인-7","zone":"pallet","line":"5번라인","row":38,"seq":7,"band":"front","ref":"N38","purpose":null,"purposeLabel":null,"lots":[{"item":"얼음","purpose":"ice","ice":true}]},{"id":"6번라인-7","zone":"pallet","line":"6번라인","row":38,"seq":7,"band":"front","ref":"Q38","purpose":null,"purposeLabel":null,"lots":[{"item":"얼음","purpose":"ice","ice":true}]},{"id":"선반","zone":"shelf","name":"선반","line":"X","row":39,"band":"shelf","ref":"X39","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2층선반","zone":"shelf","name":"2층선반","line":"AA","row":39,"band":"shelf","ref":"AA39","purpose":null,"purposeLabel":null,"lots":[]}],"side":[]}</script>
 <script>
-/* 냉동실 재고·출고 관리 미니앱 — 단일 파일용 인라인 JS (외부 CDN 없음) · v9.35 (2026-12-24) — 🍘 전병 출고요청 2단계(전병 현황 자리 [출고]→[출고요청] · 맨 위에 이 자리 현재 재고/같은 품목 전체 재고(전병 전체 자리 합산)/요청 후 남을 예상 재고 크게 · [출고요청]은 임시 보관에 담기만(재고 그대로) · 아이스크림과 같은 임시 보관에 함께 담기 · 품목·관리에서 [출고요청] 한 번 더 → 대기 요청 · 확정은 관리자(admin)만(전병 포함 · 그때 전병 자리 재고 차감)) · v9.34: 🍦 아이스크림 출고요청 2단계(현황 아이스크림 자리 [출고]→[출고요청] · 맨 위에 이 자리 현재 재고/같은 품목 전체 재고/요청 후 남을 예상 재고 크게 · [출고요청]은 임시 보관에 담기만(재고 그대로) · 품목·관리 → 출고 요청 임시 보관에서 [출고요청] 한 번 더 → 대기 요청 · 확정은 관리자(admin)만(그때 재고 차감) · 큰 ＋ 출고 요청 없애고 작은 ＋만 헤더에 · 임시 보관 배지) · v9.33: 📅 입고일 변경 불일치 오탐 수정(m.lotId 정확히 일치하는 잔량 로트가 날짜 다를 때만 · 이미 출고된 로트·옛 기록·모나카과자 새 로트는 정상 건너뜀 · 모달은 고른 입고일의 불일치만 · [배치도 로트 날짜 맞추기]는 그 로트 1건만) · v9.32 기능: 아이스크림 입고 시 사용한 모나카과자 필수(0·빈칸 등록 불가 · 예외 없음) · 모나카과자 생산 사용 사용일(date) 칸 + 메모 앞 YYYY-MM-DD 자동 · 📅 입고일 변경 기록↔배치도 로트 날짜 불일치 감지·한 번에 맞추기 · 슬롯 [수정] 날짜 변경 시 기록·시트 수정 반영 · serverOnly 배치도 재고 경고 · 일부 차감된 모나카과자 잔량 로트 날짜 변경 · 생산 사용 출고 메모 날짜 따라 옮기기 · 📅 입고일 변경에서 전병은 「입고일만 변경(기본 · 소비기한 유지 · 그날의 기록 날짜 이동)」과 「소비기한 변경(입고일 유지)」 분리 · 📅 입고일 변경(그날 입고된 기록 한눈에 · 아이스크림·전병·모나카과자 3탭 일괄 날짜 변경 · 시트 생산기록 같은 기록ID 줄 갱신 · 서버 전용 줄 시트만 변경/되돌림) · ✂️ 나누기(전병·아이스크림·모나카과자) · 생산 입고 [＋ 담기] 수량 0·빈칸 비활성 · 출고 요청 완료 내역 날짜별 탭 · 온도 기록 엑셀(.xlsx) 센서 선택 + 냉동실·냉장창고 시트 분리 · 상단 저장·동기화 시각 배지 · 폰 웹뷰 확인창 · [54박스 채우기] · Enter 담기 · 30초 폴링 */
+/* 냉동실 재고·출고 관리 미니앱 — 단일 파일용 인라인 JS (외부 CDN 없음) · v9.36 (2026-12-25) — 🟠🔵 현황 카드 배지(임시 보관 담김 주황 · 보낸 출고요청 출고요청대기중 파랑) + 자리 상세 안내·[출고 빼기](그 항목만 임시 보관에서 제거 · 재고는 그대로) · v9.35 (2026-12-24) — 🍘 전병 출고요청 2단계(전병 현황 자리 [출고]→[출고요청] · 맨 위에 이 자리 현재 재고/같은 품목 전체 재고(전병 전체 자리 합산)/요청 후 남을 예상 재고 크게 · [출고요청]은 임시 보관에 담기만(재고 그대로) · 아이스크림과 같은 임시 보관에 함께 담기 · 품목·관리에서 [출고요청] 한 번 더 → 대기 요청 · 확정은 관리자(admin)만(전병 포함 · 그때 전병 자리 재고 차감)) · v9.34: 🍦 아이스크림 출고요청 2단계(현황 아이스크림 자리 [출고]→[출고요청] · 맨 위에 이 자리 현재 재고/같은 품목 전체 재고/요청 후 남을 예상 재고 크게 · [출고요청]은 임시 보관에 담기만(재고 그대로) · 품목·관리 → 출고 요청 임시 보관에서 [출고요청] 한 번 더 → 대기 요청 · 확정은 관리자(admin)만(그때 재고 차감) · 큰 ＋ 출고 요청 없애고 작은 ＋만 헤더에 · 임시 보관 배지) · v9.33: 📅 입고일 변경 불일치 오탐 수정(m.lotId 정확히 일치하는 잔량 로트가 날짜 다를 때만 · 이미 출고된 로트·옛 기록·모나카과자 새 로트는 정상 건너뜀 · 모달은 고른 입고일의 불일치만 · [배치도 로트 날짜 맞추기]는 그 로트 1건만) · v9.32 기능: 아이스크림 입고 시 사용한 모나카과자 필수(0·빈칸 등록 불가 · 예외 없음) · 모나카과자 생산 사용 사용일(date) 칸 + 메모 앞 YYYY-MM-DD 자동 · 📅 입고일 변경 기록↔배치도 로트 날짜 불일치 감지·한 번에 맞추기 · 슬롯 [수정] 날짜 변경 시 기록·시트 수정 반영 · serverOnly 배치도 재고 경고 · 일부 차감된 모나카과자 잔량 로트 날짜 변경 · 생산 사용 출고 메모 날짜 따라 옮기기 · 📅 입고일 변경에서 전병은 「입고일만 변경(기본 · 소비기한 유지 · 그날의 기록 날짜 이동)」과 「소비기한 변경(입고일 유지)」 분리 · 📅 입고일 변경(그날 입고된 기록 한눈에 · 아이스크림·전병·모나카과자 3탭 일괄 날짜 변경 · 시트 생산기록 같은 기록ID 줄 갱신 · 서버 전용 줄 시트만 변경/되돌림) · ✂️ 나누기(전병·아이스크림·모나카과자) · 생산 입고 [＋ 담기] 수량 0·빈칸 비활성 · 출고 요청 완료 내역 날짜별 탭 · 온도 기록 엑셀(.xlsx) 센서 선택 + 냉동실·냉장창고 시트 분리 · 상단 저장·동기화 시각 배지 · 폰 웹뷰 확인창 · [54박스 채우기] · Enter 담기 · 30초 폴링 */
 (function (global) {
   'use strict';
 
@@ -13099,9 +13136,15 @@ body.tgt-open{overflow:hidden}
     var dim = matchFilter(slot) ? '' : ' dim';
     var hit = (ui.filter !== 'all' && ui.filter !== 'empty' && matchFilter(slot)) ? ' hit' : '';
     var shipOut = past ? null : confirmedShipSlotMap()[id];
-    return '<button class="tile ' + cls + dim + hit + (shipOut ? ' ship-out' : '') + (past ? ' pastview' : '') + '" data-act="slot" data-id="' + id + '"' +
+    /* 🟠🔵 v9.36 — 임시 보관 담김(주황) · 보낸 출고요청 출고요청대기중(파랑) 배지 — 지난 날짜 보기에는 표시하지 않는다 */
+    var stgList = past ? [] : stgEntriesOfSlot(id);
+    var wqList = past ? [] : wreqOfSlot(id);
+    var stgTagCls = (stgList.length ? ' stg-on' : '') + (wqList.length ? ' wreq-on' : '');
+    var stgTags = (stgList.length || wqList.length) ? '<span class="t-tags">' + stageTagsHTML(slot, stgList, wqList) + '</span>' : '';
+    return '<button class="tile ' + cls + dim + hit + (shipOut ? ' ship-out' : '') + (past ? ' pastview' : '') + stgTagCls + '" data-act="slot" data-id="' + id + '"' +
       ' data-zone="pallet" draggable="' + ((can('move') && !past) ? 'true' : 'false') + '">' +
       '<span class="t-top"><span class="t-id">' + id + '</span>' + badge(purpose) + (shipOut ? '<span class="ship-tag">🚚 출고예정</span>' : '') + '</span>' +
+      stgTags +
       '<span class="t-item">' + (names.length ? '<i class="idot" style="background:' + itemColor(names[0]) + '"></i>' : '') + esc(item) + '</span>' +
       '<span class="t-lots">' + tileLotLines(slot) + '</span>' +
       (shipOut ? '<span class="s-ship-out">🚚 ' + esc(shipOut.dest) + '</span>' : '') +
@@ -13606,14 +13649,19 @@ body.tgt-open{overflow:hidden}
     var names = uniq(lots.map(function (l) { return l.item; }));
     var dim = '';
     if (ui.sbItem) dim = lots.some(function (l) { return l.item === ui.sbItem; }) ? '' : ' dim';
-    var h = '<button class="sbc' + (empty ? ' empty' : '') + dim + (shipOut ? ' ship-out' : '') + '" data-act="slot" data-id="' + esc(slot.id) + '"' +
+    /* 🟠🔵 v9.36 — 임시 보관 담김(주황) · 보낸 출고요청 출고요청대기중(파랑) 배지(품목 여러 개면 합산) */
+    var stgList = stgEntriesOfSlot(slot.id);
+    var wqList = wreqOfSlot(slot.id);
+    var tagCls = (stgList.length ? ' stg-on' : '') + (wqList.length ? ' wreq-on' : '');
+    var h = '<button class="sbc' + (empty ? ' empty' : '') + dim + (shipOut ? ' ship-out' : '') + tagCls + '" data-act="slot" data-id="' + esc(slot.id) + '"' +
       ' data-zone="' + esc(slot.zone) + '" draggable="' + (can('move') && !empty ? 'true' : 'false') + '"' +
       (empty ? '' : ' style="' + senbeiTintStyle(names[0]) + '"') +
       ' title="' + esc(slotLabel(slot)) + (slot.note ? ' · ' + esc(slot.note) : '') + '">' +
       '<span class="sbc-top"><b class="sbc-id">' + esc(senbeiSlotName(slot)) + '</b>' +
       (lots.length > 1 ? '<span class="sbmix">혼합</span>' : '') +
       (shipOut ? '<span class="ship-tag">🚚 출고예정</span>' : '<span class="sbc-zone">' + esc((senbeiZoneDef(slot.zone) || {}).short || '') + '</span>') +
-      '</span>';
+      '</span>' +
+      ((stgList.length || wqList.length) ? '<span class="sbc-tags">' + stageTagsHTML(slot, stgList, wqList) + '</span>' : '');
     if (empty) {
       h += '<span class="sbc-plus">＋</span><span class="sbc-sub">빈 칸</span>';
     } else {
@@ -16346,6 +16394,8 @@ body.tgt-open{overflow:hidden}
     var free = isFreeZone(slot) || slotContents(slot).length > 0;
     var body = '';
     if (free) body += contentsBlock(slot);
+    /* 🟠🔵 v9.36 — 이 자리에 담긴 임시 보관([출고 빼기]) · 보낸 출고요청 대기중 안내 */
+    if (!free && slot.zone === 'pallet') body += slotStageDetailHTML(slot);
     if (slotHasIce(slot) && !free) {
       body = '<div class="totalbox" style="background:var(--ice-bg);color:var(--ice)">🧊 얼음 자리 <span class="sp">수량 미기록</span></div>' +
         '<div class="note" style="margin-top:10px">11.27 시트에 <b>얼음</b>으로만 표기된 자리입니다. 재고 수량을 관리하지 않고, 자리 사용 여부만 표시합니다.</div>';
@@ -16589,6 +16639,8 @@ body.tgt-open{overflow:hidden}
         esc(shipOut.dest || '출고') + (shipOut.by ? ' · 요청 ' + esc(shipOut.by) : '') + '</div>';
     }
     if (slot.zone === 'senbei_ship' && can('in')) body += senbeiNoteForm(slot);
+    /* 🟠🔵 v9.36 — 이 자리에 담긴 임시 보관([출고 빼기]) · 보낸 출고요청 대기중 안내 */
+    body += slotStageDetailHTML(slot);
     if (!lots.length) {
       body += '<div class="empty-note" style="padding:18px 8px">빈 칸입니다.<br>아래 <b>전병 입고</b>로 품목 · 소비기한 · 박스/패키지를 넣으세요.</div>';
     } else {
@@ -20727,6 +20779,156 @@ body.tgt-open{overflow:hidden}
       '</div></div>';
   }
 
+  /* =========================================================
+     🟠🔵 v9.36 — 현황 카드 배지 · 자리 상세 [출고 빼기]
+     ---------------------------------------------------------
+     · 임시 보관(localStorage · 아직 전송 전) → 주황 「담김 5박스」 칩 + 옅은 주황 테두리
+     · 보낸 출고요청(state.shipRequests · pending/confirmed) → 파란 「출고요청대기중」 칩 + 옅은 파란 테두리
+     · 자리 상세(아이스크림·전병) 안에 담긴 항목마다 [출고 빼기] — 이 기기 임시 보관에서만 빼고
+       재고·출고요청·출고기록은 절대 건드리지 않는다.
+     ========================================================= */
+  var _stgIdxCache = { raw: null, bySlot: null };
+  /** 이 기기 임시 보관을 자리(slotId)별로 묶는다 — 현황 카드 배지·상세 안내가 같은 목록을 본다 */
+  function stgBySlot() {
+    var raw = '';
+    try { raw = localStorage.getItem(REQ_STAGE_KEY) || ''; } catch (e) { raw = ''; }
+    if (_stgIdxCache.raw === raw && _stgIdxCache.bySlot) return _stgIdxCache.bySlot;
+    var map = {};
+    reqStageLoad().forEach(function (x) { (map[x.slotId] = map[x.slotId] || []).push(x); });
+    _stgIdxCache = { raw: raw, bySlot: map };
+    return map;
+  }
+  function stgEntriesOfSlot(slotId) { return stgBySlot()[slotId] || []; }
+  /** 임시 보관 칩 문구 — 아이스크림 '담김 5박스' · 전병 '담김 4박스' / 여러 품목이면 '담김 2건 9박스' */
+  function stgChipText(list, slot) {
+    var sb = slot ? isSenbeiSlot(slot) : !!(list[0] && list[0].kind === 'senbei');
+    function epOf(x) { return num(x.eaPerBox) || (sb ? senbeiEaPerBox(x.item) : 100); }
+    if (list.length === 1) {
+      var x = list[0];
+      var q = piecesToBoxEa(Math.max(0, num(x.pieces)), epOf(x));
+      return '담김 ' + (q.boxes ? nf(q.boxes) + '박스' + (q.ea ? ' ' + nf(q.ea) + (sb ? '패키지' : 'ea') : '')
+        : nf(q.ea) + (sb ? SENBEI_UNIT : 'ea'));
+    }
+    var bx = 0, ex = 0;
+    list.forEach(function (y) { var q2 = piecesToBoxEa(Math.max(0, num(y.pieces)), epOf(y)); bx += q2.boxes; ex += q2.ea; });
+    return '담김 ' + list.length + '건' + (bx ? ' ' + nf(bx) + '박스' : (ex ? ' ' + nf(ex) + (sb ? '패키지' : 'ea') : ''));
+  }
+  /** 🔵 보낸 출고요청(대기 pending · 접수 confirmed) 중 이 자리에 걸린 것 — pallets[].slotId 우선, 옛 요청은 slotId 칸 */
+  function wreqOfSlot(slotId) {
+    var out = [];
+    pendingRequests(state).forEach(function (r) {
+      if (!r) return;
+      var hit = null;
+      if (r.pallets && r.pallets.length) {
+        r.pallets.forEach(function (p) {
+          if (!p || String(p.slotId || '') !== String(slotId)) return;
+          var purp = p.purpose || r.purpose || 'p3';
+          var ep = num(p.eaPerBox) || (isSenbeiPurpose(purp) ? senbeiEaPerBox(p.item || r.item) : (P(purp).eaPerBox || 100));
+          var bx = Math.max(0, num(p.boxes)), ea = Math.max(0, num(p.ea));
+          if (!hit) hit = { req: r, boxes: 0, ea: 0, pieces: 0, items: [] };
+          hit.boxes += bx; hit.ea += ea; hit.pieces += Math.round(bx * ep + ea);
+          hit.items.push({ item: p.item || r.item || '', purpose: purp, eaPerBox: ep, boxes: bx, ea: ea, pieces: Math.round(bx * ep + ea) });
+        });
+      } else if (r.slotId) {
+        String(r.slotId).split(/\s*[,\/]\s*/).forEach(function (sid) {
+          if (sid.trim() !== String(slotId) || hit) return;
+          var purp2 = r.purpose || 'p3';
+          var ep2 = num(r.eaPerBox) || (isSenbeiPurpose(purp2) ? senbeiEaPerBox(r.item) : (P(purp2).eaPerBox || 100));
+          var bx2 = Math.max(0, num(r.boxes)), ea2 = Math.max(0, num(r.ea));
+          hit = { req: r, boxes: bx2, ea: ea2, pieces: reqPieces(r) || Math.round(bx2 * ep2 + ea2),
+                  items: [{ item: r.item || '', purpose: purp2, eaPerBox: ep2, boxes: bx2, ea: ea2, pieces: reqPieces(r) }] };
+        });
+      }
+      if (hit) out.push(hit);
+    });
+    return out;
+  }
+  /** 보낸 출고요청 한 줄 수량 문구 — 이 자리 몫(품목이 여럿이면 품목마다) */
+  function wreqQtyText(w) {
+    var its = (w && w.items) || [];
+    if (its.length === 1) {
+      var i0 = its[0];
+      return qtyTextOf(i0.pieces, i0.eaPerBox, i0.purpose).trim();
+    }
+    return its.map(function (i2) {
+      var nm = isSenbeiPurpose(i2.purpose) ? senbeiShort(i2.item) : i2.item;
+      return nm + ' ' + qtyTextOf(i2.pieces, i2.eaPerBox, i2.purpose).trim();
+    }).join(' · ');
+  }
+  /** 현황 카드 안 칩 묶음 — 주황(담김) 먼저, 파랑(출고요청대기중) 다음 */
+  function stageTagsHTML(slot, stgList, wqList) {
+    var h = '';
+    if (stgList && stgList.length) h += '<span class="stg-chip">' + esc(stgChipText(stgList, slot)) + '</span>';
+    if (wqList && wqList.length) h += '<span class="wreq-chip">출고요청대기중' + (wqList.length > 1 ? ' ' + wqList.length + '건' : '') + '</span>';
+    return h;
+  }
+  /** 자리 상세 안 안내 — 🔵 보낸 출고요청 대기중 · 🟠 임시 보관 담김(항목마다 [출고 빼기]) */
+  function slotStageDetailHTML(slot) {
+    if (!slot) return '';
+    var h = '';
+    wreqOfSlot(slot.id).forEach(function (w) {
+      var r = w.req;
+      h += '<div class="wreq-note" data-wreq="' + esc(r.id) + '"><span class="wreq-ic">⏳</span><span class="grow">' +
+        '<b>출고요청 대기중</b> · <b>' + esc(r.id) + '</b> · ' + esc(wreqQtyText(w)) +
+        (r.by ? ' · 요청 ' + esc(r.by) : '') +
+        '<span class="wreq-sub">' + (r.status === 'confirmed' ? '관리자 접수됨 · [출고 완료]를 기다리는 중' : '관리자 접수 전') +
+        ' · 취소는 품목·관리 → 출고 요청에서</span></span></div>';
+    });
+    var list = stgEntriesOfSlot(slot.id);
+    if (list.length) {
+      var sb = isSenbeiSlot(slot);
+      h += '<div class="stgd-box" id="stgDetailBox">' +
+        '<div class="stgd-h">🟠 <b>임시 보관 담김</b><span class="stgd-cnt">' + list.length + '건</span>' +
+        '<span class="stgd-sub">아직 전송 전 · 재고는 그대로</span></div>';
+      list.forEach(function (x) {
+        var ep = num(x.eaPerBox) || (sb ? senbeiEaPerBox(x.item) : 100);
+        var qtyTx = sb
+          ? (senbeiShort(x.item || '') + ' ' + fmtSenbei(x.pieces, ep))
+          : ((x.item || '') + ' ' + P(x.purpose || 'p3').badge + ' ' + fmtQty(x.pieces, ep));
+        h += '<div class="stgd-row" data-stg="' + esc(x.id) + '">' +
+          '<div class="stgd-tx">' + esc(qtyTx) +
+          (x.lotLabel ? '<span class="stgd-meta">로트 ' + esc(x.lotLabel) + (x.by ? ' · 담은 사람 ' + esc(x.by) : '') + '</span>'
+                      : (x.by ? '<span class="stgd-meta">담은 사람 ' + esc(x.by) + '</span>' : '')) +
+          '</div>' +
+          '<button type="button" class="btn btn-sm stgd-rm" data-act="stgRemove" data-id="' + esc(x.id) + '">출고 빼기</button>' +
+          '</div>';
+      });
+      if (list.length > 1) {
+        h += '<button type="button" class="btn btn-sm btn-block stgd-all" data-act="stgRemoveSlot" data-slot="' + esc(slot.id) + '">이 자리 담긴 것 모두 빼기</button>';
+      }
+      h += '</div>';
+    }
+    return h;
+  }
+  /** 🟠 [출고 빼기] — 이 기기 임시 보관에서 그 항목만 뺀다(재고·출고요청은 그대로). 열린 창도 그 자리에서 다시 그린다 */
+  function stgRemoveEntry(id) {
+    if (!id) return;
+    var list = reqStageLoad();
+    var hit = list.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!hit) { toast('임시 보관에 없는 항목입니다', true); return; }
+    reqStageRemove([id]);
+    stgRedrawAfterRemove();
+    toast('임시 보관에서 뺐어요 (재고는 그대로)');
+  }
+  /** 🟠 이 자리에 담긴 것 모두 빼기 */
+  function stgRemoveSlot(slotId) {
+    var list = stgEntriesOfSlot(slotId);
+    if (!list.length) { toast('임시 보관에 없는 자리입니다', true); return; }
+    var ids = list.map(function (x) { return x.id; });
+    reqStageRemove(ids);
+    stgRedrawAfterRemove();
+    toast('이 자리에 담긴 ' + ids.length + '건을 뺐어요 (재고는 그대로)');
+  }
+  /** 배지·현황 카드·열린 상세 창을 다시 그리고, 보던 스크롤 위치를 지킨다 */
+  function stgRedrawAfterRemove() {
+    var keep = 0;
+    try { var b = document.querySelector('#sheetWrap .sheet-b'); if (b) keep = num(b.scrollTop); } catch (e) {}
+    renderAll();
+    updateTempBadges();
+    if (ui.sheet) renderSheet();
+    try { var b2 = document.querySelector('#sheetWrap .sheet-b'); if (b2) b2.scrollTop = keep; } catch (e2) {}
+  }
+
   function openRequestSheet(slotId, kind) {
     if (!can('request')) { toast('출고 요청 권한이 없습니다', true); return; }
     var slot = slotId ? state.slots[slotId] : null;
@@ -22689,6 +22891,9 @@ body.tgt-open{overflow:hidden}
       case 'reqStageOpen': openReqStageSheet(d.id || ''); return;
       case 'reqStageEdit': openReqStageSheet('', d.id || ''); return;
       case 'reqStageDel': reqStageDel(d.id || ''); return;
+      /* 🟠 v9.36 — 자리 상세 안 [출고 빼기] · 이 자리 담긴 것 모두 빼기 (임시 보관에서만 제거) */
+      case 'stgRemove': stgRemoveEntry(d.id || ''); return;
+      case 'stgRemoveSlot': stgRemoveSlot(d.slot || ''); return;
       case 'reqStageClear': {
         var stgC = reqStageLoad();
         if (!stgC.length) { toast('임시 보관에 담긴 요청이 없습니다', true); return; }
@@ -28905,6 +29110,16 @@ body.tgt-open{overflow:hidden}
   var UPDATE_SEEN_KEY = 'tgd_seen_update_ver';
   var CHANGELOG = [
     {
+      id: 'v2026-12-25-36', date: '2026-12-25', title: '🟠🔵 현황 카드 배지(임시 보관 담김 · 출고요청대기중) + 자리 상세 [출고 빼기] (v9.36)',
+      items: [
+        '🟠 <b>현황 카드 「담김」 배지</b> — <b>냉동실 현황</b>·<b>전병 현황</b> 카드에서 이 기기 <b>임시 보관</b>에 담아 둔 자리는 주황 배지(<b>담김 5박스</b>)와 옅은 주황 테두리로 한눈에 보입니다. 같은 자리에 여러 품목을 담았으면 <b>담김 2건 9박스</b>처럼 합쳐 보여 줍니다.',
+        '🔵 <b>보낸 요청은 「출고요청대기중」 배지</b> — <b>[출고요청]</b>을 보내면 그 자리 카드가 파란 배지 <b>출고요청대기중</b>과 옅은 파란 테두리로 바뀝니다(담김 배지는 사라짐). 관리자가 <b>[출고 완료]</b>하거나 <b>[요청 취소]·[반려]·[삭제]</b>하면 즉시 사라집니다. 둘 다 걸린 자리는 두 배지를 함께 보여 줍니다.',
+        '⏳ <b>자리 상세 안 안내</b> — 대기 중인 요청이 있는 자리를 열면 <b>⏳ 출고요청 대기중 · Q001 · 5박스 · 요청 갈민기</b> 줄이 보입니다(취소는 품목·관리 → 출고 요청에서).',
+        '↩️ <b>[출고 빼기]</b> — 임시 보관에 담긴 자리를 열면 <b>임시 보관 담김 · 태극당모나카 3P 5박스</b> 안내와 <b>[출고 빼기]</b> 버튼이 있습니다. 잘못 담은 항목만 골라 뺄 수 있고(여러 항목이면 <b>이 자리 담긴 것 모두 빼기</b>), <b>재고는 그대로</b>입니다. 담긴 채로 다시 <b>[출고요청]</b>을 누르면 예전처럼 수정으로 열립니다.',
+        '🏷️ <b>버전 표시</b> — 앱 위쪽 <b>📢 업데이트</b>에서 <b>v9.36 (2026-12-25)</b>인지 확인하실 수 있습니다. 직원분들도 앱을 껐다 켜면 새 버전으로 바뀝니다.'
+      ]
+    },
+    {
       id: 'v2026-12-24-35', date: '2026-12-24', title: '🍘 전병 출고요청 2단계 — 전병 현황 [출고요청]에서 재고 크게 보고 임시 보관 → 품목·관리에서 [출고요청] → 관리자 [출고 완료] (v9.35)',
       items: [
         '🍘 <b>전병 자리의 [출고] → [출고요청]</b> — <b>전병 현황</b>에서 전병 자리를 누르면 예전 <b>[출고]</b> 버튼이 <b>[출고요청]</b>으로 바뀝니다. 아이스크림과 똑같이 누르면 바로 빠지지 않고 <b>전병 출고요청 창</b>이 열립니다(모나카과자 탭의 출고는 그대로입니다).',
@@ -30707,7 +30922,11 @@ body.tgt-open{overflow:hidden}
         pool: rsPool, poolSb: rsPoolSb, poolOf: rsPoolOf, poolPieces: rsPoolPieces, eaOf: rsEaOf,
         itemTotal: rsItemTotal, itemTotalSb: rsItemTotalSb, rowHtml: reqStageRowHtml,
         canDecideReq: canDecideReq, hasIce: reqHasIcePurpose, hasSenbei: reqHasSenbeiPurpose,
-        adminOnly: reqAdminOnly, kindName: reqKindName, key: REQ_STAGE_KEY
+        adminOnly: reqAdminOnly, kindName: reqKindName, key: REQ_STAGE_KEY,
+        /* 🟠🔵 v9.36 — 현황 배지·상세 [출고 빼기] 검수용 훅 */
+        bySlot: stgBySlot, entriesOfSlot: stgEntriesOfSlot, chipText: stgChipText,
+        wreqOfSlot: wreqOfSlot, wreqQtyText: wreqQtyText, tagsHtml: stageTagsHTML,
+        detailHtml: slotStageDetailHTML, removeEntry: stgRemoveEntry, removeSlot: stgRemoveSlot
       },
       decideRequest: decideRequest, usersRefresh: usersRefresh, userAction: userAction,
       ui: ui, getState: function () { return state; }, setState: function (s) { state = s; },
