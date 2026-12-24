@@ -461,6 +461,38 @@ input[type=url]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acce
 .cform{margin-top:10px;border:1px dashed var(--line);border-radius:12px;padding:9px 10px;background:#fbfcfe}
 .cform .quick button{min-height:30px}
 
+/* ---------- 🍦 v9.34 아이스크림 출고요청 — 재고 크게 보기 · 임시 보관 ---------- */
+.rs-stock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.rs-card{border:1px solid var(--line);border-radius:12px;padding:10px 7px 9px;background:#f8fafc;text-align:center;min-width:0}
+.rs-card .rs-k{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-.02em;white-space:nowrap}
+.rs-card .rs-v{font-size:22px;font-weight:900;color:var(--ink);line-height:1.2;letter-spacing:-.03em;margin-top:3px;word-break:keep-all}
+.rs-card .rs-s{font-size:11px;font-weight:700;color:var(--muted);margin-top:3px;overflow-wrap:anywhere;line-height:1.35}
+.rs-card.rs-here{background:var(--ice-bg);border-color:var(--ice-bd)}
+.rs-card.rs-here .rs-k{color:var(--ice)}
+.rs-card.rs-after{background:var(--ok-bg);border-color:#a7f3d0}
+.rs-card.rs-after .rs-k{color:var(--ok)}
+.rs-card.rs-after.zero{background:#f8fafc;border-color:var(--line)}
+.rs-card.rs-after.zero .rs-k{color:var(--muted)}
+.rs-card.rs-after.over{background:var(--danger-bg);border-color:#fecaca}
+.rs-card.rs-after.over .rs-k,.rs-card.rs-after.over .rs-v{color:var(--danger)}
+.rs-break{font-size:11px;color:var(--muted);font-weight:700;margin-top:5px;text-align:center;word-break:keep-all}
+@media(max-width:420px){.rs-card{padding:8px 4px 7px}.rs-card .rs-v{font-size:17px}.rs-card .rs-k{font-size:10px;letter-spacing:-.04em}.rs-card .rs-s{font-size:10px}}
+/* 🗂 임시 보관(담아 둔 요청) — 품목·관리 → 출고 요청 카드 맨 위 */
+.rstage-box{padding:10px 14px 11px;border-bottom:1px solid var(--line2);background:#fffbeb}
+.rstage-h{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:#92400e;margin-bottom:4px}
+.rstage-clear{margin-left:auto;min-height:28px;padding:0 8px;font-size:11px;font-weight:800}
+.rstage-row{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px dashed #fde68a}
+.rstage-row .grow{flex:1;min-width:0}
+.rstage-row .t1{font-size:13px;font-weight:900;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.rstage-row .t2{font-size:12px;font-weight:700;color:var(--ink2);margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
+.rstage-row .t2 b{color:var(--ink);font-weight:900}
+.rstage-row .t3{font-size:11px;color:#a16207;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
+.rstage-row .short{color:var(--danger);font-weight:900}
+.rstage-btns{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+.badge.stgb{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.tabbar .tab-n.stg{left:calc(50% - 30px);background:#d97706}
+.sum-plus{padding:0 9px;min-height:30px;font-size:16px;font-weight:900;line-height:1}
+
 /* ---------- 🍘 전병 (원재료보관실 · 출하장 · 믹스보관실) ---------- */
 .badge.senbei{background:#f0fdfa;color:#0f766e;border-color:#99f6e4}
 /* 4구 종합전병 배지 — 칸과 같은 회색 결 */
@@ -2778,7 +2810,7 @@ body.tgt-open{overflow:hidden}
     </button>
     <button data-tab="sum">
       <svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
-      <span>품목 · 관리</span><span class="tab-n" id="reqBadge"></span><span class="dot"></span>
+      <span>품목 · 관리</span><span class="tab-n stg" id="stageBadge"></span><span class="tab-n" id="reqBadge"></span><span class="dot"></span>
     </button>
   </div>
 </nav>
@@ -2854,7 +2886,7 @@ body.tgt-open{overflow:hidden}
 
 <script id="initData" type="application/json">{"sheet":"11.27","source":"냉동실 재고용(11월).xlsx › 11.27","palletBoxes":54,"layout":{"lines":["1번라인","2번라인","3번라인","4번라인","5번라인","6번라인","7번라인"],"rows":[1,7,13,19,26,32,38],"bands":[{"key":"main","label":"안쪽","rows":[1,7,13,19,26,32]},{"key":"front","label":"문 옆 (안쪽)","rows":[38]}],"door":{"label":"문 · 출입구","position":"bottom"}},"slots":[{"id":"1번라인-1","zone":"pallet","line":"1번라인","row":1,"seq":1,"band":"main","ref":"B1","purpose":"ecom","purposeLabel":"이커머스","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":54,"ea":0,"purpose":"ecom","eaPerBox":80}]},{"id":"2번라인-1","zone":"pallet","line":"2번라인","row":1,"seq":1,"band":"main","ref":"E1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-1","zone":"pallet","line":"3번라인","row":1,"seq":1,"band":"main","ref":"H1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-1","zone":"pallet","line":"4번라인","row":1,"seq":1,"band":"main","ref":"K1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-1","zone":"pallet","line":"5번라인","row":1,"seq":1,"band":"main","ref":"N1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":16,"ea":27,"purpose":"p3","eaPerBox":100},{"date":"2026-11-27","item":"태극당모나카","boxes":37,"ea":73,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-1","zone":"pallet","line":"6번라인","row":1,"seq":1,"band":"main","ref":"Q1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":0,"ea":25,"purpose":"p3","eaPerBox":100},{"date":"2026-11-26","item":"태극당모나카","boxes":53,"ea":75,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-1","zone":"pallet","line":"7번라인","row":1,"seq":1,"band":"main","ref":"T1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-2","zone":"pallet","line":"1번라인","row":7,"seq":2,"band":"main","ref":"B7","purpose":"ecom","purposeLabel":"이커머스","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"ecom","eaPerBox":80}]},{"id":"2번라인-2","zone":"pallet","line":"2번라인","row":7,"seq":2,"band":"main","ref":"E7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-2","zone":"pallet","line":"3번라인","row":7,"seq":2,"band":"main","ref":"H7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-2","zone":"pallet","line":"4번라인","row":7,"seq":2,"band":"main","ref":"K7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-2","zone":"pallet","line":"5번라인","row":7,"seq":2,"band":"main","ref":"N7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-2","zone":"pallet","line":"6번라인","row":7,"seq":2,"band":"main","ref":"Q7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-2","zone":"pallet","line":"7번라인","row":7,"seq":2,"band":"main","ref":"T7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-3","zone":"pallet","line":"1번라인","row":13,"seq":3,"band":"main","ref":"B13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-3","zone":"pallet","line":"2번라인","row":13,"seq":3,"band":"main","ref":"E13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-3","zone":"pallet","line":"3번라인","row":13,"seq":3,"band":"main","ref":"H13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-3","zone":"pallet","line":"4번라인","row":13,"seq":3,"band":"main","ref":"K13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-3","zone":"pallet","line":"5번라인","row":13,"seq":3,"band":"main","ref":"N13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-3","zone":"pallet","line":"6번라인","row":13,"seq":3,"band":"main","ref":"Q13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-11","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-3","zone":"pallet","line":"7번라인","row":13,"seq":3,"band":"main","ref":"T13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-11","item":"태극당모나카","boxes":32,"ea":0,"purpose":"p3","eaPerBox":100},{"date":"2026-11-12","item":"태극당모나카","boxes":15,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-4","zone":"pallet","line":"1번라인","row":19,"seq":4,"band":"main","ref":"B19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-4","zone":"pallet","line":"2번라인","row":19,"seq":4,"band":"main","ref":"E19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-4","zone":"pallet","line":"3번라인","row":19,"seq":4,"band":"main","ref":"H19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-4","zone":"pallet","line":"4번라인","row":19,"seq":4,"band":"main","ref":"K19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-4","zone":"pallet","line":"5번라인","row":19,"seq":4,"band":"main","ref":"N19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-4","zone":"pallet","line":"6번라인","row":19,"seq":4,"band":"main","ref":"Q19","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-10-28","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-4","zone":"pallet","line":"7번라인","row":19,"seq":4,"band":"main","ref":"T19","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-10-28","item":"태극당모나카","boxes":17,"ea":0,"purpose":"p3","eaPerBox":100},{"date":"2026-11-11","item":"태극당모나카","boxes":37,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-5","zone":"pallet","line":"1번라인","row":26,"seq":5,"band":"main","ref":"B26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-5","zone":"pallet","line":"2번라인","row":26,"seq":5,"band":"main","ref":"E26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-5","zone":"pallet","line":"3번라인","row":26,"seq":5,"band":"main","ref":"H26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-5","zone":"pallet","line":"4번라인","row":26,"seq":5,"band":"main","ref":"K26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-5","zone":"pallet","line":"5번라인","row":26,"seq":5,"band":"main","ref":"N26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-5","zone":"pallet","line":"6번라인","row":26,"seq":5,"band":"main","ref":"Q26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"7번라인-5","zone":"pallet","line":"7번라인","row":26,"seq":5,"band":"main","ref":"T26","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-05","item":"초코모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-6","zone":"pallet","line":"1번라인","row":32,"seq":6,"band":"main","ref":"B32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-6","zone":"pallet","line":"2번라인","row":32,"seq":6,"band":"main","ref":"E32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-6","zone":"pallet","line":"3번라인","row":32,"seq":6,"band":"main","ref":"H32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-6","zone":"pallet","line":"4번라인","row":32,"seq":6,"band":"main","ref":"K32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-6","zone":"pallet","line":"5번라인","row":32,"seq":6,"band":"main","ref":"N32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-6","zone":"pallet","line":"6번라인","row":32,"seq":6,"band":"main","ref":"Q32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"7번라인-6","zone":"pallet","line":"7번라인","row":32,"seq":6,"band":"main","ref":"T32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-7","zone":"pallet","line":"2번라인","row":38,"seq":7,"band":"front","ref":"E38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":19,"ea":71,"purpose":"p3","eaPerBox":100}]},{"id":"3번라인-7","zone":"pallet","line":"3번라인","row":38,"seq":7,"band":"front","ref":"H38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-05","item":"초코모나카","boxes":13,"ea":32,"purpose":"p3","eaPerBox":100}]},{"id":"4번라인-7","zone":"pallet","line":"4번라인","row":38,"seq":7,"band":"front","ref":"K38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-25","item":"찹쌀모나카","boxes":0,"ea":50,"purpose":"p3","eaPerBox":100}]},{"id":"5번라인-7","zone":"pallet","line":"5번라인","row":38,"seq":7,"band":"front","ref":"N38","purpose":null,"purposeLabel":null,"lots":[{"item":"얼음","purpose":"ice","ice":true}]},{"id":"6번라인-7","zone":"pallet","line":"6번라인","row":38,"seq":7,"band":"front","ref":"Q38","purpose":null,"purposeLabel":null,"lots":[{"item":"얼음","purpose":"ice","ice":true}]},{"id":"선반","zone":"shelf","name":"선반","line":"X","row":39,"band":"shelf","ref":"X39","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2층선반","zone":"shelf","name":"2층선반","line":"AA","row":39,"band":"shelf","ref":"AA39","purpose":null,"purposeLabel":null,"lots":[]}],"side":[]}</script>
 <script>
-/* 냉동실 재고·출고 관리 미니앱 — 단일 파일용 인라인 JS (외부 CDN 없음) · v9.33 (2026-12-24) — 📅 입고일 변경 불일치 오탐 수정(m.lotId 정확히 일치하는 잔량 로트가 날짜 다를 때만 · 이미 출고된 로트·옛 기록·모나카과자 새 로트는 정상 건너뜀 · 모달은 고른 입고일의 불일치만 · [배치도 로트 날짜 맞추기]는 그 로트 1건만) · v9.32 기능: 아이스크림 입고 시 사용한 모나카과자 필수(0·빈칸 등록 불가 · 예외 없음) · 모나카과자 생산 사용 사용일(date) 칸 + 메모 앞 YYYY-MM-DD 자동 · 📅 입고일 변경 기록↔배치도 로트 날짜 불일치 감지·한 번에 맞추기 · 슬롯 [수정] 날짜 변경 시 기록·시트 수정 반영 · serverOnly 배치도 재고 경고 · 일부 차감된 모나카과자 잔량 로트 날짜 변경 · 생산 사용 출고 메모 날짜 따라 옮기기 · 📅 입고일 변경에서 전병은 「입고일만 변경(기본 · 소비기한 유지 · 그날의 기록 날짜 이동)」과 「소비기한 변경(입고일 유지)」 분리 · 📅 입고일 변경(그날 입고된 기록 한눈에 · 아이스크림·전병·모나카과자 3탭 일괄 날짜 변경 · 시트 생산기록 같은 기록ID 줄 갱신 · 서버 전용 줄 시트만 변경/되돌림) · ✂️ 나누기(전병·아이스크림·모나카과자) · 생산 입고 [＋ 담기] 수량 0·빈칸 비활성 · 출고 요청 완료 내역 날짜별 탭 · 온도 기록 엑셀(.xlsx) 센서 선택 + 냉동실·냉장창고 시트 분리 · 상단 저장·동기화 시각 배지 · 폰 웹뷰 확인창 · [54박스 채우기] · Enter 담기 · 30초 폴링 */
+/* 냉동실 재고·출고 관리 미니앱 — 단일 파일용 인라인 JS (외부 CDN 없음) · v9.34 (2026-12-24) — 🍦 아이스크림 출고요청 2단계(현황 아이스크림 자리 [출고]→[출고요청] · 맨 위에 이 자리 현재 재고/같은 품목 전체 재고/요청 후 남을 예상 재고 크게 · [출고요청]은 임시 보관에 담기만(재고 그대로) · 품목·관리 → 출고 요청 임시 보관에서 [출고요청] 한 번 더 → 대기 요청 · 확정은 관리자(admin)만(그때 재고 차감) · 큰 ＋ 출고 요청 없애고 작은 ＋만 헤더에 · 임시 보관 배지) · v9.33: 📅 입고일 변경 불일치 오탐 수정(m.lotId 정확히 일치하는 잔량 로트가 날짜 다를 때만 · 이미 출고된 로트·옛 기록·모나카과자 새 로트는 정상 건너뜀 · 모달은 고른 입고일의 불일치만 · [배치도 로트 날짜 맞추기]는 그 로트 1건만) · v9.32 기능: 아이스크림 입고 시 사용한 모나카과자 필수(0·빈칸 등록 불가 · 예외 없음) · 모나카과자 생산 사용 사용일(date) 칸 + 메모 앞 YYYY-MM-DD 자동 · 📅 입고일 변경 기록↔배치도 로트 날짜 불일치 감지·한 번에 맞추기 · 슬롯 [수정] 날짜 변경 시 기록·시트 수정 반영 · serverOnly 배치도 재고 경고 · 일부 차감된 모나카과자 잔량 로트 날짜 변경 · 생산 사용 출고 메모 날짜 따라 옮기기 · 📅 입고일 변경에서 전병은 「입고일만 변경(기본 · 소비기한 유지 · 그날의 기록 날짜 이동)」과 「소비기한 변경(입고일 유지)」 분리 · 📅 입고일 변경(그날 입고된 기록 한눈에 · 아이스크림·전병·모나카과자 3탭 일괄 날짜 변경 · 시트 생산기록 같은 기록ID 줄 갱신 · 서버 전용 줄 시트만 변경/되돌림) · ✂️ 나누기(전병·아이스크림·모나카과자) · 생산 입고 [＋ 담기] 수량 0·빈칸 비활성 · 출고 요청 완료 내역 날짜별 탭 · 온도 기록 엑셀(.xlsx) 센서 선택 + 냉동실·냉장창고 시트 분리 · 상단 저장·동기화 시각 배지 · 폰 웹뷰 확인창 · [54박스 채우기] · Enter 담기 · 30초 폴링 */
 (function (global) {
   'use strict';
 
@@ -3826,6 +3858,21 @@ body.tgt-open{overflow:hidden}
   function pendingRequests(state) {
     return ((state && state.shipRequests) || []).filter(function (r) { return r && (r.status === 'pending' || r.status === 'confirmed'); });
   }
+  /* ---------- v9.34 — 아이스크림 출고요청은 관리자만 확정 ----------
+     · role === 'admin' 만 아이스크림(3p용·이커머스) 출고요청을 접수·반려·출고 확정한다(그때 실제 재고 차감).
+     · 전병·모나카과자 요청은 기존처럼 출고승인 권한(can('decide'))을 가진 현장 작업자도 처리한다. */
+  function reqHasIcePurpose(r) {
+    if (!r) return false;
+    function isIce(p) { return p !== 'senbei' && p !== 'wafer'; }
+    var pals = (r.pallets && r.pallets.length) ? r.pallets : null;
+    if (pals) return pals.some(function (p) { return p && isIce(p.purpose || r.purpose); });
+    return isIce(r.purpose || 'p3');
+  }
+  function canDecideReq(r) {
+    if (role === 'admin') return true;
+    if (reqHasIcePurpose(r)) return false;
+    return can('decide');
+  }
   /** 출고 승인 때 재고를 찾을 자리 — 전병 요청이면 전병 칸, 아니면 냉동실 파렛트 */
   function stockSlotsFor(purpose) {
     return isSenbeiPurpose(purpose) ? senbeiSlots(state) : listSlots(state, 'pallet');
@@ -3895,6 +3942,8 @@ body.tgt-open{overflow:hidden}
     opt = opt || {};
     var req = (state.shipRequests || []).filter(function (r) { return r.id === id; })[0];
     if (!req) return { ok: false, error: '출고 요청을 찾을 수 없습니다.' };
+    /* 🔒 v9.34 — 아이스크림 출고요청의 실제 재고 차감(출고 확정)은 관리자만 */
+    if (reqHasIcePurpose(req) && role !== 'admin') return { ok: false, error: '아이스크림 출고요청은 관리자만 출고 확정할 수 있습니다.', code: 'forbidden' };
     if (req.status !== 'pending' && req.status !== 'confirmed') return { ok: false, error: '이미 처리된 요청입니다.' };
     /* 여러 품목이 섞인 상차 파렛트 목록(req.pallets)이 있으면 파렛트별로 각각 출고 */
     if (req.pallets && req.pallets.length) {
@@ -4075,6 +4124,8 @@ body.tgt-open{overflow:hidden}
     opt = opt || {};
     var req = (state.shipRequests || []).filter(function (r) { return r.id === id; })[0];
     if (!req) return { ok: false, error: '출고 요청을 찾을 수 없습니다.' };
+    /* 🔒 v9.34 — 아이스크림 출고요청의 확인(접수)은 관리자만 */
+    if (reqHasIcePurpose(req) && role !== 'admin') return { ok: false, error: '아이스크림 출고요청은 관리자만 확정할 수 있습니다.', code: 'forbidden' };
     if (req.status !== 'pending') return { ok: false, error: '대기 중인 요청만 확인할 수 있습니다.' };
     req.status = 'confirmed';
     req.confirmedAt = opt.at || isoNow();
@@ -4088,6 +4139,8 @@ body.tgt-open{overflow:hidden}
     opt = opt || {};
     var req = (state.shipRequests || []).filter(function (r) { return r.id === id; })[0];
     if (!req) return { ok: false, error: '출고 요청을 찾을 수 없습니다.' };
+    /* 🔒 v9.34 — 아이스크림 출고요청의 반려는 관리자만 */
+    if (reqHasIcePurpose(req) && role !== 'admin') return { ok: false, error: '아이스크림 출고요청은 관리자만 확정할 수 있습니다.', code: 'forbidden' };
     if (req.status !== 'pending' && req.status !== 'confirmed') return { ok: false, error: '이미 처리된 요청입니다.' };
     req.status = 'rejected';
     req.decidedAt = opt.at || isoNow();
@@ -11946,6 +11999,13 @@ body.tgt-open{overflow:hidden}
       rb.textContent = reqs ? String(reqs) : '';
       rb.classList.toggle('badge-dot', reqs > 0);
     }
+    /* 🗂 v9.34 — 임시 보관(담아 둔 요청) 건수 배지: 품목·관리 탭에서 어디로 가야 하는지 바로 보이게 */
+    var stgB = document.getElementById('stageBadge');
+    if (stgB) {
+      var stgN = reqStageCount();
+      stgB.textContent = stgN ? String(stgN) : '';
+      stgB.title = stgN ? ('임시 보관 ' + stgN + '건 — 품목·관리 → 출고 요청에서 [출고요청]을 한 번 더 누르세요') : '';
+    }
     var um = document.getElementById('userPendingBadge');
     if (um) {
       um.textContent = usersN ? String(usersN) : '';
@@ -14176,7 +14236,8 @@ body.tgt-open{overflow:hidden}
       return '<div class="li">' +
         '<div class="grow"><div class="t1">' + statusBadge(r.status) + ' ' + esc(r.item || '품목 미지정') + ' ' + reqPurposeBadges(r) + '</div>' +
         '<div class="t2"><b>' + reqQtyText(r) + '</b> · ' + esc(reqSlotText(r)) + ' · ' + (mdhm(r.at) || '-') + ' · 요청자 ' + esc(r.by || '') + '</div>' +
-        '<div class="t3">' + [r.dest ? '출고처 ' + esc(r.dest) : '', r.memo ? esc(r.memo) : '',
+        '<div class="t3">' + [(r.status === 'pending' && reqHasIcePurpose(r) && role !== 'admin') ? '⏳ 관리자 확정 대기' : '',
+          r.dest ? '출고처 ' + esc(r.dest) : '', r.memo ? esc(r.memo) : '',
           r.confirmedBy ? '확인 ' + esc(r.confirmedBy) + ' ' + (mdhm(r.confirmedAt) || '-') : '',
           r.decidedBy ? '처리 ' + esc(r.decidedBy) + ' ' + (mdhm(r.decidedAt) || '-') : ''].filter(Boolean).join(' · ') + '</div>' +
         ((r.dispatchText || (r.memo && r.memo.indexOf('배차:') >= 0) || r.status === 'confirmed')
@@ -14187,7 +14248,7 @@ body.tgt-open{overflow:hidden}
             '</div>'
           : '') +
         '</div>' +
-        ((r.status === 'pending' || r.status === 'confirmed') && can('decide')
+        ((r.status === 'pending' || r.status === 'confirmed') && canDecideReq(r)
           ? '<div style="display:flex;flex-direction:column;gap:5px">' +
             (r.status === 'pending'
               ? '<button class="btn btn-sm btn-primary" data-act="reqConfirm" data-id="' + r.id + '">확인(접수)</button>'
@@ -14195,18 +14256,19 @@ body.tgt-open{overflow:hidden}
             '<button class="btn btn-sm btn-ok" data-act="reqApprove" data-id="' + r.id + '">출고 완료</button>' +
             '<button class="btn btn-sm btn-danger" data-act="reqReject" data-id="' + r.id + '">반려</button></div>'
           : '') +
-        ((r.status === 'pending' || r.status === 'confirmed') && !can('decide') && mine
-          ? '<button class="btn btn-sm" data-act="reqCancel" data-id="' + r.id + '">취소</button>' : '') +
+        /* v9.34 — 대기(pending) 요청은 요청자 본인 또는 관리자가 [요청 취소] (상태만 취소 · 재고 불변 · 자체 확인 창) */
+        (r.status === 'pending' && (mine || role === 'admin')
+          ? '<button class="btn btn-sm" data-act="reqCancel" data-id="' + r.id + '" title="요청을 취소합니다(재고·출고기록은 그대로)">요청 취소</button>' : '') +
         /* 승인된 요청은 출고 승인 취소(재고 복원) 가능 */
-        (r.status === 'approved' && r.shipId && can('decide') && can('cancelShip') && !ui.confirmDelReq
+        (r.status === 'approved' && r.shipId && canDecideReq(r) && can('cancelShip') && !ui.confirmDelReq
           ? (ui.confirmUndoReq === r.id
             ? '<div style="display:flex;flex-direction:column;gap:5px">' +
               '<button class="btn btn-sm btn-danger" data-act="reqUndoGo" data-id="' + r.id + '">재고 복원</button>' +
               '<button class="btn btn-sm" data-act="reqUndoNo">그만</button></div>'
             : '<button class="btn btn-sm btn-danger" data-act="reqUndo" data-id="' + r.id + '">승인 취소</button>')
           : '') +
-        /* 처리된 요청(반려·취소·승인)은 관리자가 기록을 지울 수 있다 — 실수 방지로 한 번 더 확인 */
-        (r.status !== 'pending' && can('users')
+        /* 요청 기록 삭제 — 관리자만 · 대기(pending)·처리된 요청 모두 기록만 지운다(재고·출고기록은 그대로) · 한 번 더 확인 */
+        (can('users')
           ? (ui.confirmDelReq === r.id
             ? '<div style="display:flex;flex-direction:column;gap:5px">' +
               '<button class="btn btn-sm btn-danger" data-act="reqDeleteGo" data-id="' + r.id + '">정말 삭제</button>' +
@@ -14216,10 +14278,28 @@ body.tgt-open{overflow:hidden}
         '</div>';
     }
 
-    var h = '<div class="card' + sumCardClass('req') + '" data-sumk="req"><div class="card-h"><h2>📤 출고 요청</h2><span class="sp">' +
-      (pending.length ? '대기 ' + pending.length + '건' : '대기 없음') + '</span>' + sumFoldBtn('req') + '</div>';
-    if (can('request')) {
-      h += '<div class="card-b" style="padding-bottom:10px"><button class="btn btn-soft btn-block" data-act="reqNew">＋ 출고 요청</button></div>';
+    var stageList = reqStageLoad();
+    var h = '<div class="card' + sumCardClass('req') + '" data-sumk="req"><div class="card-h"><h2>📤 출고 요청' +
+      (stageList.length ? ' <span class="badge stgb" id="reqStageTitleBadge">임시 보관 ' + stageList.length + '건</span>' : '') +
+      '</h2><span class="sp">' +
+      (pending.length ? '대기 ' + pending.length + '건' : '대기 없음') + '</span>' + sumFoldBtn('req') +
+      /* v9.34 — 헷갈리지 않게 큰 [＋ 출고 요청]은 없애고, 익숙한 사람용 작은 ＋ 버튼만 맨 오른쪽 위에 */
+      (can('request') ? '<button type="button" class="btn btn-sm sum-plus" data-act="reqNew" title="직접 출고 요청 (기존 방식)" aria-label="직접 출고 요청">＋</button>' : '') +
+      '</div>';
+    /* 🗂 v9.34 — 임시 보관(담아 둔 요청) — 여기서 [출고요청]을 한 번 더 눌러야 관리자에게 전송된다 */
+    if (stageList.length) {
+      h += '<div class="rstage-box" id="reqStageBox">' +
+        '<div class="rstage-h">🗂 임시 보관 (담아 둔 요청) <span class="badge stgb">' + stageList.length + '건</span>' +
+        '<button type="button" class="btn btn-sm rstage-clear" data-act="reqStageClear" title="담아 둔 요청을 모두 비웁니다(재고는 그대로)">전체 비우기</button></div>' +
+        stageList.map(reqStageRowHtml).join('') +
+        '<button type="button" class="btn btn-primary btn-block" data-act="reqStageSend" style="margin-top:8px">출고요청</button>' +
+        '<div class="hint" style="margin:5px 0 0">아직 전송 전입니다 · 재고는 그대로 — 누르면 관리자에게 전송되고, 관리자가 <b>[출고 완료]</b>를 눌러야 실제 재고가 빠집니다.</div>' +
+        '</div>';
+    } else if (can('request')) {
+      h += '<div class="rstage-box" id="reqStageBox">' +
+        '<div class="rstage-h">🗂 임시 보관 (담아 둔 요청) <span class="badge gray">없음</span></div>' +
+        '<div class="hint" style="margin:0">냉동실 현황에서 <b>아이스크림 자리</b>를 눌러 <b>[출고요청]</b>으로 담으면 여기에 모입니다 — 여기서 <b>[출고요청]</b>을 한 번 더 누르면 관리자에게 전송됩니다.</div>' +
+        '</div>';
     }
     /* 🧾 관리자·출고승인 권한 — 대기 요청을 모아 전표 한 장으로 */
     if (can('decide') && pending.length) {
@@ -16027,6 +16107,7 @@ body.tgt-open{overflow:hidden}
     else if (ui.sheet.type === 'help') p = sheetHelp();
     else if (ui.sheet.type === 'pin') p = sheetPin();
     else if (ui.sheet.type === 'req') p = sheetRequestForm();
+    else if (ui.sheet.type === 'reqStage') p = sheetReqStage();
     else if (ui.sheet.type === 'summary') p = sheetSummary();
     else if (ui.sheet.type === 'editShip') p = sheetEditShip(ui.sheet.id);
     else if (ui.sheet.type === 'recEdit') p = sheetRecEdit(ui.sheet.id);
@@ -16077,6 +16158,7 @@ body.tgt-open{overflow:hidden}
       syncProdCartAddBtn();   /* 🛒 v9.27 — 그린 직후(초기·담은 뒤·수정 뒤) 수량 기준으로 [＋ 담기] 활성 상태 맞춤 */
     }
     if (ui.sheet.type === 'req') renderReqPreview();
+    if (ui.sheet.type === 'reqStage') renderReqStageStock();
     if (ui.sheet.type === 'sbstack') renderSenbeiStackPrev();
     if (ui.sheet.type === 'slot' && ui.sheet.view === 'out') renderOutPreview();
     if (ui.sheet.type === 'slot' && ui.sheet.view === 'move') renderMovePreview();
@@ -16280,11 +16362,14 @@ body.tgt-open{overflow:hidden}
       }
     }
     var foot;
+    var isIcePallet = slot.zone === 'pallet' && !isFreeZone(slot);
     if (!can('in') && !can('out')) {
-      /* 출고 요청자: 조회만 + 출고 요청 */
+      /* 출고 요청자: 조회만 + 출고요청 (v9.34 — 아이스크림 자리는 2단계 출고요청) */
       foot = lots.length
         ? '<button class="btn" data-act="closeSheet">닫기</button>' +
-          '<button class="btn btn-primary" data-act="reqFromSlot" data-id="' + slot.id + '" style="flex:2">출고 요청</button>'
+          (isIcePallet
+            ? '<button class="btn btn-primary" data-act="reqStageOpen" data-id="' + esc(slot.id) + '" style="flex:2">출고요청</button>'
+            : '<button class="btn btn-primary" data-act="reqFromSlot" data-id="' + slot.id + '" style="flex:2">출고 요청</button>')
         : '<button class="btn btn-block" data-act="closeSheet">닫기</button>';
       return { body: body, foot: foot };
     }
@@ -16302,9 +16387,13 @@ body.tgt-open{overflow:hidden}
           ? '<div class="actrow" style="margin-top:8px"><button class="btn btn-danger" data-act="clearSlot" style="flex:1">정말 비우기 (전체 삭제)</button><button class="btn" data-act="clearSlotNo">취소</button></div>'
           : '<button class="btn btn-block" style="margin-top:8px;color:var(--danger);border-color:#fecaca;background:#fff" data-act="clearSlotAsk">이 자리 비우기 (삭제)</button>');
       }
+      /* v9.34 — 아이스크림 자리의 [출고] → [출고요청] (임시 보관 → 보내기 → 관리자 확정).
+         전병(senbeiOutView)·모나카과자(waferOutView)의 출고 버튼은 그대로 둔다. */
       foot = '<button class="btn" data-act="view" data-v="in">수정</button>' +
         (isFreeZone(slot) ? '' : '<button class="btn" data-act="view" data-v="move">이동</button>') +
-        '<button class="btn btn-primary" data-act="view" data-v="out" style="flex:1.6">출고</button>';
+        (isIcePallet
+          ? (can('request') ? '<button class="btn btn-primary" data-act="reqStageOpen" data-id="' + esc(slot.id) + '" style="flex:1.6">출고요청</button>' : '')
+          : '<button class="btn btn-primary" data-act="view" data-v="out" style="flex:1.6">출고</button>');
     }
     return { body: body, foot: foot };
   }
@@ -20119,6 +20208,387 @@ body.tgt-open{overflow:hidden}
     return { main: main, front: front, all: main.concat(front) };
   }
 
+  /* =========================================================
+     🍦 v9.34 — 아이스크림 출고요청 2단계 동선
+     ---------------------------------------------------------
+     1단계  냉동실 현황 → 아이스크림 자리 → [출고요청]
+            맨 위에 「이 자리 현재 재고 · 같은 품목 전체 재고 · 요청 후 남을 예상 재고」를 크게 보여 주고
+            수량·로트·메모를 적어 [출고요청]을 누르면 이 기기의 임시 보관(localStorage)에 담는다 — 재고는 그대로.
+     2단계  품목·관리 → 출고 요청 → 「임시 보관(담아 둔 요청)」에서 [출고요청]을 한 번 더 누르면
+            state.shipRequests 에 대기(pending) 요청이 생긴다 — 이때도 재고는 그대로.
+     3단계  관리자(role === 'admin')만 [출고 완료]로 승인 → 그때 실제 재고 차감 · 출고 기록 생성.
+     · 전병·모나카과자·기존 ＋ 출고 요청(reqNew)은 그대로 둔다.
+     · 임시 보관은 기기 localStorage에만 둔다(서버 state·Code.gs 스키마는 건드리지 않는다).
+     ========================================================= */
+  var REQ_STAGE_KEY = 'tgd_freezer_reqstage_v1';
+
+  function reqStageLoad() {
+    try {
+      var raw = localStorage.getItem(REQ_STAGE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (Object.prototype.toString.call(arr) !== '[object Array]') arr = [];
+      return arr.filter(function (x) { return x && x.slotId && x.item && num(x.pieces) > 0; });
+    } catch (e) { return []; }
+  }
+  function reqStageCount() { return reqStageLoad().length; }
+  function reqStageSave(list) {
+    try { localStorage.setItem(REQ_STAGE_KEY, JSON.stringify(list || [])); } catch (e) {}
+    try { renderBadges(); } catch (e) {}
+  }
+  /** 임시 보관에서 지정한 id 들만 뺀다 */
+  function reqStageRemove(ids) {
+    var gone = {};
+    (ids || []).forEach(function (id) { gone[String(id)] = 1; });
+    var left = reqStageLoad().filter(function (x) { return !gone[String(x.id)]; });
+    reqStageSave(left);
+    return left;
+  }
+  /** 이 자리에서 출고요청으로 잡을 로트 묶음 — 'auto'면 선입선출 첫 로트와 같은 용도의 로트 전체(cmpLot 순) */
+  function rsPool(slot, item, lotId) {
+    var ls = slotLots(slot).filter(function (l) { return l && !l.ice && l.item === item; }).sort(cmpLot);
+    if (!ls.length) return [];
+    if (lotId && lotId !== 'auto') {
+      var hit = ls.filter(function (l) { return l.id === lotId; });
+      if (hit.length) return hit;
+    }
+    var p0 = ls[0].purpose || 'p3';
+    var same = ls.filter(function (l) { return (l.purpose || 'p3') === p0; });
+    return same.length ? same : ls;
+  }
+  function rsPoolPieces(pool) {
+    return (pool || []).reduce(function (a, l) { return a + lotPieces(l); }, 0);
+  }
+  /** 같은 품목 전체 재고(다른 자리 합산 · 용도별) */
+  function rsItemTotal(item) {
+    var tot = 0, boxes = 0, ea = 0, slotsSet = {}, byPurpose = {}, unitEa = {};
+    listSlots(state, 'pallet').forEach(function (s2) {
+      if (!s2) return;
+      var hit = false;
+      slotLots(s2).forEach(function (l) {
+        if (!l || l.ice || l.item !== item) return;
+        var pk = l.purpose || 'p3';
+        var e = lotEa(l) || 100;
+        var pc = lotPieces(l);
+        tot += pc; boxes += Math.max(0, num(l.boxes)); ea += Math.max(0, num(l.ea));
+        byPurpose[pk] = (byPurpose[pk] || 0) + pc;
+        unitEa[pk] = e;
+        hit = true;
+      });
+      if (hit) slotsSet[s2.id] = 1;
+    });
+    var keys = Object.keys(byPurpose);
+    return { pieces: tot, boxes: boxes, ea: ea, slots: Object.keys(slotsSet).length,
+             byPurpose: byPurpose, keys: keys, unitEa: unitEa };
+  }
+  function rsLotLabel(pool) {
+    if (!pool || !pool.length) return '';
+    if (pool.length === 1) return mmdd(pool[0].date) || '날짜없음';
+    var a = mmdd(pool[0].date) || '날짜없음';
+    var b = mmdd(pool[pool.length - 1].date) || '날짜없음';
+    return (a === b ? a : a + '~' + b) + ' · ' + pool.length + '로트';
+  }
+  function readRsForm() {
+    var s = ui.sheet;
+    if (!s || s.type !== 'reqStage' || !s.draft) return null;
+    var d = s.draft;
+    var b = document.getElementById('rsBox'), e = document.getElementById('rsEa'), l = document.getElementById('rsLot'),
+        m = document.getElementById('rsMemo'), t = document.getElementById('rsDestText');
+    if (l) d.lotId = l.value || 'auto';
+    if (b) d.boxes = Math.max(0, Math.round(num(b.value)));
+    if (e) d.ea = Math.max(0, Math.round(num(e.value)));
+    if (m) d.memo = m.value;
+    if (t) d.destCustom = t.value;
+    d.dest = d.destType === '기타' ? String(d.destCustom || '').trim() : String(d.destType || '');
+    return d;
+  }
+  /** 로트를 바꾸면 지금 적은 수량(pieces)을 그대로 새 1박스 입수로 다시 나눈다 */
+  function rsLotChange() {
+    var s = ui.sheet;
+    if (!s || s.type !== 'reqStage' || !s.draft) return;
+    var d = s.draft, slot = state.slots[d.slotId];
+    if (!slot) return;
+    var prevPool = rsPool(slot, d.item, d.lotId);
+    var prevEa = prevPool.length ? (lotEa(prevPool[0]) || 100) : 100;
+    var prevPieces = Math.round(Math.max(0, num(d.boxes)) * prevEa + Math.max(0, num(d.ea)));
+    var sel = document.getElementById('rsLot');
+    d.lotId = sel ? (sel.value || 'auto') : 'auto';
+    var newPool = rsPool(slot, d.item, d.lotId);
+    var newEa = newPool.length ? (lotEa(newPool[0]) || 100) : prevEa;
+    var q = piecesToBoxEa(prevPieces, newEa);
+    d.boxes = q.boxes; d.ea = q.ea;
+    withSheetScroll(renderSheet);
+  }
+  function openReqStageSheet(slotId, entryId) {
+    if (!can('request')) { toast('출고 요청 권한이 없습니다', true); return; }
+    var list = reqStageLoad();
+    var entry = entryId ? list.filter(function (x) { return String(x.id) === String(entryId); })[0] : null;
+    if (entry) slotId = entry.slotId;
+    var slot = slotId ? state.slots[slotId] : null;
+    if (!slot) { toast('자리를 찾을 수 없습니다', true); return; }
+    var reals = slotLots(slot).filter(function (l) { return l && !l.ice; }).sort(cmpLot);
+    if (!reals.length) { toast('출고요청할 아이스크림 재고가 없습니다', true); return; }
+    if (!entry) entry = list.filter(function (x) { return x.slotId === slot.id; })[0] || null;
+    var item = entry ? entry.item : reals[0].item;
+    var lotId = entry ? (entry.lotId || 'auto') : 'auto';
+    var pool = rsPool(slot, item, lotId);
+    if (!pool.length) pool = rsPool(slot, reals[0].item, 'auto');
+    if (!pool.length) { toast('이 품목의 재고가 없습니다', true); return; }
+    item = pool[0].item;
+    var eapb = lotEa(pool[0]) || 100;
+    var q = entry ? piecesToBoxEa(entry.pieces, eapb) : piecesToBoxEa(rsPoolPieces(pool), eapb);
+    var dest = entry ? (entry.dest || '') : (ui.reqDest || '삼성물류');
+    var isPreset = REQ_DEST_LIST.indexOf(dest) >= 0;
+    openSheet({
+      type: 'reqStage', slotId: slot.id,
+      draft: {
+        slotId: slot.id, item: item, lotId: lotId,
+        boxes: q.boxes, ea: q.ea,
+        memo: entry ? (entry.memo || '') : '',
+        destType: isPreset ? dest : '기타', destCustom: isPreset ? '' : dest, dest: dest
+      }
+    });
+  }
+  /** 출고요청 시트 — 맨 위 3칸 큰 재고 카드와 경고를 실시간으로 다시 그린다 */
+  function renderReqStageStock() {
+    var s = ui.sheet;
+    if (!s || s.type !== 'reqStage' || !s.draft) return;
+    var d = readRsForm(); if (!d) return;
+    var slot = state.slots[d.slotId]; if (!slot) return;
+    var pool = rsPool(slot, d.item, d.lotId);
+    if (!pool.length) return;
+    var eapb = lotEa(pool[0]) || 100;
+    var purpose = pool[0].purpose || 'p3';
+    var poolPieces = rsPoolPieces(pool);
+    var reqPieces = Math.round(Math.max(0, num(d.boxes)) * eapb + Math.max(0, num(d.ea)));
+    var tot = rsItemTotal(d.item);
+    var after = poolPieces - reqPieces;
+    function byId(id) { return document.getElementById(id); }
+    function setTxt(id, t) { var el = byId(id); if (el) el.textContent = t; }
+    function setHtml(id, t) { var el = byId(id); if (el) el.innerHTML = t; }
+    setTxt('rsHereV', fmtQty(poolPieces, eapb));
+    setHtml('rsHereS', nf(poolPieces) + 'ea<br>' + esc(P(purpose).label) + ' · ' + (d.lotId && d.lotId !== 'auto' ? '고른 로트 1개' : pool.length + '로트'));
+    var totMain = tot.keys.length <= 1 ? fmtQty(tot.pieces, tot.keys.length ? tot.unitEa[tot.keys[0]] : eapb)
+      : (nf(tot.boxes) + '박스' + (tot.ea ? ' ' + nf(tot.ea) + 'ea' : ''));
+    setTxt('rsAllV', totMain);
+    setHtml('rsAllS', nf(tot.pieces) + 'ea · ' + tot.slots + '자리');
+    setTxt('rsBreak', tot.keys.length
+      ? '용도별 — ' + tot.keys.map(function (k) { return P(k).label + ' ' + fmtQty(tot.byPurpose[k], tot.unitEa[k] || 100); }).join(' · ')
+      : '');
+    var card = byId('rsAfterCard'), warn = byId('rsWarn');
+    if (reqPieces <= 0) {
+      setTxt('rsAfterV', fmtQty(poolPieces, eapb));
+      setHtml('rsAfterS', '수량을 입력하세요');
+      if (card) card.className = 'rs-card rs-after zero';
+      if (warn) warn.innerHTML = '';
+    } else if (after < 0) {
+      setTxt('rsAfterV', '-' + fmtQty(-after, eapb));
+      setHtml('rsAfterS', '재고보다 많아요');
+      if (card) card.className = 'rs-card rs-after over';
+      if (warn) warn.innerHTML = '<div class="warn">이 자리 재고(' + esc(fmtQty(poolPieces, eapb)) + ')보다 <b>' + esc(fmtQty(-after, eapb)) +
+        '</b> 많습니다 — 최대 <b>' + esc(fmtQty(poolPieces, eapb)) + '</b>까지 출고요청할 수 있어요.</div>';
+    } else {
+      setTxt('rsAfterV', fmtQty(after, eapb));
+      setHtml('rsAfterS', nf(after) + 'ea' + (after === 0 ? '<br>이 자리가 비워져요' : ''));
+      if (card) card.className = 'rs-card rs-after' + (after === 0 ? ' zero' : '');
+      if (warn) warn.innerHTML = '';
+    }
+    setTxt('rsReqTxt', qtyTextOf(reqPieces, eapb, purpose));
+    setTxt('rsReqEa', nf(reqPieces) + 'ea');
+    var btn = byId('rsStageBtn');
+    if (btn) btn.disabled = !(reqPieces > 0) || after < 0;
+  }
+  function sheetReqStage() {
+    var s = ui.sheet, d = s.draft;
+    var slot = state.slots[s.slotId];
+    if (!slot) return { title: '📤 출고요청', sub: '', body: '<div class="empty-note">자리 정보가 없습니다.</div>',
+      foot: '<button class="btn btn-block" data-act="closeSheet">닫기</button>' };
+    var pool = rsPool(slot, d.item, d.lotId);
+    if (!pool.length) return { title: '📤 출고요청', sub: esc(slotLabel(slot)), body: '<div class="empty-note">출고요청할 재고가 없습니다.</div>',
+      foot: '<button class="btn btn-block" data-act="closeSheet">닫기</button>' };
+    var eapb = lotEa(pool[0]) || 100;
+    var purpose = pool[0].purpose || 'p3';
+    var allLots = slotLots(slot).filter(function (l) { return l && !l.ice && l.item === d.item; }).sort(cmpLot);
+    var autoPool = rsPool(slot, d.item, 'auto');
+    var autoEa = autoPool.length ? (lotEa(autoPool[0]) || 100) : eapb;
+    var lotOpts = '<option value="auto"' + ((!d.lotId || d.lotId === 'auto') ? ' selected' : '') + '>' +
+      '선입선출 자동 · ' + esc(rsLotLabel(autoPool)) + '</option>' +
+      allLots.map(function (l) {
+        var e = lotEa(l) || 100;
+        return '<option value="' + esc(l.id) + '"' + (d.lotId === l.id ? ' selected' : '') + '>' +
+          (mmdd(l.date) || '날짜없음') + ' · ' + esc(fmtQty(lotPieces(l), e)) + ' · ' + esc(P(l.purpose || 'p3').label) + '</option>';
+      }).join('');
+    var isOtherDest = d.destType === '기타';
+    var quick = [1, 5, 10].filter(function (v) { return v <= Math.max(1, Math.floor(rsPoolPieces(pool) / eapb)); }).map(function (v) {
+      return '<button type="button" data-act="rsQbox" data-v="' + v + '">' + v + '박스</button>';
+    }).join('') + '<button type="button" data-act="rsQbox" data-v="all">전체</button>' +
+      '<button type="button" data-act="rsQbox" data-v="0">0으로</button>';
+    var body = '<div class="rs-stock" id="rsStock">' +
+      '<div class="rs-card rs-here"><div class="rs-k">이 자리 현재 재고</div><div class="rs-v" id="rsHereV">—</div><div class="rs-s" id="rsHereS"></div></div>' +
+      '<div class="rs-card rs-all"><div class="rs-k">같은 품목 전체 재고</div><div class="rs-v" id="rsAllV">—</div><div class="rs-s" id="rsAllS"></div></div>' +
+      '<div class="rs-card rs-after" id="rsAfterCard"><div class="rs-k">요청 후 남을 예상</div><div class="rs-v" id="rsAfterV">—</div><div class="rs-s" id="rsAfterS"></div></div>' +
+      '</div>' +
+      '<div class="rs-break" id="rsBreak"></div>' +
+      '<div id="rsWarn" style="margin-top:8px"></div>' +
+      '<div class="field" style="margin-top:10px"><label for="rsLot">출고 로트 <span class="lbl-sub">1박스 = ' + nf(eapb) + 'ea · ' + esc(P(purpose).label) + '</span></label>' +
+      '<select id="rsLot">' + lotOpts + '</select></div>' +
+      '<div class="grid2" style="margin-top:10px">' +
+      '<div class="field"><label for="rsBox">박스</label><div class="qtyrow">' +
+      '<button type="button" class="qbtn" data-act="rsStep" data-t="box" data-d="-1" aria-label="한 박스 빼기">−</button>' +
+      '<input id="rsBox" type="number" inputmode="numeric" min="0" placeholder="0" value="' + esc(qtyVal(d.boxes)) + '">' +
+      '<button type="button" class="qbtn" data-act="rsStep" data-t="box" data-d="1" aria-label="한 박스 더">＋</button></div></div>' +
+      '<div class="field"><label for="rsEa">낱개(ea)</label><input id="rsEa" type="number" inputmode="numeric" min="0" placeholder="0" value="' + esc(qtyVal(d.ea)) + '"></div>' +
+      '</div>' +
+      '<div class="quick" style="margin-top:8px" id="rsQuick">' + quick + '</div>' +
+      '<div class="totalbox" style="margin-top:10px">요청 <b id="rsReqTxt">0박스</b><span class="sm" style="font-weight:700">(<span id="rsReqEa">0ea</span>)</span>' +
+      '<span class="sp" style="color:#64748b">' + esc(slotLabel(slot)) + '</span></div>' +
+      '<div class="field" style="margin-top:10px"><label>출고지</label><div class="quick" id="rsDestRow">' +
+      REQ_DEST_LIST.map(function (x) {
+        return '<button type="button" data-act="rsDest" data-v="' + esc(x) + '" class="' + (d.destType === x ? 'on' : '') + '">' + esc(x) + '</button>';
+      }).join('') + '</div></div>' +
+      (isOtherDest
+        ? '<div class="field" style="margin-top:8px"><label for="rsDestText">기타 출고지 직접 작성</label>' +
+          '<input id="rsDestText" type="text" autocomplete="off" placeholder="출고지를 직접 입력하세요" value="' + esc(d.destCustom || '') + '"></div>'
+        : '') +
+      '<div class="field" style="margin-top:10px"><label for="rsMemo">메모 (선택)</label>' +
+      '<input id="rsMemo" type="text" autocomplete="off" placeholder="예: 오후 출하 분" value="' + esc(d.memo || '') + '"></div>' +
+      '<div class="note" style="margin-top:10px"><b>[출고요청]</b>을 누르면 <b>임시 보관</b>에 담깁니다 — <b>재고는 빠지지 않습니다.</b><br>' +
+      '담은 뒤 <b>품목·관리 → 출고 요청</b>에서 <b>[출고요청]</b>을 한 번 더 누르면 관리자에게 전송되고, <b>관리자</b>가 <b>[출고 완료]</b>를 누를 때 실제 재고가 빠집니다.</div>';
+    return {
+      title: '📤 출고요청 · ' + esc(d.item) + ' ' + badge(purpose),
+      sub: esc(slotLabel(slot)) + ' · 이 창에서는 재고가 그대로입니다',
+      body: body,
+      foot: '<button class="btn" data-act="closeSheet">취소</button>' +
+        '<button class="btn btn-primary" data-act="rsStageGo" id="rsStageBtn" style="flex:2">출고요청</button>'
+    };
+  }
+  /** 1단계 — 출고요청 창의 내용을 이 기기 임시 보관에 담는다(같은 자리는 덮어쓰기). 재고는 건드리지 않는다 */
+  function reqStageAdd() {
+    var s = ui.sheet;
+    if (!s || s.type !== 'reqStage') return;
+    if (!can('request')) { toast('출고 요청 권한이 없습니다', true); return; }
+    var d = readRsForm(); if (!d) return;
+    var slot = state.slots[d.slotId];
+    if (!slot) { toast('자리를 찾을 수 없습니다', true); return; }
+    var pool = rsPool(slot, d.item, d.lotId);
+    if (!pool.length) { toast('출고요청할 재고가 없습니다', true); return; }
+    var eapb = lotEa(pool[0]) || 100;
+    var poolPieces = rsPoolPieces(pool);
+    var pieces = Math.round(Math.max(0, num(d.boxes)) * eapb + Math.max(0, num(d.ea)));
+    if (pieces <= 0) { toast('수량을 입력해 주세요', true); renderReqStageStock(); return; }
+    if (pieces > poolPieces) {
+      toast('이 자리 재고(' + fmtQty(poolPieces, eapb) + ')보다 많습니다 — 수량을 줄여 주세요', true);
+      renderReqStageStock();
+      return;
+    }
+    var q = piecesToBoxEa(pieces, eapb);
+    var list = reqStageLoad();
+    var had = list.some(function (x) { return x.slotId === slot.id; });
+    list = list.filter(function (x) { return x.slotId !== slot.id; });
+    list.push({
+      id: 'STG' + Date.now().toString(36) + String(Math.floor(Math.random() * 1000)),
+      at: isoNow(), by: workerName(),
+      slotId: slot.id, slotLabel: slotLabel(slot), item: pool[0].item,
+      purpose: pool[0].purpose || 'p3', eaPerBox: eapb, boxes: q.boxes, ea: q.ea, pieces: pieces,
+      date: pool[0].date || '', lotId: (d.lotId || 'auto'), lotLabel: rsLotLabel(pool),
+      dest: String(d.dest || '').trim(), memo: String(d.memo || '').trim()
+    });
+    ui.reqDest = d.dest || ui.reqDest || '';
+    reqStageSave(list);
+    closeSheet();
+    rerender();
+    toast((had ? '임시 보관을 수정했어요' : '임시 보관에 담았어요') + ' — [품목·관리 → 출고 요청]에서 [출고요청]을 한 번 더 눌러 주세요');
+  }
+  function reqStageDel(id) {
+    if (!id) return;
+    var left = reqStageRemove([id]);
+    if (ui.tab === 'sum') renderSum();
+    renderBadges();
+    toast('임시 보관에서 뺐습니다' + (left.length ? ' (' + left.length + '건 남음)' : ''));
+  }
+  /** 2단계 — 임시 보관에 담아 둔 요청을 하나의 대기 요청(state.shipRequests · status pending)으로 보낸다 */
+  function reqStageSend() {
+    if (!can('request')) { toast('출고 요청 권한이 없습니다', true); return; }
+    var list = reqStageLoad();
+    if (!list.length) { toast('임시 보관에 담긴 요청이 없습니다', true); return; }
+    var bad = [], palList = [], ids = [];
+    list.forEach(function (x) {
+      ids.push(x.id);
+      var slot = state.slots[x.slotId];
+      var pool = slot ? rsPool(slot, x.item, x.lotId) : [];
+      var avail = rsPoolPieces(pool);
+      if (!slot || avail < x.pieces) { bad.push(x.slotLabel || x.slotId); return; }
+      var ep = num(x.eaPerBox) || (pool[0] ? lotEa(pool[0]) : 100);
+      palList.push({
+        slotId: x.slotId, date: x.date || '', item: x.item, purpose: x.purpose || 'p3',
+        boxes: Math.max(0, Math.round(num(x.boxes))), ea: Math.max(0, Math.round(num(x.ea))), eaPerBox: ep
+      });
+    });
+    if (bad.length) {
+      toast('재고가 부족해 보낼 수 없습니다 — ' + bad.join(', ') + ' · 수정하거나 삭제해 주세요', true);
+      return;
+    }
+    var distinctItems = uniq(palList.map(function (p) { return p.item; }));
+    var itemName = distinctItems.length > 1 ? (distinctItems[0] + ' 외 ' + (distinctItems.length - 1) + '종') : distinctItems[0];
+    var slotIds = uniq(list.map(function (x) { return x.slotId; }));
+    var slotLabels = uniq(list.map(function (x) { return x.slotLabel || x.slotId; }));
+    var totBoxes = 0, totEa = 0, totPieces = 0;
+    palList.forEach(function (p) {
+      totBoxes += p.boxes; totEa += p.ea;
+      totPieces += Math.round(p.boxes * p.eaPerBox + p.ea);
+    });
+    var lotNote = '[' + list.map(function (x) {
+      return x.slotId + ' ' + (x.date ? (mmdd(x.date) || x.date) : '') + ' ' + qtyTextOf(x.pieces, x.eaPerBox, x.purpose).trim();
+    }).join(' / ') + ']';
+    var freeMemo = uniq(list.map(function (x) { return String(x.memo || '').trim(); }).filter(Boolean)).join(' / ');
+    var dest = '';
+    for (var i = 0; i < list.length && !dest; i++) dest = String(list[i].dest || '').trim();
+    var payload = {
+      slotId: slotIds.length === 1 ? slotIds[0] : '', slotLabel: slotLabels.join(', '),
+      item: itemName, purpose: palList[0].purpose, date: palList[0].date,
+      boxes: totBoxes, ea: totEa, eaPerBox: palList[0].eaPerBox, pieces: totPieces,
+      pallets: palList, dest: dest, memo: [lotNote, freeMemo].filter(Boolean).join(' ')
+    };
+    if (sync.url) {
+      toast('출고요청을 보내는 중...');
+      syncRequestShip(payload).then(function (r) {
+        if (ui.sheet && ui.sheet.type === 'reqStage') closeSheet();
+        if (!r.ok) { toast(r.error || '요청을 보내지 못했습니다', true); return; }
+        reqStageRemove(ids);
+        rerender();
+        toast('출고요청 ' + ((r.request && r.request.id) || '') + '을 보냈습니다 · 관리자 [출고 완료] 후 재고가 빠집니다');
+      });
+      return;
+    }
+    var res = requestShip(state, payload);
+    if (!res.ok) { toast(res.error, true); return; }
+    reqStageRemove(ids);
+    rerender();
+    toast('출고요청 ' + res.request.id + '을 보냈습니다 · 관리자 [출고 완료] 후 재고가 빠집니다');
+  }
+  /** 임시 보관 줄 하나 — 품목·자리·수량·요청 후 예상 잔량 (지금 재고 기준으로 계산) */
+  function reqStageRowHtml(x) {
+    var slot = state.slots[x.slotId];
+    var pool = slot ? rsPool(slot, x.item, x.lotId) : [];
+    var avail = rsPoolPieces(pool);
+    var ep = num(x.eaPerBox) || 100;
+    var remain = avail - Math.max(0, num(x.pieces));
+    var short = remain < 0 || !slot;
+    return '<div class="rstage-row" data-stg="' + esc(x.id) + '">' +
+      '<div class="grow"><div class="t1">🧊 ' + esc(x.item || '') + ' ' + badge(x.purpose) + '</div>' +
+      '<div class="t2"><b>' + esc(qtyTextOf(x.pieces, ep, x.purpose)) + '</b> · ' + esc(x.slotLabel || x.slotId) +
+      ' · 요청 후 ' + (short ? '<span class="short">재고 ' + esc(fmtQty(Math.max(0, avail), ep)) + '뿐 · 부족</span>' : esc(fmtQty(remain, ep))) + '</div>' +
+      '<div class="t3">' + [
+        x.lotLabel ? '로트 ' + esc(x.lotLabel) : '',
+        x.dest ? '출고지 ' + esc(x.dest) : '',
+        x.memo ? '메모 ' + esc(x.memo) : '',
+        x.by ? '담은 사람 ' + esc(x.by) : ''
+      ].filter(Boolean).join(' · ') + '</div></div>' +
+      '<div class="rstage-btns">' +
+      '<button type="button" class="btn btn-sm" data-act="reqStageEdit" data-id="' + esc(x.id) + '">수정</button>' +
+      '<button type="button" class="btn btn-sm btn-danger" data-act="reqStageDel" data-id="' + esc(x.id) + '">삭제</button>' +
+      '</div></div>';
+  }
+
   function openRequestSheet(slotId, kind) {
     if (!can('request')) { toast('출고 요청 권한이 없습니다', true); return; }
     var slot = slotId ? state.slots[slotId] : null;
@@ -21053,6 +21523,11 @@ body.tgt-open{overflow:hidden}
   }
 
   function decideRequest(id, approve) {
+    var req0 = (state.shipRequests || []).filter(function (r) { return r && r.id === id; })[0];
+    if (req0 && !canDecideReq(req0)) {
+      toast(reqHasIcePurpose(req0) ? '아이스크림 출고요청은 관리자만 확정할 수 있습니다' : '출고 승인 권한이 없습니다', true);
+      return;
+    }
     var res = approve ? approveShipRequest(state, id, { by: workerName() })
       : rejectShipRequest(state, id, { by: workerName() });
     if (!res.ok) { toast(res.error, true); return; }
@@ -22072,6 +22547,52 @@ body.tgt-open{overflow:hidden}
 
       case 'reqNew': openRequestSheet(''); return;
       case 'reqFromSlot': openRequestSheet(d.id || ''); return;
+      /* 🍦 v9.34 — 아이스크림 출고요청 2단계 */
+      case 'reqStageOpen': openReqStageSheet(d.id || ''); return;
+      case 'reqStageEdit': openReqStageSheet('', d.id || ''); return;
+      case 'reqStageDel': reqStageDel(d.id || ''); return;
+      case 'reqStageClear': {
+        var stgC = reqStageLoad();
+        if (!stgC.length) { toast('임시 보관에 담긴 요청이 없습니다', true); return; }
+        askConfirm('임시 보관에 담긴 요청 ' + stgC.length + '건을 모두 비울까요?\n재고는 그대로입니다.', function () {
+          reqStageSave([]);
+          rerender();
+          toast('임시 보관을 모두 비웠습니다 (' + stgC.length + '건)');
+        }, { title: '임시 보관 전체 비우기', sub: '담아 둔 요청만 비웁니다 · 재고는 그대로', ok: '전체 비우기', back: ui.sheet });
+        return;
+      }
+      case 'reqStageSend': reqStageSend(); return;
+      case 'rsStageGo': reqStageAdd(); return;
+      case 'rsStep': {
+        if (!ui.sheet || ui.sheet.type !== 'reqStage') return;
+        var rsd1 = readRsForm(); if (!rsd1) return;
+        if (d.t === 'box') rsd1.boxes = Math.max(0, Math.round(num(rsd1.boxes) + num(d.d)));
+        else rsd1.ea = Math.max(0, Math.round(num(rsd1.ea) + num(d.d)));
+        withSheetScroll(renderSheet);
+        return;
+      }
+      case 'rsQbox': {
+        if (!ui.sheet || ui.sheet.type !== 'reqStage') return;
+        var rsd2 = readRsForm(); if (!rsd2) return;
+        var slotQ = state.slots[rsd2.slotId];
+        var poolQ = slotQ ? rsPool(slotQ, rsd2.item, rsd2.lotId) : [];
+        var eaQ = poolQ.length ? (lotEa(poolQ[0]) || 100) : 100;
+        if (d.v === 'all') {
+          var qAll = piecesToBoxEa(rsPoolPieces(poolQ), eaQ);
+          rsd2.boxes = qAll.boxes; rsd2.ea = qAll.ea;
+        } else if (d.v === '0') { rsd2.boxes = 0; rsd2.ea = 0; }
+        else { rsd2.boxes = Math.max(0, Math.round(num(d.v))); rsd2.ea = 0; }
+        withSheetScroll(renderSheet);
+        return;
+      }
+      case 'rsDest': {
+        if (!ui.sheet || ui.sheet.type !== 'reqStage') return;
+        var rsd3 = readRsForm(); if (!rsd3) return;
+        rsd3.destType = d.v;
+        rsd3.dest = d.v === '기타' ? '' : d.v;
+        withSheetScroll(renderSheet);
+        return;
+      }
       case 'reqPickItem': {
         var rd = ui.sheet && ui.sheet.draft;
         if (rd) {
@@ -22195,7 +22716,8 @@ body.tgt-open{overflow:hidden}
       }
       case 'sendReq': confirmRequest(); return;
       case 'reqConfirm': {
-        if (!can('decide')) { toast('출고 확인 권한이 없습니다', true); return; }
+        var rqC0 = (state.shipRequests || []).filter(function (r) { return r && r.id === d.id; })[0];
+        if (!rqC0 || !canDecideReq(rqC0)) { toast(rqC0 && reqHasIcePurpose(rqC0) ? '아이스크림 출고요청은 관리자만 확정할 수 있습니다' : '출고 확인 권한이 없습니다', true); return; }
         openSheet({ type: 'confirmReq', id: d.id });
         return;
       }
@@ -22430,7 +22952,8 @@ body.tgt-open{overflow:hidden}
       case 'reqConfirmSave':
       case 'reqConfirmAndShip':
       case 'reqConfirmGo': {
-        if (!can('decide')) { toast('출고 확인 권한이 없습니다', true); return; }
+        var rqC1 = (state.shipRequests || []).filter(function (r) { return r && r.id === d.id; })[0];
+        if (!rqC1 || !canDecideReq(rqC1)) { toast(rqC1 && reqHasIcePurpose(rqC1) ? '아이스크림 출고요청은 관리자만 확정할 수 있습니다' : '출고 확인 권한이 없습니다', true); return; }
         reqConfirmApply(d.id, act === 'reqConfirmSave' ? 'save' : 'ship');
         return;
       }
@@ -22485,8 +23008,8 @@ body.tgt-open{overflow:hidden}
       case 'reqUndoNo': ui.confirmUndoReq = ''; renderSum(); return;
       case 'reqUndoGo': {
         ui.confirmUndoReq = '';
-        if (!can('decide') || !can('cancelShip')) { toast('승인 취소 권한이 없습니다', true); return; }
         var q = (state.shipRequests || []).filter(function (x) { return x && x.id === d.id; })[0];
+        if (!q || !canDecideReq(q) || !can('cancelShip')) { toast('승인 취소 권한이 없습니다', true); return; }
         var sids = (q && q.shipIds && q.shipIds.length) ? q.shipIds.slice() : (q && q.shipId ? [q.shipId] : []);
         if (!sids.length) { toast('연결된 출고 기록이 없습니다', true); renderSum(); return; }
         for (var si = 0; si < sids.length; si++) {
@@ -25186,6 +25709,8 @@ body.tgt-open{overflow:hidden}
 
   function onInput(e) {
     if (!ui.sheet) return;
+    /* 🍦 v9.34 — 출고요청 창: 수량을 입력하면 예상 잔량 카드·경고·버튼이 바로 바뀐다 */
+    if (ui.sheet.type === 'reqStage') { renderReqStageStock(); return; }
     /* ⚙️ 적정온도 입력칸 — 다시 그려도 값이 날아가지 않게 초안만 담아 둔다 */
     if (ui.sheet.type === 'tempgraph' && e && e.target && e.target.matches && e.target.matches('input[data-lim]')) {
       tgLimDraftRead();
@@ -25296,6 +25821,7 @@ body.tgt-open{overflow:hidden}
 
   function onChange(e) {
     var tgt = e && e.target;
+    if (ui.sheet && ui.sheet.type === 'reqStage' && tgt && tgt.id === 'rsLot') { rsLotChange(); return; }
     if (tgt && tgt.id === 'mlDate' && ui.sheet && ui.sheet.type === 'ml') {
       mlReadForm();
       mlLoadDate(storyDayOf(tgt.value));
@@ -28227,6 +28753,20 @@ body.tgt-open{overflow:hidden}
   var UPDATE_SEEN_KEY = 'tgd_seen_update_ver';
   var CHANGELOG = [
     {
+      id: 'v2026-12-24-34', date: '2026-12-24', title: '🍦 아이스크림 출고요청 2단계 — 현황 [출고요청]에서 재고 크게 보고 임시 보관 → 품목·관리에서 [출고요청] → 관리자 [출고 완료] (v9.34)',
+      items: [
+        '🍦 <b>아이스크림 자리의 [출고] → [출고요청]</b> — 냉동실 현황에서 아이스크림 자리를 누르면 예전 <b>[출고]</b> 버튼이 <b>[출고요청]</b>으로 바뀝니다. 누르면 바로 빠지지 않고 <b>출고요청 창</b>이 열립니다(전병·모나카과자 탭의 출고는 그대로입니다).',
+        '👀 <b>재고를 맨 위에 크게</b> — 출고요청 창 맨 위에 <b>이 자리 현재 재고</b> · <b>같은 품목 전체 재고</b>(다른 자리 합산·용도별) · <b>요청 후 남을 예상 재고</b>를 큰 숫자로 보여 줍니다. 수량을 입력하면 <b>예상 잔량이 바로 바뀌고</b>, 이 자리 재고보다 많이 넣으면 <b>빨간 경고와 함께 [출고요청]이 막힙니다</b>.',
+        '🗂 <b>1단계 — 담기(임시 보관)</b> — 수량·로트·메모를 적고 <b>[출고요청]</b>을 누르면 <b>재고는 그대로</b> 두고 <b>품목·관리 → 출고 요청</b> 맨 위 <b>「임시 보관(담아 둔 요청)」</b>에 담깁니다. 여러 자리를 이어서 담을 수 있고, 새로고침·탭 이동에도 남아 있습니다(이 기기 localStorage).',
+        '📤 <b>2단계 — [출고요청] 보내기</b> — <b>품목·관리 → 출고 요청</b>의 임시 보관 목록(품목·자리·수량·요청 후 예상 잔량·수정/삭제)을 확인하고 <b>[출고요청]</b>을 한 번 더 누르면 <b>대기 요청</b>으로 관리자에게 전송됩니다. 이때도 <b>재고는 빠지지 않습니다</b>.',
+        '👑 <b>3단계 — 관리자만 [출고 완료]</b> — 대기 요청의 <b>[출고 완료]</b>(또는 확인(접수) → 출고 확정)은 <b>관리자(admin)만</b> 누를 수 있고, <b>그때 실제 재고가 차감</b>되며 출고 기록이 생깁니다. 현장 작업자(approve 기본값 포함)·출고 요청자는 담기·보내기까지만 합니다.',
+        '➕ <b>＋ 출고 요청 버튼은 작은 ＋로</b> — 헷갈리지 않게 <b>품목·관리 → 출고 요청</b>의 큰 <b>＋ 출고 요청</b> 버튼은 없앴고, 카드 맨 오른쪽 위 <b>작은 ＋</b> 버튼으로 예전 직접 요청 창을 그대로 열 수 있습니다.',
+        '🚫 <b>취소·삭제</b> — 1단계 임시 보관은 줄마다 <b>[삭제]</b> · <b>[전체 비우기]</b>, 2단계 대기 요청은 <b>요청자 본인 또는 관리자</b>가 <b>[요청 취소]</b>(상태만 취소 · 재고 불변), 관리자는 <b>[삭제]</b>로 요청 기록을 지울 수 있습니다. 모두 앱 안의 확인 창에서 한 번 더 묻고, <b>재고·출고기록은 건드리지 않습니다</b>.',
+        '🔴 <b>배지</b> — 임시 보관에 1건 이상 담기면 하단 <b>품목·관리</b> 탭과 <b>출고 요청</b> 카드 제목에 <b>임시 보관 건수</b> 배지가 뜹니다.',
+        '🏷️ <b>버전 표시</b> — 앱 위쪽 <b>📢 업데이트</b>에서 <b>v9.34 (2026-12-24)</b>인지 확인하실 수 있습니다. 직원분들도 앱을 껐다 켜면 새 버전으로 바뀝니다.'
+      ]
+    },
+    {
       id: 'v2026-12-24-33', date: '2026-12-24', title: '⚠️ 입고일 변경 불일치 경고 오탐 수정 — 이미 출고된 로트·다른 날 새 재고는 더 이상 경고하지 않습니다 (v9.33)',
       items: [
         '⚠️ <b>불일치 경고 오탐을 고쳤습니다</b> — [📅 입고일 변경] 창 위의 <b>「기록과 배치도 날짜가 다른 항목」</b>이 실제로 어긋난 것만 보여 줍니다. 그 기록이 실제로 넣은 <b>그 로트</b>가 배치도에 잔량으로 남아 있고, 그 로트의 날짜가 기록과 다를 때만 경고합니다.',
@@ -29995,6 +30535,13 @@ body.tgt-open{overflow:hidden}
       openSlotSheet: openSlotSheet, renderOut: renderOut, doSlotMove: doSlotMove, sheetSenbeiMergeAsk: sheetSenbeiMergeAsk,
       renderOutPreview: renderOutPreview, renderProdPreview: renderProdPreview, renderProdMerges: renderProdMerges,
       renderSum: renderSum, renderPrint: renderPrint, openRequestSheet: openRequestSheet, confirmRequest: confirmRequest,
+      /* 🍦 v9.34 — 아이스크림 출고요청 2단계(임시 보관 → 출고요청 → 관리자 확정) 검수용 훅 */
+      reqStage: {
+        load: reqStageLoad, count: reqStageCount, save: reqStageSave, remove: reqStageRemove,
+        open: openReqStageSheet, add: reqStageAdd, send: reqStageSend, del: reqStageDel,
+        pool: rsPool, poolPieces: rsPoolPieces, itemTotal: rsItemTotal, rowHtml: reqStageRowHtml,
+        canDecideReq: canDecideReq, hasIce: reqHasIcePurpose, key: REQ_STAGE_KEY
+      },
       decideRequest: decideRequest, usersRefresh: usersRefresh, userAction: userAction,
       ui: ui, getState: function () { return state; }, setState: function (s) { state = s; },
       /* 📅 과거 날짜 배치도 (v8.9) — 검수용 훅 */
