@@ -1174,7 +1174,7 @@ table.tbl tr.itemhead td:first-child{background:#f8fafc}
 .sp-btn-navy{background:linear-gradient(180deg,#1E293B 0%,#162238 100%)!important;border-color:#162238!important;color:#fff!important;font-weight:900!important;box-shadow:0 6px 14px -8px rgba(15,23,42,.7)!important}
 .sp-btn-line{background:#fff!important;border:1.5px solid #334155!important;color:#162238!important;font-weight:900!important}
 
-/* 📅 입고일 변경 (v9.30 · 전병 입고일/소비기한 분리 v9.31) — 슬레이트 네이비(#162238) 톤 모달 부품 */
+/* 📅 입고일 변경 (v9.30 · 전병 입고일/소비기한 분리 v9.31 · 불일치 감지·차감 잠금 v9.32) — 슬레이트 네이비(#162238) 톤 모달 부품 */
 .rdb-open{min-height:30px!important;padding:0 9px!important;font-size:11.5px!important;border-radius:9px!important;white-space:nowrap;line-height:1}
 .rdb-top{background:linear-gradient(180deg,#1E293B 0%,#162238 100%);color:#fff;border-radius:13px;padding:10px 12px;font-size:12px;line-height:1.5;font-weight:700;letter-spacing:-.01em}
 .rdb-top .rdb-sub{font-weight:600;font-size:11px;color:#cbd5e1;margin-top:3px;line-height:1.45}
@@ -1207,6 +1207,17 @@ table.tbl tr.itemhead td:first-child{background:#f8fafc}
 .rdb-badge-date{font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:#f1f5f9;color:#334155;white-space:nowrap;line-height:1.25}
 .rdb-badge-new{font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;background:#162238;color:#fff;white-space:nowrap;line-height:1.25}
 .rdb-badge-keep{font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap;line-height:1.25}
+.rdb-badge-mism{font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;white-space:nowrap;line-height:1.25}
+.rdb-badge-part{font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;white-space:nowrap;line-height:1.25}
+.rdb-badge-gone{font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;background:#e2e8f0;color:#475569;white-space:nowrap;line-height:1.25}
+.rdb-mism{background:#fff7ed;border:1.5px solid #fdba74;border-radius:12px;padding:9px 10px;margin-top:8px}
+.rdb-mism-h{font-size:12px;font-weight:900;color:#9a3412;margin-bottom:4px}
+.rdb-mism-row{background:#fff;border:1px solid #fed7aa;border-radius:10px;padding:8px 9px;margin-top:6px}
+.rdb-mism-row .t1{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.rdb-mism-row .t2{font-size:11px;color:#7c2d12;margin-top:2px;line-height:1.45}
+.rdb-mism-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.rdb-mism-acts .btn{min-height:30px;padding:0 9px;font-size:11.5px}
+.rdb-mism-acts .hint{font-size:10.5px;color:#9a3412}
 .rdb-sbmode{background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:9px 10px;margin-top:8px}
 .rdb-sbmode-h{font-size:11.5px;font-weight:900;color:#0f766e;margin-bottom:6px}
 .rdb-sbmode-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -2843,7 +2854,7 @@ body.tgt-open{overflow:hidden}
 
 <script id="initData" type="application/json">{"sheet":"11.27","source":"냉동실 재고용(11월).xlsx › 11.27","palletBoxes":54,"layout":{"lines":["1번라인","2번라인","3번라인","4번라인","5번라인","6번라인","7번라인"],"rows":[1,7,13,19,26,32,38],"bands":[{"key":"main","label":"안쪽","rows":[1,7,13,19,26,32]},{"key":"front","label":"문 옆 (안쪽)","rows":[38]}],"door":{"label":"문 · 출입구","position":"bottom"}},"slots":[{"id":"1번라인-1","zone":"pallet","line":"1번라인","row":1,"seq":1,"band":"main","ref":"B1","purpose":"ecom","purposeLabel":"이커머스","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":54,"ea":0,"purpose":"ecom","eaPerBox":80}]},{"id":"2번라인-1","zone":"pallet","line":"2번라인","row":1,"seq":1,"band":"main","ref":"E1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-1","zone":"pallet","line":"3번라인","row":1,"seq":1,"band":"main","ref":"H1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-1","zone":"pallet","line":"4번라인","row":1,"seq":1,"band":"main","ref":"K1","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-1","zone":"pallet","line":"5번라인","row":1,"seq":1,"band":"main","ref":"N1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":16,"ea":27,"purpose":"p3","eaPerBox":100},{"date":"2026-11-27","item":"태극당모나카","boxes":37,"ea":73,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-1","zone":"pallet","line":"6번라인","row":1,"seq":1,"band":"main","ref":"Q1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":0,"ea":25,"purpose":"p3","eaPerBox":100},{"date":"2026-11-26","item":"태극당모나카","boxes":53,"ea":75,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-1","zone":"pallet","line":"7번라인","row":1,"seq":1,"band":"main","ref":"T1","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-26","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-2","zone":"pallet","line":"1번라인","row":7,"seq":2,"band":"main","ref":"B7","purpose":"ecom","purposeLabel":"이커머스","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"ecom","eaPerBox":80}]},{"id":"2번라인-2","zone":"pallet","line":"2번라인","row":7,"seq":2,"band":"main","ref":"E7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-2","zone":"pallet","line":"3번라인","row":7,"seq":2,"band":"main","ref":"H7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-2","zone":"pallet","line":"4번라인","row":7,"seq":2,"band":"main","ref":"K7","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-2","zone":"pallet","line":"5번라인","row":7,"seq":2,"band":"main","ref":"N7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-2","zone":"pallet","line":"6번라인","row":7,"seq":2,"band":"main","ref":"Q7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-2","zone":"pallet","line":"7번라인","row":7,"seq":2,"band":"main","ref":"T7","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-12","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-3","zone":"pallet","line":"1번라인","row":13,"seq":3,"band":"main","ref":"B13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-3","zone":"pallet","line":"2번라인","row":13,"seq":3,"band":"main","ref":"E13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-3","zone":"pallet","line":"3번라인","row":13,"seq":3,"band":"main","ref":"H13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-3","zone":"pallet","line":"4번라인","row":13,"seq":3,"band":"main","ref":"K13","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-3","zone":"pallet","line":"5번라인","row":13,"seq":3,"band":"main","ref":"N13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"6번라인-3","zone":"pallet","line":"6번라인","row":13,"seq":3,"band":"main","ref":"Q13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-11","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-3","zone":"pallet","line":"7번라인","row":13,"seq":3,"band":"main","ref":"T13","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-11","item":"태극당모나카","boxes":32,"ea":0,"purpose":"p3","eaPerBox":100},{"date":"2026-11-12","item":"태극당모나카","boxes":15,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-4","zone":"pallet","line":"1번라인","row":19,"seq":4,"band":"main","ref":"B19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-4","zone":"pallet","line":"2번라인","row":19,"seq":4,"band":"main","ref":"E19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-4","zone":"pallet","line":"3번라인","row":19,"seq":4,"band":"main","ref":"H19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-4","zone":"pallet","line":"4번라인","row":19,"seq":4,"band":"main","ref":"K19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-4","zone":"pallet","line":"5번라인","row":19,"seq":4,"band":"main","ref":"N19","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-4","zone":"pallet","line":"6번라인","row":19,"seq":4,"band":"main","ref":"Q19","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-10-28","item":"태극당모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"7번라인-4","zone":"pallet","line":"7번라인","row":19,"seq":4,"band":"main","ref":"T19","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-10-28","item":"태극당모나카","boxes":17,"ea":0,"purpose":"p3","eaPerBox":100},{"date":"2026-11-11","item":"태극당모나카","boxes":37,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-5","zone":"pallet","line":"1번라인","row":26,"seq":5,"band":"main","ref":"B26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-5","zone":"pallet","line":"2번라인","row":26,"seq":5,"band":"main","ref":"E26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-5","zone":"pallet","line":"3번라인","row":26,"seq":5,"band":"main","ref":"H26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-5","zone":"pallet","line":"4번라인","row":26,"seq":5,"band":"main","ref":"K26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-5","zone":"pallet","line":"5번라인","row":26,"seq":5,"band":"main","ref":"N26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-5","zone":"pallet","line":"6번라인","row":26,"seq":5,"band":"main","ref":"Q26","purpose":null,"purposeLabel":null,"lots":[]},{"id":"7번라인-5","zone":"pallet","line":"7번라인","row":26,"seq":5,"band":"main","ref":"T26","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-05","item":"초코모나카","boxes":54,"ea":0,"purpose":"p3","eaPerBox":100}]},{"id":"1번라인-6","zone":"pallet","line":"1번라인","row":32,"seq":6,"band":"main","ref":"B32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-6","zone":"pallet","line":"2번라인","row":32,"seq":6,"band":"main","ref":"E32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"3번라인-6","zone":"pallet","line":"3번라인","row":32,"seq":6,"band":"main","ref":"H32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"4번라인-6","zone":"pallet","line":"4번라인","row":32,"seq":6,"band":"main","ref":"K32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"5번라인-6","zone":"pallet","line":"5번라인","row":32,"seq":6,"band":"main","ref":"N32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"6번라인-6","zone":"pallet","line":"6번라인","row":32,"seq":6,"band":"main","ref":"Q32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"7번라인-6","zone":"pallet","line":"7번라인","row":32,"seq":6,"band":"main","ref":"T32","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2번라인-7","zone":"pallet","line":"2번라인","row":38,"seq":7,"band":"front","ref":"E38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-27","item":"태극당모나카","boxes":19,"ea":71,"purpose":"p3","eaPerBox":100}]},{"id":"3번라인-7","zone":"pallet","line":"3번라인","row":38,"seq":7,"band":"front","ref":"H38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-05","item":"초코모나카","boxes":13,"ea":32,"purpose":"p3","eaPerBox":100}]},{"id":"4번라인-7","zone":"pallet","line":"4번라인","row":38,"seq":7,"band":"front","ref":"K38","purpose":"p3","purposeLabel":"3p용","lots":[{"date":"2026-11-25","item":"찹쌀모나카","boxes":0,"ea":50,"purpose":"p3","eaPerBox":100}]},{"id":"5번라인-7","zone":"pallet","line":"5번라인","row":38,"seq":7,"band":"front","ref":"N38","purpose":null,"purposeLabel":null,"lots":[{"item":"얼음","purpose":"ice","ice":true}]},{"id":"6번라인-7","zone":"pallet","line":"6번라인","row":38,"seq":7,"band":"front","ref":"Q38","purpose":null,"purposeLabel":null,"lots":[{"item":"얼음","purpose":"ice","ice":true}]},{"id":"선반","zone":"shelf","name":"선반","line":"X","row":39,"band":"shelf","ref":"X39","purpose":null,"purposeLabel":null,"lots":[]},{"id":"2층선반","zone":"shelf","name":"2층선반","line":"AA","row":39,"band":"shelf","ref":"AA39","purpose":null,"purposeLabel":null,"lots":[]}],"side":[]}</script>
 <script>
-/* 냉동실 재고·출고 관리 미니앱 — 단일 파일용 인라인 JS (외부 CDN 없음) · v9.31 (2026-12-24) — 📅 입고일 변경에서 전병은 「입고일만 변경(기본 · 소비기한 유지 · 그날의 기록 날짜 이동)」과 「소비기한 변경(입고일 유지)」 분리 · 📅 입고일 변경(그날 입고된 기록 한눈에 · 아이스크림·전병·모나카과자 3탭 일괄 날짜 변경 · 시트 생산기록 같은 기록ID 줄 갱신 · 서버 전용 줄 시트만 변경/되돌림) · ✂️ 나누기(전병·아이스크림·모나카과자) · 생산 입고 [＋ 담기] 수량 0·빈칸 비활성 · 출고 요청 완료 내역 날짜별 탭 · 온도 기록 엑셀(.xlsx) 센서 선택 + 냉동실·냉장창고 시트 분리 · 상단 저장·동기화 시각 배지 · 폰 웹뷰 확인창 · [54박스 채우기] · Enter 담기 · 30초 폴링 */
+/* 냉동실 재고·출고 관리 미니앱 — 단일 파일용 인라인 JS (외부 CDN 없음) · v9.32 (2026-12-24) — 아이스크림 입고 시 사용한 모나카과자 필수(0·빈칸 등록 불가 · 예외 없음) · 모나카과자 생산 사용 사용일(date) 칸 + 메모 앞 YYYY-MM-DD 자동 · 📅 입고일 변경 기록↔배치도 로트 날짜 불일치 감지·한 번에 맞추기 · 슬롯 [수정] 날짜 변경 시 기록·시트 수정 반영 · serverOnly 배치도 재고 경고 · 일부 차감된 모나카과자 잔량 로트 날짜 변경 · 생산 사용 출고 메모 날짜 따라 옮기기 · 📅 입고일 변경에서 전병은 「입고일만 변경(기본 · 소비기한 유지 · 그날의 기록 날짜 이동)」과 「소비기한 변경(입고일 유지)」 분리 · 📅 입고일 변경(그날 입고된 기록 한눈에 · 아이스크림·전병·모나카과자 3탭 일괄 날짜 변경 · 시트 생산기록 같은 기록ID 줄 갱신 · 서버 전용 줄 시트만 변경/되돌림) · ✂️ 나누기(전병·아이스크림·모나카과자) · 생산 입고 [＋ 담기] 수량 0·빈칸 비활성 · 출고 요청 완료 내역 날짜별 탭 · 온도 기록 엑셀(.xlsx) 센서 선택 + 냉동실·냉장창고 시트 분리 · 상단 저장·동기화 시각 배지 · 폰 웹뷰 확인창 · [54박스 채우기] · Enter 담기 · 30초 폴링 */
 (function (global) {
   'use strict';
 
@@ -4739,10 +4750,12 @@ body.tgt-open{overflow:hidden}
     var w = st.wafer;
     if (!w || !w.racks) return { ok: false, error: '모나카과자 렉 정보를 찾지 못했습니다 — 최신화 후 다시 해 주세요.' };
     var i, m, remain;
+    var movedTotal = 0, needTotal = 0;
     for (i = 0; i < moves.length; i++) {
       m = moves[i];
       remain = Math.max(0, Math.round(num(m.pieces)));
       if (!remain) continue;
+      needTotal += remain;
       /* 이 기록이 들어간 렉 — 그때의 렉 자리(slotId) → 그때의 이름(label, 렉을 옮겼을 때) 순으로 찾는다 */
       var candRacks = [];
       if (w.racks[m.slotId]) candRacks.push(w.racks[m.slotId]);
@@ -4751,7 +4764,7 @@ body.tgt-open{overflow:hidden}
         try { lbRack = waferRackByLabel(w, m.label); } catch (eLb) { lbRack = null; }
         if (lbRack && candRacks.indexOf(lbRack) < 0) candRacks.push(lbRack);
       }
-      if (!candRacks.length) return { ok: false, error: '렉을 찾지 못해 날짜를 바꿀 수 없습니다 — [되돌리기] 후 다시 넣어 주세요.' };
+      if (!candRacks.length) continue;   /* v9.32 — 렉을 찾지 못하면 이 몫은 건넌다(전부 없으면 아래에서 거절) */
       /* wafer moves 에는 lotId 가 없다 — 같은 품목 · 기록의 제조일(oldDate) 로트에서 이 기록 몫만큼 옮긴다 */
       var cands = [];
       candRacks.forEach(function (rk) {
@@ -4759,15 +4772,15 @@ body.tgt-open{overflow:hidden}
           if (l && l.item === rec.item && String(l.date || '') === oldDate && waferLotPieces(l) > 0) cands.push({ rack: rk, lot: l });
         });
       });
-      var have = cands.reduce(function (a, c) { return a + waferLotPieces(c.lot); }, 0);
-      if (have < remain) return { ok: false, error: '이미 출고·이동된 수량이 있어 날짜를 바꿀 수 없습니다 — [되돌리기] 후 다시 넣어 주세요.' };
+      /* 🍪 v9.32 — 이미 일부 출고·이동됐어도 남은 잔량 로트는 날짜를 바꾼다(잔량이 0이면 건넘) */
+      if (!cands.length) continue;
       var touched = [];
       for (var ci = 0; ci < cands.length && remain > 0; ci++) {
         var cRack = cands[ci].rack, lot = cands[ci].lot;
         if (!lot || (lot ? waferLotPieces(lot) : 0) <= 0) continue;
         var pcs = waferLotPieces(lot);
         var take = Math.min(pcs, remain), rest = pcs - take, le = waferLotEa(lot);
-        /* 찹쌀모나카과자는 제조일이 다른 로트를 한 렉에 합치지 않는다 */
+        /* 추가: 찹쌀모나카과자는 제조일이 다른 로트를 한 렉에 합치지 않는다 */
         if (waferBigItem(rec.item)) {
           var otherDate = (cRack.lots || []).filter(function (l) {
             return l && l !== lot && l.item === rec.item && waferLotPieces(l) > 0 &&
@@ -4791,15 +4804,201 @@ body.tgt-open{overflow:hidden}
           cRack.lots.push(bornW);
         }
         remain -= take;
+        movedTotal += take;
         if (touched.indexOf(cRack) < 0) touched.push(cRack);
       }
-      if (remain > 0) return { ok: false, error: '이미 출고·이동된 수량이 있어 날짜를 바꿀 수 없습니다 — [되돌리기] 후 다시 넣어 주세요.' };
       touched.forEach(function (rk) {
         rk.lots.sort(function (x, y) { return String(x.date || '9999').localeCompare(String(y.date || '9999')); });
       });
     }
+    if (movedTotal <= 0) return { ok: false, error: '이미 출고·이동된 수량이 있어 날짜를 바꿀 수 없습니다 — [되돌리기] 후 다시 넣어 주세요.' };
     rec.date = newDate;
-    return { ok: true, rec: rec };
+    return { ok: true, rec: rec, partial: movedTotal < needTotal };
+  }
+
+  /* ---------- 🔎 v9.32 — 기록↔배치도 로트 불일치 감지·소비 상태·서버줄 로트 경고 ---------- */
+  /** 이 기기 입고 기록(state.receipts)과 배치도의 로트가 어긋난 항목을 찾는다.
+      · issue:'date'    — 기록의 제조일(rec.date)과 그 기록이 들어간 로트의 날짜가 다르다
+      · issue:'missing' — moves.lotId 가 배치도에 없고, 같은 자리에 같은 품목·용도 재고가 남아 있다 */
+  function rdbLotMismatches_() {
+    var out = [];
+    try {
+      if (!state) return out;
+      var slots = state.slots || {};
+      var w = state.wafer || {};
+      var racks = w.racks || {};
+      ((state.receipts) || []).forEach(function (rec) {
+        if (!rec || !rec.id || rec.undoneAt) return;
+        if (receiptIsGone_(state, rec.id)) return;
+        var moves = rec.moves || [];
+        if (!moves.length) return;
+        var kind = recDateKindKey(rec);
+        var recDate = String(rec.date || '');
+        var bad = [];
+        if (kind === 'wafer') {
+          moves.forEach(function (m) {
+            if (!m) return;
+            var rk = racks[m.slotId] || null;
+            if (!rk && m.label) { try { rk = waferRackByLabel(w, m.label); } catch (eLb) { rk = null; } }
+            if (!rk) return;   /* 렉이 없으면(비워서 지웠거나 다 출고) 정상으로 본다 */
+            var wl = (rk.lots || []).filter(function (l) { return l && l.item === rec.item && waferLotPieces(l) > 0; });
+            if (!wl.length) return;   /* 잔량 로트 없음 — 전부 출고·이동된 것은 정상 */
+            var hitW = wl.some(function (l) { return String(l.date || '') === recDate; });
+            if (!hitW) {
+              var l0 = wl[0];
+              bad.push({ slotId: rk.key || m.slotId, label: String(m.label || ''), lotId: l0.id || '', issue: 'date', lotDate: String(l0.date || '') });
+            }
+          });
+        } else {
+          moves.forEach(function (m) {
+            if (!m || !m.slotId) return;
+            var sl = slots[m.slotId];
+            var lot = sl ? (sl.lots || []).filter(function (l) { return l && l.id === m.lotId; })[0] : null;
+            if (!lot) {
+              /* 다 출고돼 없어진 것은 정상 — 같은 자리에 같은 품목·용도 재고가 남아 있을 때만 '로트 누락' */
+              var sameLeft = sl ? (sl.lots || []).filter(function (l) {
+                return l && !l.ice && l.item === rec.item && l.purpose === rec.purpose && lotPieces(l) > 0;
+              }) : [];
+              if (sameLeft.length) bad.push({ slotId: m.slotId, lotId: String(m.lotId || ''), issue: 'missing' });
+              return;
+            }
+            var ld = String(lot.date || '');
+            if (kind === 'senbei' && Array.isArray(lot.parts) && lot.parts.length) return;   /* 4구 종합 — 종류별 기한은 따로 본다 */
+            if (ld !== recDate) bad.push({ slotId: m.slotId, lotId: lot.id || '', issue: 'date', lotDate: ld });
+          });
+        }
+        if (bad.length) out.push({ id: String(rec.id), rec: rec, kind: kind, date: recDate, bad: bad });
+      });
+    } catch (eMm) { return out; }
+    return out;
+  }
+  /** 날짜 불일치 건수 — recentOnly=true 면 24시간 안에 들어온 기록만 센다(자동 경고용) */
+  function rdbMismatchCount_(recentOnly) {
+    var n = 0, now = Date.now();
+    rdbLotMismatches_().forEach(function (m) {
+      if (recentOnly) {
+        var at = Date.parse(String((m.rec && m.rec.at) || '').replace(' ', 'T'));
+        if (at && now - at > 24 * 3600 * 1000) return;
+      }
+      n++;
+    });
+    return n;
+  }
+  /** 이 입고 기록의 재고가 이미 얼마나 빠졌는지 — 'ok' | 'partial' | 'gone' */
+  function rdbConsumeState_(e) {
+    try {
+      if (!e || !e.local) return 'ok';
+      var rec = e.rec || {};
+      var moves = (rec.moves || []).filter(function (m) { return m && Math.max(0, Math.round(num(m.pieces))) > 0; });
+      if (!moves.length) return 'gone';
+      if (e.kind === 'wafer') {
+        var need = moves.reduce(function (a, m) { return a + Math.max(0, Math.round(num(m.pieces))); }, 0);
+        var w = state.wafer || {}, racks = w.racks || {};
+        var have = 0;
+        moves.forEach(function (m) {
+          var rk = racks[m.slotId] || null;
+          if (!rk && m.label) { try { rk = waferRackByLabel(w, m.label); } catch (e1) { rk = null; } }
+          if (!rk) return;
+          (rk.lots || []).forEach(function (l) {
+            if (l && l.item === rec.item && waferLotPieces(l) > 0) have += waferLotPieces(l);
+          });
+        });
+        if (have <= 0) return 'gone';
+        return have < need ? 'partial' : 'ok';
+      }
+      var need2 = 0, have2 = 0, any = false;
+      moves.forEach(function (m) {
+        var want = Math.max(0, Math.round(num(m.pieces)));
+        need2 += want;
+        var sl = (state.slots || {})[m.slotId];
+        var lot = sl ? (sl.lots || []).filter(function (l) { return l && l.id === m.lotId; })[0] : null;
+        if (lot) { any = true; have2 += Math.min(lotPieces(lot), want); }
+      });
+      if (!any || have2 <= 0) return 'gone';
+      return have2 < need2 ? 'partial' : 'ok';
+    } catch (err) { return 'ok'; }
+  }
+  /** 서버 생산기록에만 있는 줄(serverOnly)과 배치도 재고 로트가 같은 자리·수량으로 남아 있는지 찾는다 */
+  function rdbServerLotMatches_(rec) {
+    var out = [];
+    try {
+      if (!rec || !state) return out;
+      var item = String(rec.item || '').trim();
+      var pk = purposeOf(rec.purpose).key;
+      var pieces = Math.max(0, Math.round(num(rec.pieces)));
+      if (!item || !(pieces > 0)) return out;
+      var lb = slotDisplayId(String(rec.slotLabel || rec.slotId || ''));
+      if (pk === WAFER_PURPOSE) {
+        var racks = (state.wafer || {}).racks || {};
+        Object.keys(racks).forEach(function (k) {
+          (racks[k].lots || []).forEach(function (l) {
+            if (!l || l.item !== item) return;
+            var lp = waferLotPieces(l);
+            if (lp <= 0) return;
+            var sameSlot = lb && (k === lb || String(k) === String(rec.slotLabel || rec.slotId || ''));
+            if (lp === pieces || sameSlot) out.push({ slotId: k, lotId: l.id || '', date: String(l.date || ''), pieces: lp, exact: lp === pieces });
+          });
+        });
+        return out;
+      }
+      Object.keys(state.slots || {}).forEach(function (sid) {
+        var sl = state.slots[sid];
+        (sl.lots || []).forEach(function (l) {
+          if (!l || l.ice || l.item !== item || l.purpose !== pk) return;
+          var lp = lotPieces(l);
+          if (lp <= 0) return;
+          var sameSlot = lb && (sid === lb || slotDisplayId(sid) === lb);
+          if (lp === pieces || sameSlot) out.push({ slotId: sid, lotId: l.id || '', date: String(l.date || ''), pieces: lp, exact: lp === pieces });
+        });
+      });
+    } catch (eS) { return out; }
+    return out;
+  }
+  function rdbServerLotWarnText_(rec) {
+    var ms = rdbServerLotMatches_(rec);
+    if (!ms.length) return '';
+    var parts = [];
+    ms.forEach(function (m) {
+      var t = (m.slotId || '') + ' · ' + (m.date ? mmdd(m.date) : '날짜 없음') + ' · ' + nf(m.pieces) + 'ea';
+      if (parts.indexOf(t) < 0) parts.push(t);
+    });
+    return parts.slice(0, 4).join(' / ') + (parts.length > 4 ? ' 외 ' + (parts.length - 4) + '개' : '');
+  }
+
+  /** 🍪 v9.32 — 배치도 로트 날짜를 기록(rec.date)에 맞춘다 — 한 번에 불일치 해소 */
+  function rdbFixLotDates_(recId) {
+    if (!can('undoReceipt')) return { ok: false, error: '입고일을 바꿀 권한이 없습니다.' };
+    var mm = rdbLotMismatches_().filter(function (x) { return x.id === String(recId); })[0];
+    if (!mm) return { ok: false, error: '맞출 불일치 항목이 없습니다 — 목록을 새로 여신 뒤 다시 해 주세요.' };
+    var rec = mm.rec, kind = mm.kind, recDate = String(rec.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(recDate)) return { ok: false, error: '기록에 날짜가 없습니다.' };
+    var n = 0, slotsTouched = [], racksTouched = [];
+    var racks = (kind === 'wafer') ? ((state.wafer || {}).racks || {}) : {};
+    mm.bad.forEach(function (b) {
+      if (b.issue !== 'date' || !b.lotId) return;
+      var lot = null, host = null;
+      if (kind === 'wafer') {
+        host = racks[b.slotId] || null;
+        if (host) lot = (host.lots || []).filter(function (l) { return l && l.id === b.lotId; })[0] || null;
+      } else {
+        host = (state.slots || {})[b.slotId] || null;
+        if (host) lot = (host.lots || []).filter(function (l) { return l && l.id === b.lotId; })[0] || null;
+      }
+      if (!lot || String(lot.date || '') === recDate) return;
+      lot.date = recDate; n++;
+      if (host) {
+        if (kind === 'wafer') { if (racksTouched.indexOf(host) < 0) racksTouched.push(host); }
+        else if (slotsTouched.indexOf(host) < 0) slotsTouched.push(host);
+      }
+    });
+    if (!n) return { ok: false, error: '바꿀 로트가 없습니다 — 목록을 새로 여신 뒤 다시 해 주세요.' };
+    slotsTouched.forEach(function (sl) { if (Array.isArray(sl.lots)) sl.lots.sort(cmpLot); });
+    racksTouched.forEach(function (rk) { if (Array.isArray(rk.lots)) rk.lots.sort(function (x, y) { return String(x.date || '9999').localeCompare(String(y.date || '9999')); }); });
+    try { storyForgetDays([recDate, storyDayOf(rec.at) || recDate, todayStr()]); } catch (eF) {}
+    touch(state);
+    renderAll();
+    try { syncPushNow({ reason: 'lotdateFix' }); } catch (eP) {}
+    return { ok: true, recId: String(recId), fixed: n, date: recDate };
   }
 
   /** 그날 입고 목록 — 이 기기 기록(state.receipts) + 서버 생산기록에만 있는 줄(로트 미연결 · serverOnly)
@@ -4831,13 +5030,21 @@ body.tgt-open{overflow:hidden}
       if (x === y) return a.id < b2.id ? -1 : (a.id > b2.id ? 1 : 0);
       return x < y ? -1 : 1;
     });
+    /* v9.32 — 이 줄의 기록↔배치도 로트 날짜 불일치를 붙여 준다(줄 배지·상단 불일치 섹션용) */
+    var mmMap = {};
+    try { rdbLotMismatches_().forEach(function (x) { mmMap[x.id] = x; }); } catch (eMm) {}
+    out.forEach(function (e) { if (mmMap[e.id]) e.mismatch = mmMap[e.id]; });
     return out;
   }
-  /** 이 줄을 체크해서 바꿀 수 있는지 — 서버 기록만 있는 줄은 시트 반영(체크)할 때만 바꿀 수 있다 */
+  /** 이 줄을 체크해서 바꿀 수 있는지 — 서버 기록만 있는 줄은 시트 반영(체크)할 때만 바꿀 수 있다
+      · v9.32: 이미 전부 출고·이동된 줄(잔량 로트 없음)은 체크 불가, 전병은 일부 빠진 줄도 불가(미리 비활성 + 사유 표시) */
   function rdbSelectable(e, reflect) {
     if (!e) return false;
-    if (e.local) return true;
-    return !!reflect;
+    if (!e.local) return !!reflect;
+    var cs = rdbConsumeState_(e);
+    if (cs === 'gone') return false;
+    if (cs === 'partial' && e.kind === 'senbei') return false;
+    return true;
   }
   /** 서버 전용 줄의 시트 메모 — 원래 메모를 살리고 태그('수정 반영' / '되돌림')를 붙인다 */
   function recDateServerMemo_(rec, tag) {
@@ -4871,10 +5078,34 @@ body.tgt-open{overflow:hidden}
       dateCol, q.boxes, q.ea,
       recDateServerMemo_(rec, undo ? '되돌림' : '수정 반영')
     ];
+    /* v9.32 — 시트만 있는 줄이 배치도 재고 로트와 같은 자리·수량으로 남아 있으면 사실대로 경고를 붙인다 */
+    var warn = '';
+    try { warn = rdbServerLotWarnText_(rec); } catch (eW) { warn = ''; }
+    if (warn) row.warn = warn;
     sync.queuedRecs = (sync.queuedRecs || []).filter(function (r) { return !(r && String(r[0]) === id); });
     sync.queuedRecs.push(row);
     syncSave();
     return row;
+  }
+  /** 🍪 v9.32 — 고친 출고 기록(생산 사용 메모 날짜 등)을 시트 「출고기록」에 '수정 반영' 으로 다시 올린다
+      · Code.gs appendShipments_ 가 같은 기록ID 줄을 '수정 반영' 메모면 고친 값으로 덮는다(줄이 늘지 않는다). */
+  function rdbQueueShipFix_(sh) {
+    if (!sh || !sh.id || !Array.isArray(sh.parts) || !sh.parts.length) return 0;
+    var rows = [];
+    sh.parts.forEach(function (p, i) {
+      var id = shipRowId(sh, i);
+      var q = piecesToBoxEa(p.pieces, p.eaPerBox);
+      rows.push([
+        id, String(sh.at || '').replace('T', ' '), sh.by || workerName(),
+        sh.slotLabel || sh.slotId || '', p.item || '', P(p.purpose).label, p.date || '',
+        q.boxes, q.ea, [sh.dest || '', sh.memo || '', '수정 반영'].filter(function (x) { return !!x; }).join(' · ')
+      ]);
+    });
+    var ids = rows.map(function (r) { return String(r[0]); });
+    sync.queued = (sync.queued || []).filter(function (r) { return !(r && ids.indexOf(String(r[0])) >= 0); });
+    rows.forEach(function (r) { sync.queued.push(r); });
+    syncSave();
+    return rows.length;
   }
   /** 그날의 기록 캐시 비우기 — 바뀐 기록이 옛 날짜/새 날짜 화면에 남지 않게 */
   function storyForgetDays(days) {
@@ -4896,13 +5127,15 @@ body.tgt-open{overflow:hidden}
     if (!ent) return { ok: false, error: '그 기록을 찾을 수 없습니다 — 새로고침 후 다시 해 주세요.' };
     if (ent.local) return { ok: false, error: '이 기기 재고가 있는 줄입니다 — 그날의 기록의 [↩ 되돌리기]를 써 주세요.' };
     var rec = ent.rec;
+    var undoWarn = '';
+    try { undoWarn = rdbServerLotWarnText_(rec); } catch (eW2) { undoWarn = ''; }
     var rq = recDateServerQueue_(rec, '', true);
     markReceiptGone_(state, id);
     storyForgetDays([date, storyDayOf(rec.date), storyDayOf(rec.at)]);
     touch(state);
     renderAll();
     try { syncPushNow({ reason: 'recdateUndo' }); } catch (eP) {}
-    return { ok: true, id: id, row: rq };
+    return { ok: true, id: id, row: rq, warn: undoWarn };
   }
 
   /** 📅 입고일 변경 실행 — 고른 기록들의 날짜를 한 번에 바꾼다.
@@ -4936,6 +5169,10 @@ body.tgt-open{overflow:hidden}
       if (rec0.undoneAt) return { ok: false, error: '[' + e.id + '] 이미 되돌린 입고입니다.' };
       oldDate = String(rec0.date || '');
       var kind = recDateKindKey(rec0);
+      /* v9.32 — 이미 전부 빠진 줄은 거절, 전병은 일부 빠진 줄도 거절(미리 비활성 + 사유) */
+      var cs0 = rdbConsumeState_(e);
+      if (cs0 === 'gone') return { ok: false, error: '[' + e.id + '] 이미 전부 출고·이동된 수량이라 날짜를 바꿀 수 없습니다 — [되돌리기] 후 다시 넣어 주세요.' };
+      if (cs0 === 'partial' && kind === 'senbei') return { ok: false, error: '[' + e.id + '] 이미 일부 출고·이동된 전병은 날짜를 바꿀 수 없습니다 — [되돌리기] 후 다시 넣어 주세요.' };
       /* 🍘 v9.31 — 전병은 '입고일만 변경(기본)' 과 '소비기한 변경' 을 따로 고른다 */
       if (kind === 'senbei' && senbeiMode === 'intake') {
         var oldAtDay = storyDayOf(rec0.at);
@@ -4970,6 +5207,7 @@ body.tgt-open{overflow:hidden}
     var changeCnt = localChangeN + serverTodo.length;
     if (!changeCnt) return { ok: false, error: '바꿀 기록이 없습니다 — 이미 그 날짜이거나 날짜를 확인해 주세요.' };
     /* 2) 실제 state 에 적용 */
+    var movedConsume = [];
     if (plans.some(function (p) { return !p.skip; })) {
       state = sim;
       var changedDays = [];
@@ -4983,18 +5221,47 @@ body.tgt-open{overflow:hidden}
         try { recQueueFix_(rec, reflect); } catch (eQ) {}
         changedDays.push(p.oldDay || rdbOldDayOf(rec, p.oldDate), newDate);
       });
+      /* 🍪 v9.32 — 아이스크림 입고 날짜를 옮기면 같은 클릭(2분 안)에 묶여 생긴
+         '사용한 모나카과자(생산 사용)' 출고 기록의 메모 날짜(oldDate → newDate)도 함께 옮긴다
+         → 생산일보의 과자 투입(waferUse)이 같은 날에 잡힌다(시트 출고기록도 '수정 반영'으로 같은 줄을 덮음). */
+      plans.forEach(function (p) {
+        if (p.skip || p.kind !== 'ice') return;
+        var rec = (state.receipts || []).filter(function (x) { return x && x.id === p.id; })[0];
+        if (!rec) return;
+        var oldD = String(p.oldDate || '');
+        if (!oldD || oldD === newDate) return;
+        var tRec = Date.parse(String(rec.at || '').replace(' ', 'T'));
+        (state.shipments || []).forEach(function (sh) {
+          if (!sh || sh.canceledAt || !sh.consume) return;
+          if (String(purposeOf(sh.purpose).key) !== WAFER_PURPOSE && !sh.wafer) return;
+          var tSh = Date.parse(String(sh.at || '').replace(' ', 'T'));
+          if (!isFinite(tRec) || !isFinite(tSh) || Math.abs(tSh - tRec) > 120000) return;
+          var memo = String(sh.memo || '');
+          if (memo.indexOf(oldD) < 0) return;
+          sh.memo = memo.split(oldD).join(newDate);
+          sh.editedAt = isoNow();
+          sh.editedBy = workerName();
+          movedConsume.push(String(sh.id || ''));
+          changedDays.push(storyDayOf(sh.at) || oldD);
+          try { rdbQueueShipFix_(sh); } catch (eS) {}
+        });
+      });
       storyForgetDays(changedDays.concat([date]));
       touch(state);
     }
     /* 3) 서버 전용 줄 — 시트 생산기록 줄만 바꾼다(재고 로트는 그대로) */
-    var serverDone = [], serverIntakeDone = [];
+    var serverDone = [], serverIntakeDone = [], serverWarnList = [];
     if (serverTodo.length) {
       serverTodo.forEach(function (se) {
         var srec = se.rec || {};
         var isSbIntake = (se.kind === 'senbei' && senbeiMode === 'intake');
         var oldDay = (se.kind === 'senbei') ? storyDayOf(srec.at) : (storyDayOf(srec.date) || storyDayOf(srec.at));
         var row = recDateServerQueue_(srec, newDate, false, isSbIntake ? { senbeiIntake: true } : null);
-        if (row) { serverDone.push(se.id); if (isSbIntake) serverIntakeDone.push(se.id); }
+        if (row) {
+          serverDone.push(se.id);
+          if (isSbIntake) serverIntakeDone.push(se.id);
+          if (row.warn) serverWarnList.push({ id: se.id, warn: row.warn });
+        }
         if (oldDay && oldDay !== newDate) storyForgetDays([oldDay]);
       });
       if (serverDone.length) storyForgetDays([date, newDate]);
@@ -5021,7 +5288,8 @@ body.tgt-open{overflow:hidden}
       intakeChanged: changedPlans.filter(function (p) { return p.mode === 'intake'; }).map(function (p) { return p.id; }),
       expiryChanged: changedPlans.filter(function (p) { return p.mode === 'expiry'; }).map(function (p) { return p.id; }),
       skippedSame: plans.filter(function (p) { return p.skip; }).map(function (p) { return p.id; }),
-      serverChanged: serverDone, serverSkipped: serverSkip, serverIntakeChanged: serverIntakeDone
+      serverChanged: serverDone, serverSkipped: serverSkip, serverIntakeChanged: serverIntakeDone,
+      serverWarn: serverWarnList, movedConsume: movedConsume
     };
   }
   /** 기록이 바뀌기 전 「그날의 기록」에 잡히던 날 — 캐시를 비울 날짜를 모으기 위해 */
@@ -7390,7 +7658,7 @@ body.tgt-open{overflow:hidden}
     var h = '<div style="font-size:11.5px;font-weight:800;color:#64748b">현재 ' + esc(plan.item) + ' 재고 <b style="color:#0f172a">' +
       waferQty(plan.have, plan.eaPerBox) + '</b></div>';
     if (!plan.need) {
-      h += '<div class="wf-empty-msg" style="margin-top:6px">뺀 수량(P박스 · 낱개)을 넣으세요 — 비워 두면 모나카과자는 그대로입니다.</div>';
+      h += '<div class="wf-empty-msg" style="margin-top:6px">' + esc((opt && opt.emptyMsg) || '뺀 수량(P박스 · 낱개)을 넣으세요 — 비워 두면 모나카과자는 그대로입니다.') + '</div>';
       return h;
     }
     h += '<div class="totalbox" style="margin-top:8px">뺄 수량 <b>' + waferQty(plan.need, plan.eaPerBox) + '</b>' +
@@ -7467,7 +7735,8 @@ body.tgt-open{overflow:hidden}
     var item = String(opt.item || items[0] || '').trim();
     var res = waferDeductFrom(s, { item: item, boxes: opt.boxes, ea: opt.ea, slots: [slot] });
     if (!res.ok) return res;
-    var rec = waferLogShip(s, { item: item, parts: res.parts, dest: opt.dest, memo: opt.memo });
+    var rec = waferLogShip(s, { item: item, parts: res.parts, dest: opt.dest, memo: opt.memo,
+      consume: (opt.consume !== undefined ? !!opt.consume : (String(opt.dest || '').trim() === '생산 사용')) });
     touch(s);
     return { ok: true, record: rec, parts: res.parts, cleared: res.cleared, eaPerBox: res.eaPerBox };
   }
@@ -8293,24 +8562,27 @@ body.tgt-open{overflow:hidden}
       });
       if (allEmpty) n++;
     });
+    /* 🔎 v9.32 — 기록·시트 날짜와 배치도 로트 날짜가 다른 항목(24시간 안)도 불일치로 센다 */
+    try { n += rdbMismatchCount_(true); } catch (eDm) {}
     return n;
   }
 
   /** 불일치가 있으면 한 번만 경고(반복 저장을 막지 않는다 — 현장에서 입력이 멈추면 안 됨) */
   function syncInconsistentWarn() {
-    var n = 0;
-    try { n = syncInconsistent(); } catch (e) { n = 0; }
-    if (!n) return 0;
-    if (sync.lastOrphanAt && Date.now() - sync.lastOrphanAt < 60000) return n;
+    var n = 0, dn = 0;
+    try { dn = rdbMismatchCount_(true); n = Math.max(0, syncInconsistent() - dn); } catch (e) { n = 0; dn = 0; }
+    if (!n && !dn) return 0;
+    if (sync.lastOrphanAt && Date.now() - sync.lastOrphanAt < 60000) return n + dn;
     sync.lastOrphanAt = Date.now();
-    toast('입고 기록 ' + n + '건의 자리가 비어 있습니다 — 자리를 확인해 주세요', true);
+    if (dn) toast('입고 기록 ' + dn + '건이 배치도 로트와 날짜가 다릅니다 — [📅 입고일 변경]에서 맞춰 주세요', true);
+    else toast('입고 기록 ' + n + '건의 자리가 비어 있습니다 — 자리를 확인해 주세요', true);
     try {
       var hh = histLoad();
       hh.log.push({ id: 'H' + Date.now(), at: isoNow(), kind: 'other', by: workerName() || '',
-        where: '', items: '', note: '기록·자리 불일치 감지 (' + n + '건)' });
+        where: '', items: '', note: '기록·자리 불일치 감지 (' + (n + dn) + '건' + (dn ? ' · 날짜 ' + dn + '건' : '') + ')' });
       histSave(hh);
     } catch (e) {}
-    return n;
+    return n + dn;
   }
 
   /** 🔄 아직 서버로 못 올린 로컬 변경이 있는지 (v9.9) */
@@ -15331,8 +15603,34 @@ body.tgt-open{overflow:hidden}
     var senbeiN = counts.senbei || 0;
     var dayLoaded = false;
     try { var dy = story.days[date]; dayLoaded = !!(dy && dy.loaded); } catch (eD) {}
+    /* 🔎 v9.32 — 기록↔배치도 로트 날짜 불일치 섹션 (어느 날짜를 보고 있어도 보인다) */
+    var mism = [];
+    try { mism = rdbLotMismatches_(); } catch (eMm2) { mism = []; }
+    var mismHtml = '';
+    if (mism.length) {
+      mismHtml = '<div class="rdb-mism" id="rdbMism"><div class="rdb-mism-h">⚠️ 기록과 배치도 날짜가 다른 항목 ' + nf(mism.length) + '건 — 배치도 로트 날짜를 기록에 맞추거나, 이 줄을 체크해 기록을 배치도 날짜로 옮길 수 있습니다</div>';
+      mism.forEach(function (m) {
+        var mr = m.rec || {};
+        var mpk = purposeOf(mr.purpose).key;
+        var mea = num(mr.eaPerBox) || P(mpk).eaPerBox || 100;
+        var mqty = qtyTextOf(Math.max(0, Math.round(num(mr.pieces))), mea, mpk);
+        var mparts = m.bad.map(function (b) {
+          var where = b.label || slotDisplayId(b.slotId || '') || '자리 ?';
+          if (b.issue === 'date') return where + ' 로트 ' + (b.lotDate ? mmdd(b.lotDate) : '날짜 없음');
+          return where + ' 로트 없음';
+        }).join(', ');
+        mismHtml += '<div class="rdb-mism-row" data-mism-id="' + esc(m.id) + '">' +
+          '<div class="t1"><span class="rdb-k ' + m.kind + '">' + rdbKindLabel(m.kind) + '</span>' + esc(mr.item || '') + ' <b>' + esc(mqty) + '</b></div>' +
+          '<div class="t2">기록 날짜 <b>' + esc(m.date ? mmdd(m.date) : '—') + '</b> ↔ 배치도 ' + esc(mparts) + ' · 기록ID ' + esc(m.id) + '</div>' +
+          '<div class="rdb-mism-acts">' +
+          '<button class="btn btn-sm btn-primary sp-btn-navy" data-act="rdbFixLotDate" data-id="' + esc(m.id) + '">배치도 로트 날짜를 ' + esc(m.date ? mmdd(m.date) : '기록 날짜') + '로 맞추기</button>' +
+          '<span class="hint">또는 아래 목록에서 이 줄을 체크해 바꿀 날짜를 배치도 날짜로 고르면 기록·시트가 옮겨집니다</span></div></div>';
+      });
+      mismHtml += '</div>';
+    }
     var body = '<div class="rdb-top">📅 <b>입고일 변경</b> — 그날 입고된 기록을 한눈에 보고, 날짜를 바꿀 줄만 체크하세요.' +
       '<div class="rdb-sub">아이스크림·모나카과자는 <b>제조일</b>이 바뀝니다 · 🍘 전병은 <b>입고일만 변경</b>(기본 · 소비기한 유지) 또는 <b>소비기한 변경</b>(입고일 유지)을 골라 바꿉니다 · 재고 총량은 그대로</div></div>' +
+      mismHtml +
       '<div class="rdb-date"><label for="rdbDate">📅 입고된 날</label>' +
       '<input id="rdbDate" type="date" value="' + esc(date) + '" max="' + todayStr() + '">' +
       (storyIsToday(date) ? '<span class="rdb-badge-new">오늘</span>' : '<button class="btn btn-sm" data-act="rdbToday">오늘로</button>') +
@@ -15379,6 +15677,37 @@ body.tgt-open{overflow:hidden}
         var can = rdbSelectable(e, reflect);
         var on = !!sel[e.id];
         var curD = String(r.date || '');
+        /* v9.32 — 소비 상태(전부/일부 출고)·불일치·서버줄 로트 경고 배지 */
+        var cs = e.local ? rdbConsumeState_(e) : '';
+        var srvWarn = e.local ? '' : rdbServerLotWarnText_(r);
+        var stBadge = '';
+        var stNote = '';
+        if (e.local && cs === 'gone') {
+          stBadge = ' <span class="rdb-badge-gone">이미 전부 출고·이동됨</span>';
+          stNote = ' · 이미 전부 출고·이동돼 잔량 로트가 없어 날짜를 바꿀 수 없습니다 — [되돌리기] 후 다시 넣어 주세요';
+        } else if (e.local && cs === 'partial') {
+          if (e.kind === 'senbei') {
+            stBadge = ' <span class="rdb-badge-gone">일부 출고·이동됨 — 전병은 날짜 변경 불가</span>';
+            stNote = ' · 이미 일부 출고·이동된 전병은 날짜를 바꿀 수 없습니다 — [되돌리기] 후 다시 넣어 주세요';
+          } else {
+            stBadge = ' <span class="rdb-badge-part">⚠️ 일부 출고·이동됨 — 남은 잔량 로트만 바뀝니다</span>';
+            stNote = ' · 이미 출고·이동된 수량은 그대로 두고 남은 잔량 로트만 새 날짜로 옮깁니다(재고 총량 그대로)';
+          }
+        }
+        var mmBadge = '';
+        var mmNote = '';
+        if (e.local && e.mismatch) {
+          var mbd = e.mismatch.bad.map(function (b) {
+            var wh = b.label || slotDisplayId(b.slotId || '') || '자리 ?';
+            return wh + (b.issue === 'date' ? ' 로트 ' + (b.lotDate ? mmdd(b.lotDate) : '날짜 없음') : ' 로트 없음');
+          }).join(', ');
+          mmBadge = ' <span class="rdb-badge-mism">⚠️ 배치도 로트 날짜 다름(' + esc(mbd) + ')</span>';
+          mmNote = ' · 배치도 로트를 기록 날짜에 맞추려면 위 [배치도 로트 날짜를 …로 맞추기], 기록을 배치도 날짜로 옮기려면 이 줄을 체크하고 바꿀 날짜를 배치도 날짜로 고르세요';
+        }
+        if (!e.local && srvWarn) {
+          mmBadge = ' <span class="rdb-badge-mism">⚠️ 배치도에 재고 로트 남아 있음</span>';
+          mmNote = ' · 배치도에 같은 자리·수량의 재고 로트가 남아 있습니다(' + esc(srvWarn) + ') — 시트 날짜만 바뀌고 재고 로트는 따로 놉니다(그대로)';
+        }
         var dateBadge = '<span class="rdb-badge-date">' + esc(rdbDateText(r, e.kind)) + '</span>';
         var toTxt = '';
         if (e.kind === 'senbei' && sbMode === 'intake') {
@@ -15398,7 +15727,7 @@ body.tgt-open{overflow:hidden}
           '<div class="grow">' +
           '<div class="t1"><span class="rdb-k ' + e.kind + '">' + rdbKindLabel(e.kind) + '</span>' +
           esc(r.item || '품목 미지정') + (e.kind === 'ice' ? ' ' + badge(pk) : '') +
-          (e.local ? '' : ' <span class="rdb-badge-srv">서버 기록만 있음 · 로트 날짜 미연결</span>') + '</div>' +
+          (e.local ? '' : ' <span class="rdb-badge-srv">서버 기록만 있음 · 로트 날짜 미연결</span>') + stBadge + mmBadge + '</div>' +
           '<div class="t2"><b>' + esc(qtyTxt) + '</b>' + (slotTxt ? ' · ' + esc(slotTxt) : '') +
           ' · ' + dateBadge + toTxt +
           ' · 입력 ' + esc(hhmm(r.at) || '—') + '</div>' +
@@ -15407,6 +15736,7 @@ body.tgt-open{overflow:hidden}
                 ? (sbMode === 'intake' ? ' · 바꾸면 전병 입고일(그날의 기록 날짜)이 바뀝니다 · 소비기한·재고 로트는 그대로' : ' · 바꾸면 전병 소비기한과 로트 소비기한이 함께 바뀝니다 · 입고일 유지')
                 : ' · 바꾸면 재고 로트 날짜도 함께 바뀝니다'))
             : ('기록ID ' + esc(e.id) + ' · 시트 생산기록에만 있는 줄 — 시트 날짜만 바뀌고 재고(로트)는 바뀌지 않습니다')) +
+          esc(stNote + mmNote) +
           '</div>' +
           (e.local ? '' : '<div class="rdb-srvacts"><button class="btn btn-sm" data-act="rdbUndoServer" data-id="' + esc(e.id) + '">↩ 되돌림(시트 생산기록만)</button></div>') +
           '</div></div>';
@@ -15579,11 +15909,16 @@ body.tgt-open{overflow:hidden}
   }
 
   function draftFromLot(l) {
-    return {
+    var d = {
       id: l.id, item: l.item, purpose: l.purpose === 'ice' ? 'p3' : l.purpose,
       date: l.date || '', boxes: l.boxes || 0, ea: l.ea || 0,
       eaPerBox: lotEa(l) || P(l.purpose).eaPerBox || 100, ice: !!l.ice
     };
+    /* v9.32 — 수정 저장이 로트 메모·4구 종류별 기한(parts)·LOT 번호를 잃지 않게 그대로 들고 간다 */
+    if (l.note) d.note = String(l.note);
+    if (Math.max(0, Math.round(num(l.lot)))) d.lot = Math.max(0, Math.round(num(l.lot)));
+    if (Array.isArray(l.parts) && l.parts.length) d.parts = JSON.parse(JSON.stringify(l.parts));
+    return d;
   }
 
   function openSlotSheet(id, view) {
@@ -16963,11 +17298,36 @@ body.tgt-open{overflow:hidden}
     box.innerHTML = h;
   }
 
+  /** 🍪 v9.32 — 모나카과자 출고처가 '생산 사용'일 때: 사용일(생산일) 날짜 칸 HTML
+      · 기본값 오늘 · 출고처가 '생산 사용'일 때만 보인다(다른 출고처는 숨김) */
+  function waferUseDateOf_(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : todayStr(); }
+  function waferUseDateHTML_(id, d) {
+    var show = String((d && d.dest) || '').trim() === '생산 사용';
+    var v = waferUseDateOf_(d && d.useDate);
+    return '<div class="field" id="' + id + 'Wrap" style="margin-top:10px;' + (show ? '' : 'display:none;') + '">' +
+      '<label>사용일(생산일) <span style="font-weight:700;color:#94a3b8">생산 사용일 때 생산일보 날짜가 이 날로 잡힙니다</span></label>' +
+      '<input id="' + id + '" type="date" value="' + esc(v) + '">' +
+      '<div class="hint">저장하면 메모 앞에 <b>YYYY-MM-DD · </b> 날짜가 자동으로 붙습니다(뒤에 적은 메모는 그대로).</div></div>';
+  }
+  function waferToggleUseDate_(id, show) {
+    var w = document.getElementById(id + 'Wrap');
+    if (w) w.style.display = show ? '' : 'none';
+  }
+  /** 저장할 메모 — 출고처가 '생산 사용'이면 앞에 YYYY-MM-DD · 를 붙인다(이미 앞에 있으면 바꿔 쓴다) */
+  function waferUseDateMemo_(dest, memo, useDate) {
+    memo = String(memo || '').trim();
+    if (String(dest || '').trim() !== '생산 사용') return memo;
+    var day = waferUseDateOf_(useDate);
+    memo = memo.replace(/^\d{4}-\d{2}-\d{2}\s*·\s*/, '');
+    return day + (memo ? ' · ' + memo : '');
+  }
+
   function waferFifoSheet() {
     if (!can('waferEdit')) return { title: '⚡ 사용·소진 (날짜순)', sub: '', body: '<div class="warn">소진 권한이 없습니다.</div>', foot: '<button class="btn btn-block" data-act="closeSheet">닫기</button>' };
     var w = waferW(state);
-    if (!ui.sheet.draft) ui.sheet.draft = { item: '', racks: 0, boxes: 0, ea: 0, dest: '생산 사용', memo: '' };
+    if (!ui.sheet.draft) ui.sheet.draft = { item: '', racks: 0, boxes: 0, ea: 0, dest: '생산 사용', memo: '', useDate: todayStr() };
     var d = ui.sheet.draft;
+    if (!d.useDate) d.useDate = todayStr();
     var curItem = String(d.item || '').trim();
     var eaPb = waferEaPerBox(curItem, w);
     var body = '<div class="note"><b>아이스크림 만든 날 실제로 쓴 만큼</b> 넣으세요 (예: 101박스). 제조일이 <b>오래된 로트부터</b> 자동으로 빠지고, 빈 렉은 비워집니다.<br>' +
@@ -16989,6 +17349,7 @@ body.tgt-open{overflow:hidden}
         return '<button data-act="wfDest" data-v="' + x + '" class="' + (d.dest === x ? 'on' : '') + '">' + x + '</button>';
       }).join('') + '</div></div>' +
       '<div class="field" style="margin-top:10px"><label>출고·사용처 직접 입력</label><input id="wfDest" type="text" value="' + esc(d.dest || '') + '" placeholder="예: 생산 사용, 출하, 본사"></div>' +
+      waferUseDateHTML_('wfUseDate', d) +
       '<div class="field" style="margin-top:10px"><label>메모 (선택)</label><input id="wfMemo" type="text" value="' + esc(d.memo || '') + '" placeholder="예: 12/3 아이스크림 생산"></div>';
     var foot = '<button class="btn" data-act="closeSheet">취소</button>' +
       '<button class="btn btn-primary" data-act="wfGo" style="flex:2">사용한 만큼 소진</button>';
@@ -17006,7 +17367,9 @@ body.tgt-open{overflow:hidden}
       if (v != null) d[p[1]] = v === '' ? 0 : num(v);
     });
     var dv = g('wfDest'); if (dv != null) d.dest = dv;
+    var udv = g('wfUseDate'); if (udv != null) d.useDate = udv;
     var mv = g('wfMemo'); if (mv != null) d.memo = mv;
+    waferToggleUseDate_('wfUseDate', String(d.dest || '').trim() === '생산 사용');
     return d;
   }
   function waferRenderFifoPrev() {
@@ -17558,7 +17921,8 @@ body.tgt-open{overflow:hidden}
     var pieces = waferSlotPieces(slot);
     var outEa = waferSlotEa(slot) || waferEaPerBox(names[0], waferW(state));
     var q = waferBoxEa(pieces, outEa);
-    var d = ui.sheet.draft || (ui.sheet.draft = { item: names[0], boxes: q.boxes, ea: q.ea, dest: '출하', memo: '' });
+    var d = ui.sheet.draft || (ui.sheet.draft = { item: names[0], boxes: q.boxes, ea: q.ea, dest: '출하', memo: '', useDate: todayStr() });
+    if (!d.useDate) d.useDate = todayStr();
     if (names.indexOf(String(d.item || '')) < 0) d.item = names[0];
     var outEaCur = waferEaPerBox(String(d.item || names[0]), waferW(state));
     var body = '<div class="field"><label>품목 <span style="font-weight:700;color:#94a3b8">' +
@@ -17573,7 +17937,8 @@ body.tgt-open{overflow:hidden}
       [1, 5, 10].map(function (n) { return '<button data-act="wOutQ" data-v="' + n + '">+' + n + '박스</button>'; }).join('') +
       '<button data-act="wOutQ" data-v="0">0으로</button></div>' +
       '<div class="field" style="margin-top:12px"><label>출고처</label><div class="quick" id="wOutDestRow">' +
-      SB_DEST_PRESET.map(function (x) { return '<button data-act="wOutDest" data-v="' + x + '" class="' + (d.dest === x ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div></div>' +
+      ['생산 사용'].concat(SB_DEST_PRESET).map(function (x) { return '<button data-act="wOutDest" data-v="' + x + '" class="' + (d.dest === x ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div></div>' +
+      waferUseDateHTML_('wOutUseDate', d) +
       '<div class="field" style="margin-top:10px"><label>메모 (선택)</label><input id="wOutMemo" type="text" value="' + esc(d.memo || '') + '" placeholder="메모"></div>';
     var foot = '<button class="btn" data-act="wView" data-v="detail">취소</button>' +
       '<button class="btn btn-primary" data-act="wOutGo" style="flex:2">출고 확정</button>';
@@ -18973,7 +19338,7 @@ body.tgt-open{overflow:hidden}
   function prodIceDraft() {
     return {
       kind: 'ice', item: '', purpose: 'p3', date: todayStr(), boxes: 0, ea: 0, merge: {}, choices: {}, cart: [],
-      /* 🍪 사용한 모나카과자 (선택 — 로스 포함 실제 사용량) */
+      /* 🍪 사용한 모나카과자 (필수 — 아이스크림 전 품목 · 0이면 등록 불가 · v9.32) */
       useItem: '', useItemAuto: true, useBoxes: 0, useEa: 0
     };
   }
@@ -19024,7 +19389,7 @@ body.tgt-open{overflow:hidden}
   /** 수량 칸 표시값 — 0은 빈 칸으로 두어 '0108'처럼 0이 붙지 않게 한다 */
   function qtyVal(v) { var n = Math.round(num(v)); return n > 0 ? String(n) : ''; }
 
-  /* ---------- 🍪 사용한 모나카과자 (선택 — 로스 포함 실제 사용량) ----------
+  /* ---------- 🍪 사용한 모나카과자 (필수 — 아이스크림 전 품목 · 0이면 등록 불가 · v9.32) ----------
      아이스크림 생산 입고 시트 맨 아래에서 **물리적으로 쓴 모나카과자**를 같이 적으면
      아이스크림 입고와 **같은 기록**으로 모나카과자 재고가 빠진다(되돌리기 한 번에 함께 복원).
      차감 순서: 믹스보관실 → 세척실 → 과자제조실 (→ 기타 방), 방 안은 제조일 빠른 렉부터. */
@@ -19037,18 +19402,19 @@ body.tgt-open{overflow:hidden}
         ' data-act="prodWaferUseTab" data-v="' + esc(x.name) + '" title="' + esc(x.name + ' · 1박스 ' + nf(x.eaPerBox) + '개') + '" style="' + waferTintStyle(x.name) + '">' +
         '<i style="background:' + x.tint.bd + '"></i>' + esc(x.short) + '</button>';
     });
-    h += '<button type="button" class="itab other' + (!sel ? ' on' : '') + '" data-act="prodWaferUseTab" data-v="">사용 안 함</button>';
+    /* 🥪 v9.32 — '사용 안 함' 우회 선택지는 없앴다: 아이스크림 입고는 모나카과자 필수(예외 없음) */
     return h + '</div>';
   }
   function prodWaferUseHTML(d) {
     var w = waferW(state);
-    var h = '<div class="field" style="margin-top:16px"><label>사용한 모나카과자 <span style="font-weight:700;color:#94a3b8">(선택 — 로스 포함 실제 사용량)</span></label>';
+    var useNowEa = Math.max(0, num(d.useBoxes)) * (String(d.useItem || '').trim() ? waferEaPerBox(String(d.useItem || '').trim(), w) : 330) + Math.max(0, num(d.useEa));
+    var h = '<div class="field" style="margin-top:16px"><label>사용한 모나카과자 <span style="font-weight:900;color:#b91c1c">(필수 — 아이스크림 전 품목 · 0이면 등록 불가)</span></label>';
     if (!can('waferEdit')) {
-      h += '<div class="note" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412">모나카과자 <b>수정</b> 권한이 없어 여기서 차감할 수 없습니다 — 아이스크림만 입고됩니다.</div></div>';
+      h += '<div class="warn">모나카과자 <b>수정</b> 권한이 없어 아이스크림 입고를 등록할 수 없습니다 — 사용한 모나카과자를 차감해야 입고됩니다. 관리자에게 권한을 요청해 주세요.</div></div>';
       return h;
     }
     h += '<div class="note" style="background:#f8fafc">아이스크림 만들 때 <b>실제로 쓴 모나카과자</b>를 적으면 <b>아이스크림 입고와 함께</b> 모나카과자 재고가 빠집니다. 아이스크림 품목을 고르면 <b>맞는 과자가 자동으로</b> 골라집니다(초코 → 초코모나카과자).<br>' +
-      '<b>비워 두거나 0</b>이면 모나카과자는 그대로입니다. 빠지는 순서: <b>' + esc(waferLocOrderText(w, PROD_WAFER_ORDER)) + '</b> · 각 방은 <b>제조일 빠른 렉부터</b>.</div>' +
+      '<b style="color:#b91c1c">필수 — 1박스라도 넣어야 [입고 확정]이 됩니다(아이스크림 전 품목 · 예외 없음).</b> 빠지는 순서: <b>' + esc(waferLocOrderText(w, PROD_WAFER_ORDER)) + '</b> · 각 방은 <b>제조일 빠른 렉부터</b>.</div>' +
       prodWaferUseTabsHTML(d, w) +
       '<div class="grid2 wfqty" style="margin-top:8px">' +
       '<div class="field"><label>P박스</label><div class="qtyrow"><button class="qbtn" data-act="pwUseStep" data-t="boxes" data-d="-1">−</button>' +
@@ -19056,6 +19422,7 @@ body.tgt-open{overflow:hidden}
       '<button class="qbtn" data-act="pwUseStep" data-t="boxes" data-d="1">＋</button></div></div>' +
       '<div class="field"><label>낱개(개)</label><input id="pwUseEa" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="' + qtyVal(d.useEa) + '"></div>' +
       '</div>' +
+      '<div class="warn" id="pwUseWarn" style="margin-top:8px;display:' + (useNowEa > 0 ? 'none' : 'block') + '">⚠️ <b>사용한 모나카과자 수량이 0입니다.</b> 1박스라도 넣어야 [입고 확정]이 됩니다 — 비어 있으면 입고 등록이 안 됩니다(예외 없음).</div>' +
       '<div class="hint" id="pwUseHint"></div>' +
       '<div id="pwUsePrev" style="margin-top:10px"></div>' +
       '</div>';
@@ -19086,13 +19453,16 @@ body.tgt-open{overflow:hidden}
     var it = String(d.useItem || '').trim();
     var eaPb = it ? waferEaPerBox(it, w) : 0;
     var hint = document.getElementById('pwUseHint');
+    var useEaNow = Math.max(0, num(d.useBoxes)) * (eaPb || 330) + Math.max(0, num(d.useEa));
+    var warn = document.getElementById('pwUseWarn');
+    if (warn) warn.style.display = (it && useEaNow > 0) ? 'none' : 'block';
     if (hint) {
       hint.innerHTML = it
         ? '<b>' + esc(it) + '</b> 1박스 = <b>' + nf(eaPb) + '개</b> · 현재 재고 <b>' + waferQty(waferItemPieces(w, it), eaPb) + '</b>' +
           (d.useItemAuto === false ? ' · 직접 고른 품목' : ' · 아이스크림 품목에 맞춰 자동 선택')
-        : '품목을 누르지 않으면 모나카과자는 차감되지 않습니다.';
+        : '<b style="color:#b91c1c">모나카과자 품목을 골라 주세요 — 아이스크림 입고는 필수입니다.</b>';
     }
-    box.innerHTML = waferDeductPrevHTML(w, prodWaferUsePlan(d), { heading: '빠지는 순서 — 믹스보관실 → 세척실 → 과자제조실' });
+    box.innerHTML = waferDeductPrevHTML(w, prodWaferUsePlan(d), { heading: '빠지는 순서 — 믹스보관실 → 세척실 → 과자제조실', emptyMsg: '뺀 수량(P박스 · 낱개)을 넣으세요 — 0이면 아이스크림 입고가 되지 않습니다(필수).' });
   }
 
   /** 총 수량(ea) 칸을 박스·낱개와 항상 맞춘다 — 어느 칸에 입력해도 서로 초기화되지 않는다 */
@@ -19639,7 +20009,7 @@ body.tgt-open{overflow:hidden}
       '<b>문 옆</b>(2번라인-7 등) 잔량 파렛트를 합쳐 <b>54박스가 꽉 차면</b> 그 혼합파렛트는 <b>안쪽 빈 자리로 자동으로 올라가고</b>, 비워진 문 옆 자리에는 이번 입고의 자투리가 들어갑니다. ' +
       '안쪽 빈 자리가 하나도 없으면 무리하게 옮기지 않고 문 옆에 54박스 그대로 둡니다. ' +
       '<b>문 옆 3자리는 아이스크림 자투리 고정 자리</b>라서, <b>54박스 미만 자투리</b>는 <b>비워진 문 옆</b> → <b>원래 빈 문 옆</b> 자리에 먼저 들어가고, <b>54박스 꽉 찬 파렛트</b>는 <b>안쪽 빈 자리</b>부터 씁니다(안쪽이 모자랄 때만 문 옆). 문 옆이 다 차 있으면 자투리는 가까운 안쪽 자리로 들어갑니다.<br>' +
-      '· <b>사용한 모나카과자</b> — 아이스크림을 만들면서 실제로 쓴(로스 포함) 모나카과자를 시트 맨 아래에 적으면 <b>아이스크림 입고와 함께</b> 모나카과자 재고가 빠집니다. 아이스크림 품목을 고르면 맞는 과자가 <b>자동으로</b> 골라지고(초코모나카 → 초코모나카과자), <b>믹스보관실 → 세척실 → 과자제조실 → 기타</b> 순서로 <b>방 안은 제조일 빠른 렉</b>부터 빠집니다. <b>비워 두거나 0</b>이면 모나카과자는 그대로이고, 잘못 넣었으면 <b>그날의 기록</b>에서 [↩ 되돌리기]로 <b>아이스크림 입고와 함께</b> 되돌립니다.<br><br>' +
+      '· <b>사용한 모나카과자 (필수)</b> — 아이스크림을 만들면서 실제로 쓴(로스 포함) 모나카과자를 시트 맨 아래에 적으면 <b>아이스크림 입고와 함께</b> 모나카과자 재고가 빠집니다. 아이스크림 품목을 고르면 맞는 과자가 <b>자동으로</b> 골라지고(초코모나카 → 초코모나카과자), <b>믹스보관실 → 세척실 → 과자제조실 → 기타</b> 순서로 <b>방 안은 제조일 빠른 렉</b>부터 빠집니다. <b>수량이 0이거나 비어 있으면 아이스크림 전 품목 입고가 되지 않습니다(예외 없음 · 전병·모나카과자 입고는 제외)</b>. 잘못 넣었으면 <b>그날의 기록</b>에서 [↩ 되돌리기]로 <b>아이스크림 입고와 함께</b> 되돌립니다.<br><br>' +
       '<b style="color:#0f172a">3. 출고</b><br>' +
       '자리를 눌러 [출고] → 로트는 <b>선입선출 자동</b>이 기본입니다. 0이 된 로트는 자동으로 비워집니다.<br><br>' +
       '<b style="color:#0f172a">3-1. 👀 출고 요청 확인 — 16칸 끌어서 옮기기</b><br>' +
@@ -22208,7 +22578,7 @@ body.tgt-open{overflow:hidden}
       }
       case 'wFifo': {
         if (!can('waferEdit')) { toast('모나카과자 수정 권한이 없습니다', true); return; }
-        openSheet({ type: 'wafer', view: 'fifo', draft: { item: '', racks: 0, boxes: 0, ea: 0, dest: '생산 사용', memo: '' } });
+        openSheet({ type: 'wafer', view: 'fifo', draft: { item: '', racks: 0, boxes: 0, ea: 0, dest: '생산 사용', memo: '', useDate: todayStr() } });
         return;
       }
       /* 📦 일괄 소진(출고) — 제조일 빠른 렉부터 여러 렉에 걸쳐 자동 차감 */
@@ -22272,6 +22642,7 @@ body.tgt-open{overflow:hidden}
         if (oBoxEl) dWo.boxes = oBoxEl.value === '' ? 0 : num(oBoxEl.value);
         if (oEaEl) dWo.ea = oEaEl.value === '' ? 0 : num(oEaEl.value);
         if (oMemoEl) dWo.memo = oMemoEl.value;
+        var oUdt = document.getElementById('wOutUseDate'); if (oUdt) dWo.useDate = oUdt.value;
         dWo.item = String(d.v || '');
         withSheetScroll(renderSheet);
         return;
@@ -22599,6 +22970,7 @@ body.tgt-open{overflow:hidden}
         $$('#sheetWrap #wfDestRow button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === d.v); });
         var dt2 = document.getElementById('wfDest');
         if (dt2) dt2.value = d.v === '기타' ? '' : (d.v || '');
+        waferToggleUseDate_('wfUseDate', String(d.v || '').trim() === '생산 사용');
         return;
       }
       case 'wOutQ': {
@@ -22610,6 +22982,7 @@ body.tgt-open{overflow:hidden}
         var od = ui.sheet && ui.sheet.draft;
         if (od) od.dest = d.v || '';
         $$('#sheetWrap #wOutDestRow button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === d.v); });
+        waferToggleUseDate_('wOutUseDate', String(d.v || '').trim() === '생산 사용');
         return;
       }
       case 'wSaveIn': {
@@ -22640,11 +23013,16 @@ body.tgt-open{overflow:hidden}
         if (!qF.boxes && !qF.ea) { toast('수량을 입력해 주세요', true); return; }
         var dr = waferDeductFIFO(state, { item: itemF, boxes: qF.boxes, ea: qF.ea });
         if (!dr.ok) { toast(dr.error, true); waferRenderFifoPrev(); return; }
-        var rec = waferLogShip(state, { item: itemF, parts: dr.parts, dest: fd.dest === '기타' ? '' : fd.dest, memo: fd.memo, consume: fd.dest === '생산 사용' });
+        /* 🍪 v9.32 — 출고처가 '생산 사용'이면 메모 앞에 사용일(YYYY-MM-DD · )을 붙인다 */
+        var fDest = fd.dest === '기타' ? '' : (fd.dest || '');
+        var fUseDate = (document.getElementById('wfUseDate') || {}).value || fd.useDate || todayStr();
+        var fMemo = waferUseDateMemo_(fDest, fd.memo, fUseDate);
+        var rec = waferLogShip(state, { item: itemF, parts: dr.parts, dest: fDest, memo: fMemo, consume: String(fDest).trim() === '생산 사용' });
         touch(state);
         closeSheet();
         rerender();
-        toast(itemF + ' ' + waferQty(dr.pieces, dr.eaPerBox) + ' 사용·소진 완료' + (dr.cleared.length ? ' · 빈 렉 ' + dr.cleared.length + '개' : ''));
+        toast(itemF + ' ' + waferQty(dr.pieces, dr.eaPerBox) + ' 사용·소진 완료' + (dr.cleared.length ? ' · 빈 렉 ' + dr.cleared.length + '개' : '') +
+          (String(fDest).trim() === '생산 사용' ? ' · 생산일 ' + mmdd(waferUseDateOf_(fUseDate)) : ''));
         return;
       }
       case 'wOutGo': {
@@ -22656,14 +23034,18 @@ body.tgt-open{overflow:hidden}
         var oEa = num((document.getElementById('wOutEa') || {}).value);
         var oMemo = (document.getElementById('wOutMemo') || {}).value || '';
         if (!oBox && !oEa) { toast('수량을 입력해 주세요', true); return; }
+        var oDest = wd2.dest === '기타' ? '' : (wd2.dest || '');
+        var oUseDate = (document.getElementById('wOutUseDate') || {}).value || wd2.useDate || todayStr();
+        var oMemoF = waferUseDateMemo_(oDest, oMemo, oUseDate);
         var sr = waferShipSlot(state, {
           key: ui.sheet.key, item: oItem, boxes: oBox, ea: oEa,
-          dest: wd2.dest === '기타' ? '' : wd2.dest, memo: oMemo
+          dest: oDest, memo: oMemoF, consume: String(oDest).trim() === '생산 사용'
         });
         if (!sr.ok) { toast(sr.error, true); return; }
         closeSheet();
         rerender();
-        toast(oItem + ' ' + waferQty(sr.record.parts.reduce(function (a, p) { return a + p.pieces; }, 0), sr.eaPerBox) + ' 출고했습니다');
+        toast(oItem + ' ' + waferQty(sr.record.parts.reduce(function (a, p) { return a + p.pieces; }, 0), sr.eaPerBox) + ' 출고했습니다' +
+          (String(oDest).trim() === '생산 사용' ? ' · 생산일 ' + mmdd(waferUseDateOf_(oUseDate)) : ''));
         return;
       }
       case 'wMoveGo': {
@@ -23482,12 +23864,20 @@ body.tgt-open{overflow:hidden}
         }).length;
         if (rdbSameN === rdbPicked.length) { toast('이미 그 날짜입니다 — 다른 날짜를 골라 주세요', true); return; }
         var rdbMsg = '선택한 ' + nf(rdbPicked.length) + '건의 날짜를 바꿉니다.\n· 바꿀 날짜: ' + mmdd(rdbNewDate) + (rdbNewDate === todayStr() ? ' (오늘)' : '');
-        if (rdbIceN) rdbMsg += '\n· 아이스크림 ' + rdbIceN + '건 — 제조일 + 재고 로트 제조일';
+        if (rdbIceN) rdbMsg += '\n· 아이스크림 ' + rdbIceN + '건 — 제조일 + 재고 로트 제조일' + (rdbNewDate ? ' · 같은 클릭(2분 안)에 묶인 \'사용한 모나카과자(생산 사용)\' 출고 메모 날짜도 함께 옮김(생산일보 과자 투입 날짜 따라감)' : '');
         if (rdbWfN) rdbMsg += '\n· 모나카과자 ' + rdbWfN + '건 — 제조일 + 렉 로트 제조일';
         if (rdbSbN) rdbMsg += '\n· 🍘 전병 ' + rdbSbN + '건 — ' + (rdbSenbeiMode === 'expiry'
           ? '소비기한 변경 (입고일 유지): 소비기한 + 로트 소비기한이 바뀌고, 그날의 기록 날짜는 그대로입니다'
           : '입고일만 변경 (소비기한 유지): 그날의 기록·생산일보 날짜가 ' + mmdd(rdbCurDate) + ' → ' + mmdd(rdbNewDate) + ' 로 옮겨 가고, 소비기한·로트는 그대로입니다');
         if (rdbSrvN) rdbMsg += '\n· 서버 기록만 있는 ' + rdbSrvN + '건 — 시트 생산기록 날짜만 바뀝니다 (재고 로트는 그대로)' + (rdbSbSrvN ? '\n   · 🍘 전병 ' + rdbSbSrvN + '건은 ' + (rdbSenbeiMode === 'expiry' ? '소비기한 변경(입고일 유지) — 시트 「제조일」 칸' : '입고일만 변경(소비기한 유지) — 시트 「일시」 칸의 날짜만') : '');
+        /* v9.32 — 시트만 있는 줄과 배치도 재고 로트가 같은 자리·수량으로 남아 있으면 사실대로 경고 */
+        var rdbSrvWarnN = 0, rdbSrvWarnTxt = '';
+        rdbPicked.forEach(function (se) {
+          if (se.local) return;
+          var wt = rdbServerLotWarnText_(se.rec || {});
+          if (wt) { rdbSrvWarnN++; if (!rdbSrvWarnTxt) rdbSrvWarnTxt = wt; }
+        });
+        if (rdbSrvWarnN) rdbMsg += '\n⚠️ 서버 기록만 있는 ' + rdbSrvWarnN + '건은 배치도에 같은 자리·수량의 재고 로트가 남아 있습니다 (' + rdbSrvWarnTxt + ') — 시트 날짜만 바뀌고 재고 로트는 따로 놉니다(그대로)';
         if (rdbSameN) rdbMsg += '\n· 이미 그 날짜인 ' + rdbSameN + '건은 그대로 둡니다';
         rdbMsg += '\n· 시트 생산기록(생산일보): ' + (rdbReflect ? '함께 반영 — 같은 기록ID 줄의 날짜가 바뀝니다(줄이 늘지 않습니다)' : '반영 안 함 — 시트 생산기록·생산일보 날짜는 그대로입니다');
         rdbMsg += '\n\n바꿀까요?';
@@ -23502,8 +23892,20 @@ body.tgt-open{overflow:hidden}
           var rdbToast = nf(rdbTotal) + '건을 ' + mmdd(rdbNewDate) + '로 바꿨습니다';
           if (rdbIntakeN) rdbToast = '전병 입고일 ' + nf(rdbIntakeN) + '건' + (rdbTotal > rdbIntakeN ? ' 포함 ' + nf(rdbTotal) + '건' : '') + '을 ' + mmdd(rdbNewDate) + '로 바꿨습니다 · 소비기한 유지';
           else if (rdbExpiryN) rdbToast = '전병 소비기한 ' + nf(rdbExpiryN) + '건' + (rdbTotal > rdbExpiryN ? ' 포함 ' + nf(rdbTotal) + '건' : '') + '을 ' + mmdd(rdbNewDate) + '로 바꿨습니다 · 입고일 유지';
-          toast(rdbToast + (rdbReflect ? ' · 시트 생산기록 반영' : ' · 시트 미반영'));
+          toast(rdbToast + (rdbReflect ? ' · 시트 생산기록 반영' : ' · 시트 미반영') +
+            (rdbRes.movedConsume && rdbRes.movedConsume.length ? ' · 생산 사용 출고 메모 날짜 ' + nf(rdbRes.movedConsume.length) + '건 함께 이동' : '') +
+            (rdbRes.serverWarn && rdbRes.serverWarn.length ? ' · ⚠️ 배치도에 같은 재고 로트 ' + nf(rdbRes.serverWarn.length) + '건 남아 있음(따로 놂)' : ''));
         }, { title: '📅 입고일 변경 확인', sub: ((rdbSbN || rdbSbSrvN) ? ('🍘 전병: ' + (rdbSenbeiMode === 'expiry' ? '소비기한 변경 (입고일 유지)' : '입고일만 변경 (소비기한 유지)')) : '바뀌는 건수와 날짜를 확인하세요'), ok: '날짜 변경', no: '취소', back: rdbBack, noHist: true });
+        return;
+      }
+      case 'rdbFixLotDate': {
+        if (!can('undoReceipt')) { toast('입고일을 바꿀 권한이 없습니다', true); return; }
+        var flId = String(d.id || '');
+        var flRes = rdbFixLotDates_(flId);
+        if (!flRes.ok) { toast(flRes.error || '배치도 로트 날짜를 맞추지 못했습니다', true); renderSheet(); return; }
+        if (ui.sheet && ui.sheet.sel) ui.sheet.sel = {};
+        withSheetScroll(renderSheet);
+        toast('배치도 로트 ' + nf(flRes.fixed) + '개의 날짜를 기록(' + mmdd(flRes.date) + ')에 맞췄습니다 · 기록·시트는 그대로');
         return;
       }
       case 'rdbUndoServer': {
@@ -23515,12 +23917,16 @@ body.tgt-open{overflow:hidden}
         var rduEnt = rdbEntries(rduDate).filter(function (e) { return e.id === rduId; })[0];
         if (!rduEnt || rduEnt.local) { toast('서버 기록만 있는 줄에서만 쓸 수 있습니다', true); return; }
         var rduBack = rdbSheetSnapshot(rduS);
-        var rduMsg = '시트 「생산기록」에만 남아 있는 줄입니다.\n· 이 줄에 \'되돌림\' 메모를 보내 생산일보 집계에서 뺍니다.\n· 이 기기에는 이 입고의 재고(로트)가 없어 재고 수량은 바뀌지 않습니다.\n· 같은 기록ID 줄의 메모만 바뀌고 줄은 늘지 않습니다.\n\n되돌림을 보낼까요?';
+        var rduWarn = '';
+        try { rduWarn = rdbServerLotWarnText_(rduEnt.rec || {}); } catch (eRW) { rduWarn = ''; }
+        var rduMsg = '시트 「생산기록」에만 남아 있는 줄입니다.\n· 이 줄에 \'되돌림\' 메모를 보내 생산일보 집계에서 뺍니다.\n· 이 기기에는 이 입고의 재고(로트)가 없어 재고 수량은 바뀌지 않습니다.\n· 같은 기록ID 줄의 메모만 바뀌고 줄은 늘지 않습니다.' +
+          (rduWarn ? '\n· ⚠️ 배치도에 재고가 남아 있습니다 (' + rduWarn + ') — 시트 생산기록만 되돌리고 배치도 재고는 그대로입니다.' : '') +
+          '\n\n되돌림을 보낼까요?';
         askConfirm(rduMsg, function () {
           var rduRes = recDateServerUndo(rduId, rduDate);
           if (!rduRes.ok) { toast(rduRes.error || '되돌리지 못했습니다', true); return; }
           closeSheet();
-          toast('시트 생산기록에 \'되돌림\'을 보냈습니다 · 재고(로트)는 그대로');
+          toast('시트 생산기록에 \'되돌림\'을 보냈습니다 · 재고(로트)는 그대로' + (rduRes.warn ? ' · ⚠️ 배치도에 재고가 남아 있습니다(' + rduRes.warn + ')' : ''));
         }, { title: '↩ 되돌림 — 시트 생산기록만', sub: '재고(로트)는 바뀌지 않습니다', ok: '되돌림 보내기', no: '취소', back: rduBack, noHist: true });
         return;
       }
@@ -23832,7 +24238,7 @@ body.tgt-open{overflow:hidden}
         withSheetScroll(renderSheet);
         return;
       }
-      /* 🍪 사용한 모나카과자 품목 버튼 (생산 입고 시트) */
+      /* 🍪 사용한 모나카과자 품목 버튼 (생산 입고 시트) — v9.32: 우회('사용 안 함') 없음 · 필수 */
       case 'prodWaferUseTab': {
         if (!ui.sheet || ui.sheet.type !== 'prod') return;
         if (ui.sheet.draft && ui.sheet.draft.kind === 'senbei') return;
@@ -24433,6 +24839,9 @@ body.tgt-open{overflow:hidden}
     syncInDraft();
     var sb = isSenbeiSlot(slot);
     var rows = s.draft.lots;
+    /* 🔎 v9.32 — 저장 전 로트 날짜를 기억해 두고, 날짜가 바뀐 로트에 연결된 생산 기록을 함께 고친다 */
+    var oldById = {};
+    slotLots(slot).forEach(function (l) { if (l && l.id) oldById[l.id] = String(l.date || ''); });
     var out = [];
     var over = false;
     rows.forEach(function (r) {
@@ -24445,8 +24854,44 @@ body.tgt-open{overflow:hidden}
         id: r.id || nextId(state, 'lot', 'L'), item: r.item.trim(), purpose: sb ? SENBEI_PURPOSE : r.purpose,
         date: r.date, eaPerBox: eaPerBox, pieces: pieces
       });
+      if (r.note) lot.note = String(r.note);
+      if (Array.isArray(r.parts) && r.parts.length) lot.parts = JSON.parse(JSON.stringify(r.parts));
+      if (Math.max(0, Math.round(num(r.lot)))) lot.lot = Math.max(0, Math.round(num(r.lot)));
       out.push(lot);
     });
+    var dateChanges = [];
+    out.forEach(function (l) {
+      if (l.id && oldById[l.id] !== undefined && oldById[l.id] !== String(l.date || '')) {
+        dateChanges.push({ lotId: l.id, oldDate: oldById[l.id], newDate: String(l.date || '') });
+      }
+    });
+    var linkedRecs = [], orphanCh = [];
+    if (dateChanges.length) {
+      dateChanges.forEach(function (ch) {
+        var hit = false;
+        (state.receipts || []).forEach(function (rec) {
+          if (!rec || rec.undoneAt) return;
+          var mv = (rec.moves || []).filter(function (m) { return m && m.slotId === s.id && m.lotId === ch.lotId; })[0];
+          if (!mv) return;
+          hit = true;
+          if (String(rec.date || '') === ch.newDate) return;      /* 이미 그 날짜 — 그대로 둔다 */
+          linkedRecs.push({ rec: rec, oldDate: String(rec.date || ''), newDate: ch.newDate });
+        });
+        if (!hit) orphanCh.push(ch);
+      });
+    }
+    if (orphanCh.length) {
+      var oTxt = orphanCh.map(function (ch) { return mmdd(ch.oldDate) + ' → ' + mmdd(ch.newDate); }).join(', ');
+      askConfirm('이 로트에 연결된 생산 기록을 찾을 수 없습니다.\n기록·생산일보와 날짜가 달라집니다 — 계속할까요?\n· 바뀌는 로트: ' + oTxt + '\n· 배치도 로트 날짜만 바뀌고 기록·시트 생산기록은 그대로입니다',
+        function () { saveInApply_(s, slot, sb, out, over, linkedRecs, dateChanges, orphanCh); },
+        { title: '기록·생산일보와 날짜가 다릅니다', sub: '기록을 찾을 수 없음 — 계속할지 확인하세요', ok: '계속 저장', no: '취소', back: s });
+      return;
+    }
+    saveInApply_(s, slot, sb, out, over, linkedRecs, dateChanges, orphanCh);
+  }
+
+  /** v9.32 — 자리 입고 [수정] 저장 마무리: 로트 저장 + 연결된 생산 기록 날짜·시트 수정 반영 */
+  function saveInApply_(s, slot, sb, out, over, linkedRecs, dateChanges, orphanCh) {
     slot.lots = out.sort(cmpLot);
     if (!state.customItems) state.customItems = [];
     if (!Array.isArray(state.customSenbeiItems)) state.customSenbeiItems = [];
@@ -24457,12 +24902,40 @@ body.tgt-open{overflow:hidden}
       }
       if (BASE_ITEMS.indexOf(l.item) < 0 && state.customItems.indexOf(l.item) < 0) state.customItems.push(l.item);
     });
+    var fixedDays = [];
+    (linkedRecs || []).forEach(function (x) {
+      var rec = x.rec;
+      rec.date = x.newDate;
+      rec.editedAt = isoNow();
+      rec.editedBy = workerName();
+      rec.skipProdReport = false;
+      try { recQueueFix_(rec, true); } catch (eQ) {}
+      fixedDays.push(storyDayOf(x.oldDate), x.newDate, storyDayOf(rec.at));
+    });
+    if (fixedDays.length) { try { storyForgetDays(fixedDays); } catch (eF) {} }
     touch(state);
     s.view = 'detail';
     s.draft = null;
     rerender();
-    toast(over ? '저장했습니다 (54박스 초과)' : '저장했습니다', over);
-    syncPushNow({ reason: 'receive' });   /* 🔒 v9.15 — 자리 입고 저장은 즉시 올린다 */
+    var msg = over ? '저장했습니다 (54박스 초과)' : '저장했습니다';
+    if (dateChanges && dateChanges.length) {
+      msg += (linkedRecs && linkedRecs.length)
+        ? (' · 연결된 생산 기록 ' + linkedRecs.length + '건 날짜도 ' + mmdd(linkedRecs[0].newDate) + '로 고쳤습니다(시트 수정 반영)')
+        : ' · 연결된 생산 기록 없음(배치도 로트 날짜만 바뀜)';
+    }
+    toast(msg, over);
+    /* 🔒 v9.15 — 자리 입고 저장은 즉시 올린다 · v9.32: 올라간 뒤 그날의 기록 캐시를 비우고 다시 받아 (서버 캐시가 옛 날짜를 다시 보여 주지 않게) */
+    try {
+      var pSave = syncPushNow({ reason: 'receive' });
+      if (pSave && pSave.then) {
+        pSave.then(function () {
+          try { storyForgetDays((fixedDays || []).concat([todayStr()])); } catch (eF2) {}
+          try {
+            if (!locked) { renderAll(); storyEnsure(storyDayOf(ui.storyDate) || todayStr()); }
+          } catch (eR2) {}
+        });
+      }
+    } catch (eP) {}
   }
 
   function confirmOut() {
@@ -24518,24 +24991,50 @@ body.tgt-open{overflow:hidden}
     return { ok: true, plan: plan, record: res.record };
   }
 
+  /** 🥪 v9.32 — 사용한 모나카과자 칸으로 포커스를 옮긴다(필수 수량이 0·빈칸일 때) */
+  function focusProdWaferUse_() {
+    try {
+      var el = document.getElementById('pwUseBox');
+      if (!el) return;
+      try { el.scrollIntoView({ block: 'center' }); } catch (eS) {}
+      el.focus();
+    } catch (eF) {}
+  }
+
   function confirmProd() {
     if (!can('in')) { toast('입고 권한이 없습니다', true); return; }
     var d = prodDraftRead();
     var rows = prodCartRows(d);
     if (!rows.length) { toast('품목과 생산 수량을 입력하세요', true); return; }
-    /* 🍪 사용한 모나카과자(선택) — 재고가 모자라면 아이스크림도 넣지 않고 먼저 알린다 */
-    var usePlan = null;
+    /* 🥪 v9.32 — 사용한 모나카과자 무조건 필수 (아이스크림 전 품목 · 3P·이커머스 전부 · 예외 없음)
+       · 0이거나 빈칸이면 절대 등록하지 않는다. 여러 줄을 [＋ 담기]로 담은 뒤 여기서 한 번만 검사. */
     var useD = prodWaferUseRead() || d;
     var useItem = String(useD.useItem || '').trim();
-    var useQty = num(useD.useBoxes) > 0 || num(useD.useEa) > 0;
-    if (useItem && useQty) {
-      if (!can('waferEdit')) { toast('모나카과자 수정 권한이 없습니다', true); return; }
-      usePlan = prodWaferUsePlan(useD);
-      if (!usePlan.ok) {
-        toast('사용한 모나카과자 — ' + usePlan.error, true);
-        renderProdWaferUsePrev();
-        return;
-      }
+    var useEaPerBox = useItem ? waferEaPerBox(useItem, waferW(state)) : 330;
+    var useNeedEa = Math.max(0, num(useD.useBoxes)) * useEaPerBox + Math.max(0, num(useD.useEa));
+    if (!can('waferEdit')) {
+      toast('사용한 모나카과자 차감에는 모나카과자 수정 권한이 필요합니다 — 아이스크림 입고는 모나카과자 필수입니다', true);
+      renderProdWaferUsePrev();
+      return;
+    }
+    if (!useItem) {
+      toast('사용한 모나카과자를 골라 주세요 — 아이스크림 입고는 모든 품목 모나카과자가 필수입니다', true);
+      renderProdWaferUsePrev();
+      focusProdWaferUse_();
+      return;
+    }
+    if (!(useNeedEa > 0)) {
+      toast('사용한 모나카과자를 입력하세요 — 0이거나 비어 있으면 입고 등록이 안 됩니다(필수)', true);
+      renderProdWaferUsePrev();
+      focusProdWaferUse_();
+      return;
+    }
+    var usePlan = prodWaferUsePlan(useD);
+    if (!usePlan.ok) {
+      toast('사용한 모나카과자 — ' + usePlan.error, true);
+      renderProdWaferUsePrev();
+      focusProdWaferUse_();
+      return;
     }
     /* 먼저 가상 상태에서 차례대로 넣어 본다 — 자리가 부족하면 아무것도 바꾸지 않고 알린다 */
     var sim = JSON.parse(JSON.stringify(state));
@@ -27728,6 +28227,19 @@ body.tgt-open{overflow:hidden}
   var UPDATE_SEEN_KEY = 'tgd_seen_update_ver';
   var CHANGELOG = [
     {
+      id: 'v2026-12-24-32', date: '2026-12-24', title: '🥪 아이스크림 입고는 모나카과자 필수 · 모나카과자 생산 사용일 · 입고일 변경 불일치 감지와 5건 고침 (v9.32)',
+      items: [
+        '🥪 <b>아이스크림 입고 = 모나카과자 필수</b> — 생산 입고 창의 <b>사용한 모나카과자</b>가 이제 <b>필수</b>입니다. 모든 아이스크림 품목(태극당·초코·찹쌀·라이트·수출 3종·신규 품목, 3P·이커머스 전부)에서 <b>수량이 0이거나 비어 있으면 [입고 확정]이 되지 않습니다</b>(예외 없음). 누르면 안내와 함께 <b>P박스 칸으로 포커스</b>가 이동합니다. 여러 줄을 [＋ 담기]로 담은 뒤 마지막 [입고 확정] 때 한 번만 검사합니다. 전병·모나카과자 입고는 대상이 아닙니다.',
+        '📅 <b>모나카과자 생산 사용 — 사용일(생산일) 칸</b> — <b>⚡ 사용·소진(날짜순)</b>과 렉 <b>출고</b> 화면에서 출고처가 <b>생산 사용</b>이면 <b>사용일(생산일)</b> 날짜 칸(기본: 오늘)이 나타납니다. 저장하면 메모 앞에 <b>2026-12-23 · </b>처럼 날짜가 자동으로 붙고(뒤에 적은 메모는 그대로), 시트 「출고기록」 메모에도 들어가 <b>생산일보의 과자 투입 날짜</b>가 그 날로 잡힙니다. 서버(Code.gs)도 <b>12.23 · 12/23 · 12월 23일</b> 같은 짧은 날짜를 읽습니다(1월에 12월이면 전년으로).',
+        '⚠️ <b>기록과 배치도 날짜가 다르면 바로 보입니다</b> — [📅 입고일 변경] 창 맨 위에 <b>「기록과 배치도 날짜가 다른 항목」</b> 섹션이 생겼습니다. 줄마다 <b>[배치도 로트 날짜를 12/23로 맞추기]</b> 버튼 한 번으로 배치도 로트를 기록 날짜에 맞추고, 줄을 체크해 <b>바꿀 날짜를 배치도 날짜로</b> 골라 기록·시트를 옮길 수도 있습니다. 로트가 사라진 줄도 같은 자리에 같은 품목 재고가 남아 있으면 보여 줍니다.',
+        '✏️ <b>슬롯 [수정]도 기록·시트를 따라오게</b> — 파렛트 상세의 [✏️ 수정]으로 로트 날짜를 바꾸면 이제 그 로트에 연결된 <b>생산 기록(rec.date)도 함께 고치고</b> 시트 「생산기록」에 <b>수정 반영</b>을 올립니다(생산일보도 따라 옮겨집니다). 연결된 기록을 찾을 수 없으면 <b>「기록·생산일보와 날짜가 달라집니다 — 계속할까요?」</b>로 먼저 확인합니다. 수정 저장이 로트 <b>메모·4구 종류별 기한(parts)</b>을 잃지 않게도 고쳤습니다.',
+        '🍪 <b>일부 출고된 모나카과자·아이스크림의 입고일 변경</b> — 이미 일부 출고·이동된 줄은 <b>남은 잔량 로트만</b> 새 날짜로 옮겨집니다(재고 총량은 그대로). 이미 전부 빠진 줄은 체크박스가 <b>미리 비활성</b>되고 사유가 표시됩니다.',
+        '🔁 <b>생산 사용 출고 메모 날짜도 따라 이동</b> — [📅 입고일 변경]으로 아이스크림 입고일을 옮기면, 같은 클릭(2분 안)에 묶여 생긴 <b>사용한 모나카과자(생산 사용)</b> 출고 기록의 메모 날짜도 함께 옮겨 <b>생산일보의 과자 투입</b>이 같은 날에 잡힙니다(시트 「출고기록」 줄도 <b>수정 반영</b>으로 같은 줄을 덮음).',
+        '🧾 <b>서버 기록만 있는 줄 안내</b> — 배치도에 같은 자리·수량의 재고 로트가 남아 있으면 <b>경고 배지를 사실대로</b> 표시하고, 날짜 변경·[↩ 되돌림(시트 생산기록만)] 확인 창에도 <b>「배치도에 재고가 남아 있습니다」</b>를 알려 줍니다.',
+        '🏷️ <b>버전 표시</b> — 앱 위쪽 <b>📢 업데이트</b>에서 <b>v9.32 (2026-12-24)</b>인지 확인하실 수 있습니다. 직원분들도 앱을 꺼다 켜면 새 버전으로 바뀝니다.'
+      ]
+    },
+    {
       id: 'v2026-12-24-31', date: '2026-12-24', title: '🍘 입고일 변경 — 전병은 「입고일만 변경(기본 · 소비기한 유지)」과 「소비기한 변경」을 골라 바꿉니다 (v9.31)',
       items: [
         '🍘 <b>전병은 소비기한을 건드리지 않고 입고일만</b> — [📅 입고일 변경] 창에서 전병 줄이 보이면 <b>전병 날짜 바꾸는 방법</b> 토글이 나옵니다. 기본은 <b>입고일만 변경(소비기한 유지)</b>입니다. 고르면 전병의 <b>그날의 기록 날짜</b>가 옛 날짜에서 빠지고 새 날짜로 옮겨 가고, <b>소비기한(로트 기한 · 4구 종합은 종류별 기한까지)은 그대로</b>입니다.',
@@ -29426,7 +29938,10 @@ body.tgt-open{overflow:hidden}
       iceOn: receiptEditOn, senbeiOn: senbeiDateChangeOn, senbeiIntakeOn: senbeiIntakeDateChangeOn,
       atWithDay: senbeiAtWithDay, waferOn: waferDateChangeOn,
       prevDay: rdbPrevDay, kindOf: recDateKindKey, selectable: rdbSelectable,
-      serverUndo: recDateServerUndo, serverRow: recDateServerQueue_, forgetDays: storyForgetDays
+      serverUndo: recDateServerUndo, serverRow: recDateServerQueue_, forgetDays: storyForgetDays,
+      /* 🔎 v9.32 — 불일치 감지·맞추기·소비 상태·서버줄 로트 경고(검수용) */
+      mismatches: rdbLotMismatches_, mismatchCount: rdbMismatchCount_, fixLotDates: rdbFixLotDates_,
+      consumeState: rdbConsumeState_, serverMatches: rdbServerLotMatches_, serverWarn: rdbServerLotWarnText_
     },
     /* 날짜별 스토리 (일일 요약 · 생산기록 · 스냅샷) */
     story: {
